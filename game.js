@@ -158,7 +158,7 @@ const SICON = { level: '<path d="M4 20h4v4H4zM11 16h4v8h-4zM18 11h4v13h-4zM25 5h
   light: '<path d="M16 2c5 8 9 12 9 18a9 9 0 0 1-18 0c0-6 4-10 9-18z"/>', iron: '<path d="M9 4l12-1 8 9-3 13-13 4L3 20l1-10z"/>', gold: '<path d="M4 9l6 5 6-9 6 9 6-5-3 16H7z"/>' };
 const gi = k => `<svg class="gi" viewBox="0 0 32 32" aria-hidden="true"><defs>${GILT}</defs><g fill="url(#gd)">${SICON[k]}</g></svg>`;
 const CUR = { gold: 'Gilt Crowns', light: 'Hourlight', iron: 'Star Iron', ren: 'House Renown' };
-const coin = k => own('item_cur_' + k) ? `<span class="gi">${im(own('item_cur_' + k))}</span>` : gi(k === 'ren' ? 'renown' : k);
+const coin = k => own('item_cur_' + k) ? `<span class="gi cur">${im(own('item_cur_' + k))}</span>` : gi(k === 'ren' ? 'renown' : k);
 const purse = () => `<div class="coins">${['gold', 'light', 'iron', 'ren'].map(k => `<span title="${CUR[k]}">${coin(k)}<b>${S[k]}</b><small>${CUR[k]}</small></span>`).join('')}</div>`;
 const quad = a => `<div class="quad">${a.map(([i, v, t]) => `<div>${gi(i)}<b>${v}</b><span>${t}</span></div>`).join('')}</div>`;
 const bar = pct => `<div class="track" role="img" aria-label="Chapter I, ${pct}% read"><i style="left:${Math.max(1, Math.min(99, pct))}%"></i><u style="width:${pct}%"></u></div>`;
