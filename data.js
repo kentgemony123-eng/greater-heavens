@@ -151,36 +151,36 @@ const FOES = { // c: whose portrait to use
   hound: { hp: 28, m: [{ k: 'atk', v: 7, n: 'Bite' }, { k: 'atk', v: 3, h: 2, n: 'Rake' }, { k: 'ward', v: 5, n: 'Stone hide' }] },
   voss: { hp: 90, m: [{ k: 'atk', v: 12, n: 'Iron cane' }, { k: 'bind', v: 1, n: 'Sign here' }, { k: 'atk', v: 6, all: 1, n: 'Foreclosure' }, { k: 'str', v: 2, n: 'Compound interest' }, { k: 'ward', v: 10, n: 'Fine print' }] },
   bailiff: { hp: 36, m: [{ k: 'ward', v: 6, n: 'Bar the door' }, { k: 'atk', v: 9, n: 'Halberd' }, { k: 'atk', v: 8, n: 'Halberd' }] },
-  wren: { hp: 188, m: [{ k: 'atk', v: 7, h: 3, n: 'Ashen Dance' }, { k: 'ward', v: 14, n: 'Smoke step' }, { k: 'atk', v: 28, n: 'Phoenix Cut' }, { k: 'atk', v: 13, all: 1, n: 'Wildfire' }] },
-  voss2: { c: 'voss', n: 'Baron Voss, cornered', hp: 168, m: [{ k: 'bind', v: 1, n: 'Sign here' }, { k: 'atk', v: 12, all: 1, n: 'Seize the collateral' }, { k: 'atk', v: 24, n: 'Iron cane' }, { k: 'drain', v: 19, n: 'A living document' }, { k: 'str', v: 3, n: 'Compound interest' }] },
-  captain: { c: 'bailiff', n: 'Draven Captain', hp: 100, m: [{ k: 'atk', v: 16, n: 'Heavy halberd' }, { k: 'ward', v: 12, n: 'Hold the line' }, { k: 'atk', v: 9, all: 1, n: 'Wide sweep' }, { k: 'str', v: 2, n: 'Bark orders' }] },
+  wren: { hp: 216, m: [{ k: 'atk', v: 7, h: 3, n: 'Ashen Dance' }, { k: 'ward', v: 14, n: 'Smoke step' }, { k: 'atk', v: 28, n: 'Phoenix Cut' }, { k: 'atk', v: 13, all: 1, n: 'Wildfire' }] },
+  voss2: { c: 'voss', n: 'Baron Voss, cornered', hp: 214, m: [{ k: 'bind', v: 1, n: 'Sign here' }, { k: 'atk', v: 12, all: 1, n: 'Seize the collateral' }, { k: 'atk', v: 24, n: 'Iron cane' }, { k: 'drain', v: 19, n: 'A living document' }, { k: 'str', v: 3, n: 'Compound interest' }] },
+  captain: { c: 'bailiff', n: 'Draven Captain', hp: 112, m: [{ k: 'atk', v: 16, n: 'Heavy halberd' }, { k: 'ward', v: 12, n: 'Hold the line' }, { k: 'atk', v: 9, all: 1, n: 'Wide sweep' }, { k: 'str', v: 2, n: 'Bark orders' }] },
   mourner: { hp: 310, m: [{ k: 'atk', v: 14, all: 1, n: 'Wail' }, { k: 'steal', v: 25, n: 'Forgetting' }, { k: 'drain', v: 28, n: 'Cold embrace' }, { k: 'bind', v: 1, n: 'Hush' }, { k: 'str', v: 3, n: 'Deepening grief' }, { k: 'atk', v: 34, n: 'Grasping veil' }] },
-  guard: { c: 'bailiff', n: 'Court Guard', hp: 176, m: [{ k: 'atk', v: 22, n: 'Halberd' }, { k: 'ward', v: 16, n: 'Hold the line' }, { k: 'atk', v: 13, all: 1, n: 'Wide sweep' }, { k: 'str', v: 3, n: 'Bark orders' }] },
-  malrec: { hp: 392, m: [{ k: 'atk', v: 33, n: 'Raven edge' }, { k: 'atk', v: 18, all: 1, n: 'Hundred winters' }, { k: 'steal', v: 35, n: 'Stolen hour' }, { k: 'bind', v: 1, n: 'Small print' }, { k: 'drain', v: 30, n: 'Borrowed youth' }, { k: 'atk', v: 10, h: 4, n: 'Broken clock hands' }] },
+  guard: { c: 'bailiff', n: 'Court Guard', hp: 204, m: [{ k: 'atk', v: 22, n: 'Halberd' }, { k: 'ward', v: 16, n: 'Hold the line' }, { k: 'atk', v: 13, all: 1, n: 'Wide sweep' }, { k: 'str', v: 3, n: 'Bark orders' }] },
+  malrec: { hp: 468, m: [{ k: 'atk', v: 33, n: 'Raven edge' }, { k: 'atk', v: 18, all: 1, n: 'Hundred winters' }, { k: 'steal', v: 35, n: 'Stolen hour' }, { k: 'bind', v: 1, n: 'Small print' }, { k: 'drain', v: 30, n: 'Borrowed youth' }, { k: 'atk', v: 10, h: 4, n: 'Broken clock hands' }] },
   malrec2: { c: 'malrec', n: 'Malrec, who drank the valley', hp: 532, m: [{ k: 'atk', v: 22, all: 1, n: 'Every stolen year' }, { k: 'bind', v: 1, n: 'Small print' }, { k: 'drain', v: 38, n: 'Borrowed youth' }, { k: 'atk', v: 12, h: 4, n: 'Broken clock hands' }, { k: 'str', v: 4, n: 'Thirst' }, { k: 'atk', v: 46, n: 'The midnight bell' }] }
 };
 const FIGHTS = { // light: starlight for levels, iron: for weapons
-  hounds: { n: 'The Stone Guardians', bg: 'crypt', f: ['hound', 'hound'], gold: 50, light: 70, iron: 1, tip: 'Tap a card to play it. The banner over each enemy shows what it will do next. Ward absorbs damage until your next turn.' },
-  voss: { n: 'The Collector at the Gate', bg: 'gate', f: ['voss', 'bailiff'], gold: 110, light: 130, iron: 2, tip: 'Every skill gathers years. At 100, the heir can spend the lost century.' },
-  wren: { n: 'The Ember Duelist', bg: 'chapel', f: ['wren'], gold: 90, light: 170, iron: 2 },
-  seizure: { n: 'Seize the Collateral', bg: 'hall', f: ['voss2', 'captain'], gold: 130, light: 230, iron: 3 },
-  mourner: { n: 'The Hollow Mourner', bg: 'starwell', f: ['mourner'], gold: 120, light: 300, iron: 3 },
-  doors: { n: 'The Doors of the Court', bg: 'court', f: ['guard', 'guard'], gold: 110, light: 260, iron: 3 },
-  malrec: { n: 'The Duke Who Did Not Age', bg: 'court', f: ['malrec'], gold: 120, light: 300, iron: 3 },
-  malrec2: { n: 'A Hundred Years Thirsty', bg: 'court', f: ['malrec2'], gold: 250, light: 500, iron: 5, tip: 'He grows stronger the longer this lasts. Save your ward for the midnight bell.' },
+  hounds: { n: 'The Stone Guardians', al: 1, help: ['rowan'], bg: 'crypt', f: ['hound', 'hound'], gold: 50, light: 70, iron: 1, tip: 'Tap a card to play it. The banner over each enemy shows what it will do next. Ward absorbs damage until your next turn.' },
+  voss: { n: 'The Collector at the Gate', al: 3, help: ['rowan'], bg: 'gate', f: ['voss', 'bailiff'], gold: 110, light: 130, iron: 2, tip: 'Every skill gathers years. At 100, the heir can spend the lost century.' },
+  wren: { n: 'The Ember Duelist', al: 5, help: ['rowan', 'lyra'], bg: 'chapel', f: ['wren'], gold: 90, light: 170, iron: 2 },
+  seizure: { n: 'Seize the Collateral', al: 6, help: ['wren', 'lyra'], bg: 'hall', f: ['voss2', 'captain'], gold: 130, light: 230, iron: 3 },
+  mourner: { n: 'The Hollow Mourner', al: 7, help: ['rowan', 'lyra'], bg: 'starwell', f: ['mourner'], gold: 120, light: 300, iron: 3 },
+  doors: { n: 'The Doors of the Court', al: 9, help: ['rowan', 'wren'], bg: 'court', f: ['guard', 'guard'], gold: 110, light: 260, iron: 3 },
+  malrec: { n: 'The Duke Who Did Not Age', al: 10, help: ['lyra', 'wren'], bg: 'court', f: ['malrec'], gold: 120, light: 300, iron: 3 },
+  malrec2: { n: 'A Hundred Years Thirsty', al: 11, help: ['rowan', 'lyra'], bg: 'court', f: ['malrec2'], gold: 250, light: 500, iron: 5, tip: 'He grows stronger the longer this lasts. Save your ward for the midnight bell.' },
   patrol1: { n: 'Patrol: the lower crypt', d: 'Two stone hounds still prowl the stairs.', act: 1, bg: 'crypt', f: ['hound', 'hound'], gold: 25, light: 50, iron: 1, patrol: 1, xp: 25 },
   patrol2: { n: 'Patrol: the Lowmere road', d: 'Draven men are watching the village.', act: 2, bg: 'lowmere', f: ['captain', 'bailiff'], gold: 45, light: 120, iron: 2, patrol: 1, xp: 35 },
   patrol3: { n: 'Patrol: the city gate', d: 'Two captains, well paid and well rested.', act: 3, bg: 'gate', f: ['guard', 'captain'], gold: 70, light: 220, iron: 3, patrol: 1, xp: 45 },
-  sq_hound: { n: 'The Dog That Stayed', bg: 'crypt', f: ['hound', 'hound', 'hound'], gold: 20, light: 40, iron: 1, patrol: 2 },
-  sq_forge: { n: 'Cold Iron', bg: 'hall', f: ['bailiff', 'bailiff'], gold: 25, light: 50, iron: 1, patrol: 2 },
-  sq_road: { n: 'Seeds for Marta', bg: 'lowmere', f: ['bailiff', 'captain'], gold: 30, light: 60, iron: 1, patrol: 2 },
-  sq_wall: { n: 'The Man on the Wall', bg: 'gate', f: ['captain', 'captain'], gold: 40, light: 100, iron: 2, patrol: 2 },
-  sq_gate: { n: 'Paid by the Door', bg: 'gate', f: ['guard', 'captain'], gold: 60, light: 160, iron: 2, patrol: 2 }
+  sq_hound: { n: 'The Dog That Stayed', al: 2, help: ['rowan'], bg: 'crypt', f: ['hound', 'hound', 'hound'], gold: 20, light: 40, iron: 1, patrol: 2 },
+  sq_forge: { n: 'Cold Iron', al: 3, help: ['rowan'], bg: 'hall', f: ['bailiff', 'bailiff'], gold: 25, light: 50, iron: 1, patrol: 2 },
+  sq_road: { n: 'Seeds for Marta', al: 4, help: ['rowan'], bg: 'lowmere', f: ['bailiff', 'captain'], gold: 30, light: 60, iron: 1, patrol: 2 },
+  sq_wall: { n: 'The Man on the Wall', al: 7, help: ['wren', 'rowan'], bg: 'gate', f: ['captain', 'captain'], gold: 40, light: 100, iron: 2, patrol: 2 },
+  sq_gate: { n: 'Paid by the Door', al: 10, help: ['rowan', 'lyra'], bg: 'gate', f: ['guard', 'captain'], gold: 60, light: 160, iron: 2, patrol: 2 }
 };
 
 // Building a character
 const CAP = [5, 5, 9, 15]; // highest level in each act
-const levelCost = l => 20 + 12 * l;
+const levelCost = l => 36 + 24 * l;
 const forgeCost = w => ({ gold: 30 * (w + 1), iron: w + 1 });
 const TAL = [4, 8, 12];
 const TALENTS = { // two choices at each level in TAL
@@ -201,6 +201,7 @@ const UIPROMPTS = {
 
 // System mail, newest first. Give every letter its own id and never reuse one. gift is optional: gold, light, iron or ren.
 const SYSMAIL = [
+  { id: 'allies', date: '2026-12-19', title: 'Classes, equipment and allies', text: `Every character now has a class: Fighter, Mage or Knight. Each class uses its own kind of weapon.\n\nA character can wear five things: a weapon, armor, braces, a charm and shoes. You can buy them in the shop, and some side quests give them too.\n\nYour heir is your own character. Rowan, Lyra and Wren are allies. They still fight beside you in quest battles, and they bring their own equipment. If you used Hourlight to raise their levels, it is back in your purse.`, gift: { gold: 100 } },
   { id: 'friends-open', date: '2026-12-18', title: 'Friends and letters', text: `The post road to Ermandor is open again.\n\nYou now have an Account ID. Share it with people you know, or enter theirs on the Friends page. Once you are friends, you can see each other's heir and write to each other.` },
   { id: 'welcome', date: '2026-12-17', title: 'Welcome, heir of Ermandor', text: `A hundred years is a long time to keep a house without you in it.\n\nWe have put something aside for your first days: a little coin, a little light, and one piece of Star Iron. Spend it well.`, gift: { gold: 100, light: 60, iron: 1 } }
 ];

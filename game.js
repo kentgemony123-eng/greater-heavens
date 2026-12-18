@@ -11,18 +11,18 @@ const SET = { vol: 70, speed: 2, fx: 1, music: 60, mon: 1 }; try { const o = JSO
 const applySet = () => { calm = still || !SET.fx; document.documentElement.classList.toggle('still', calm); }, keepSet = () => { applySet(); try { localStorage.setItem('greater-heavens-settings', JSON.stringify(SET)); } catch { } };
 let S = null, B = null, muted = false, hist = [], P = { v: 3, saves: {}, hero: null, user: null }, dirty = 0, lastCloud = 0;
 
-const fresh = (hero, name) => ({ v: 3, hero, name, i: 0, act: 1, gold: 0, light: 0, iron: 0, ren: 0, might: 0, roster: [hero], party: [hero], lv: {}, tal: {}, wlv: {}, items: { elixir: 1, starwater: 0, phial: 1 }, weapons: ['rust'], equip: { [hero]: 'rust' }, learned: {}, rooms: { forge: 0, infirmary: 0, walls: 0, observatory: 0 }, flags: {}, asked: {}, goal: '', bg: 'heavens', right: null, done: 0, at: 0, got: [], xp: 0, far: 0, al: 1, side: [] });
+const fresh = (hero, name) => ({ v: 3, hero, name, i: 0, act: 1, gold: 0, light: 0, iron: 0, ren: 0, might: 0, roster: [hero], party: [hero], lv: {}, tal: {}, wlv: {}, items: { elixir: 1, starwater: 0, phial: 1 }, weapons: ['rust'], equip: { [hero]: 'rust' }, learned: {}, rooms: { forge: 0, infirmary: 0, walls: 0, observatory: 0 }, flags: {}, asked: {}, goal: '', bg: 'heavens', right: null, done: 0, at: 0, got: [], xp: 0, far: 0, al: 1, side: [], own: [hero], gear: [], worn: {} });
 function tidy(o) { // saves come from storage, so check every field before use
   if (!o || typeof o !== 'object' || !HEIRS.includes(o.hero)) return null;
   const f = fresh(o.hero, String(o.name || '').slice(0, 16) || CHARS[o.hero].n.split(' ')[0]), int = (x, m, d = 0) => Number.isFinite(x) ? Math.max(0, Math.min(m, Math.floor(x))) : d, list = (a, ok) => Array.isArray(a) ? [...new Set(a.filter(x => typeof x === 'string' && ok(x)))] : [], map = (m, ok, v) => Object.fromEntries(Object.entries(m && typeof m === 'object' ? m : {}).filter(([k]) => ok(k)).map(([k, x]) => [k, v(x, k)]));
   const hero = h => Object.hasOwn(CHARS, h) && CHARS[h].play && (h === o.hero || !HEIRS.includes(h)), wpn = w => Object.hasOwn(WEAPONS, w);
   f.i = int(o.i, STORY.length - 1); f.act = int(o.act, 3, 1) || 1; f.got = list(o.got, k => /^[\w-]{1,30}$/.test(k)).slice(-200); for (const k of ['gold', 'light', 'iron']) f[k] = int(o[k], 99999); f.ren = Number.isFinite(o.ren) ? Math.max(-9, Math.min(99, o.ren | 0)) : 0; f.might = int(o.might, 9); f.done = o.done ? 1 : 0; f.at = int(o.at, 9e15);
-  f.roster = [o.hero, ...list(o.roster, h => hero(h) && h !== o.hero)]; f.party = [o.hero, ...list(o.party, h => f.roster.includes(h) && h !== o.hero)].slice(0, 3);
-  f.lv = map(o.lv, hero, x => int(x, 15, 1) || 1); f.tal = map(o.tal, hero, t => map(t, k => TAL.includes(+k), x => x ? 1 : 0)); f.weapons = list(o.weapons, wpn); if (!f.weapons.length) f.weapons = ['rust']; f.wlv = map(o.wlv, wpn, x => int(x, 5));
-  f.equip = map(o.equip, hero, (w, h) => wpn(w) && f.weapons.includes(w) && (WEAPONS[w].o === h || (WEAPONS[w].o === 'mc' && h === o.hero)) ? w : null); f.learned = map(o.learned, hero, a => list(a, c => Object.hasOwn(CARDS, c)));
+  f.roster = [o.hero, ...list(o.roster, h => hero(h) && h !== o.hero)]; f.own = [o.hero, ...list(o.own, h => hero(h) && h !== o.hero)]; f.gear = list(o.gear, k => Object.hasOwn(GEAR, k)); f.party = [o.hero, ...list(o.party, h => f.own.includes(h) && h !== o.hero)].slice(0, 3);
+  f.lv = map(o.lv, hero, x => int(x, 15, 1) || 1); f.tal = map(o.tal, hero, t => map(t, k => TAL.includes(+k), x => x ? 1 : 0)); f.weapons = list(o.weapons, wpn); if (!f.weapons.length) f.weapons = ['rust']; f.wlv = map(o.wlv, k => Object.hasOwn(EQ, k), x => int(x, 5));
+  f.equip = map(o.equip, hero, (w, h) => wpn(w) && f.weapons.includes(w) && (WEAPONS[w].heir ? h === o.hero : WEAPONS[w].c === CLASS[h]) ? w : null); f.learned = map(o.learned, hero, a => list(a, c => Object.hasOwn(CARDS, c)));
   f.items = { ...f.items, ...map(o.items, k => Object.hasOwn(ITEMS, k), x => int(x, 99)) }; f.rooms = { ...f.rooms, ...map(o.rooms, k => Object.hasOwn(ROOMS, k), x => int(x, 2)) }; f.flags = map(o.flags, k => /^\w{1,20}$/.test(k), x => x ? 1 : 0);
   f.asked = map(o.asked, k => /^\w{1,20}$/.test(k), a => Array.isArray(a) ? a.filter(Number.isInteger).slice(0, 9) : []); f.goal = String(o.goal || '').slice(0, 90); f.bg = Object.hasOwn(PLACES, o.bg) ? o.bg : 'heavens'; f.right = typeof o.right === 'string' && Object.hasOwn(CHARS, o.right) ? o.right : null;
-  f.xp = int(o.xp, 999999); f.side = list(o.side, k => Object.hasOwn(SIDE, k)); f.far = int(o.far, STORY.length - 1, f.weapons.includes('dawnfall') ? STORY.findIndex(n => n[0] === 'give') + 1 : 0); f.far = farOf(f); f.al = int(o.al, 99) || acc(f).l; return f;
+  f.xp = int(o.xp, 999999); f.side = list(o.side, k => Object.hasOwn(SIDE, k)); f.far = int(o.far, STORY.length - 1, f.weapons.includes('dawnfall') ? STORY.findIndex(n => n[0] === 'give') + 1 : 0); f.far = farOf(f); f.al = int(o.al, 99) || acc(f).l; return settle(f, o);
 }
 const tidyAll = p => { const o = { v: 3, saves: {}, hero: null, user: typeof p?.user === 'string' ? p.user : null }; for (const h of HEIRS) { const t = tidy(p?.saves?.[h]); if (t && t.hero === h) o.saves[h] = t; } const k = Object.keys(o.saves); o.hero = k.length === 1 ? k[0] : o.saves[p?.hero] ? p.hero : null; if (o.hero) o.saves = { [o.hero]: o.saves[o.hero] }; return o; };
 const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch { } };
@@ -36,12 +36,6 @@ const fill = t => { const f = other() === 'sera', m = { N: S.name, T: twin(), th
 const who = id => id === 'mc' ? S.hero : id === 'twin' ? other() : id;
 const nameOf = id => id[0] === '@' ? id.slice(1) : id === S?.hero ? S.name : CHARS[id].n, first = id => nameOf(id).split(' ')[0];
 const owns = (card, h) => CARDS[card].o === h || (CARDS[card].o === 'mc' && HEIRS.includes(h));
-const wOwner = (w, h) => WEAPONS[w].o === h || (WEAPONS[w].o === 'mc' && h === S.hero);
-const level = h => S.lv[h] || 1;
-const wStat = (w, k) => { const b = WEAPONS[w]?.s[k] || 0, l = S.wlv[w] || 0; return b ? b + (k === 'dmg' ? l : Math.ceil(b * .25) * l) : 0; };
-const stat = (h, k) => { const l = level(h); let v = wStat(S.equip[h], k) + (k === 'hp' ? (l - 1) * 3 : ['dmg', 'wp', 'heal'].includes(k) ? Math.floor((l - 1) / 3) : 0); TAL.forEach((t, i) => { const c = S.tal[h]?.[t]; if (l >= t && c != null) v += TALENTS[h][i][c][1][k] || 0; }); return v; };
-const maxHp = h => CHARS[h].hp + stat(h, 'hp') + S.rooms.infirmary * 6;
-const total = k => S.party.reduce((a, h) => a + stat(h, k), 0);
 const toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2400); };
 
 /* sound */
@@ -180,8 +174,8 @@ function hub(page) {
   const V = {
     home: () => `<div class="hero-fig">${RING()}${s ? ff(h) : `<div class="pair">${ff('sera')}${ff('caelum')}</div>`}</div><div class="start"><h1><img src="${ART.ui_logo}" alt="Greater Heavens"><i class="shine" style="--l:url('${new URL(ART.ui_logo, document.baseURI)}')"></i></h1>${s ? `<h2>${s.done ? 'Chapter I complete' : `Act ${s.act}: ${ACTS[s.act]}`}</h2>${s.goal && !s.done && !shut(s) ? `<p>${esc(s.goal)}</p>` : ''}${accBar(s)}` : '<h2>Chapter I: The Fallen House of Ermandor</h2><p>Two twins sleep beneath the manor. Tonight, one of them wakes.</p>'}${homeQuests(s)}</div>`,
     quest: () => questPage(s), side: () => s ? sidePage(s) : qhead('side', 'Side Quests') + noHeir('Side quests appear once your heir is awake.'), manor: () => s ? manorPage(s) : qhead('manor', 'Manor') + noHeir('The manor opens once your heir is awake.'), places: () => s ? placesPage(s) : qhead('places', 'Places') + noHeir('Patrols and repairs open once your heir is awake.'),
-    profile: () => `<div class="tri"><div class="l"><p class="kick">Profile</p>${big(U.name)}<p class="goldt">${s ? `${esc(s.name)} Ermandor` : 'No heir yet'}</p>${idTag()}${rule()}${s ? accBar(s) + quad([['level', level(h), 'Heir level'], ['renown', s.ren, 'Renown'], ['people', s.roster.length - 1, 'Companions'], ['hammer', Object.values(s.rooms).reduce((a, b) => a + b, 0) + '<small> of 8</small>', 'Repairs']]) + rule() : '<p>You choose your heir once, at the start of the story.</p><div class="row"><button class="main" data-start>Start story</button></div>'}</div><div class="c">${RING()}${s ? artChar(h) : ''}</div><div class="r">${s ? `${head('Story')}<p class="lead">${where(s)}</p>${bar(pct)}${s.goal && !s.done ? `<p class="dim">${esc(s.goal)}</p>` : ''}${rule()}${head('Party')}<div class="plist">${s.party.map(r => `<div>${dia(artChar(r, FACE))}<span><b>${esc(first(r))}</b>Level ${level(r)}</span></div>`).join('')}</div>` : ''}</div></div>`,
-    characters: () => s ? buildTab(1) : `<h2 class="ttl">Characters</h2>${noHeir('Your characters appear here once the story begins.')}`,
+    profile: () => `<div class="tri"><div class="l"><p class="kick">Profile</p>${big(U.name)}<p class="goldt">${s ? `${esc(s.name)} Ermandor` : 'No heir yet'}</p>${idTag()}${rule()}${s ? accBar(s) + quad([['level', level(h), 'Heir level'], ['renown', s.ren, 'Renown'], ['people', s.roster.length - 1, 'Allies'], ['hammer', Object.values(s.rooms).reduce((a, b) => a + b, 0) + '<small> of 8</small>', 'Repairs']]) + rule() : '<p>You choose your heir once, at the start of the story.</p><div class="row"><button class="main" data-start>Start story</button></div>'}</div><div class="c">${RING()}${s ? artChar(h) : ''}</div><div class="r">${s ? `${head('Story')}<p class="lead">${where(s)}</p>${bar(pct)}${s.goal && !s.done ? `<p class="dim">${esc(s.goal)}</p>` : ''}${rule()}${head('Party')}<div class="plist">${s.party.map(r => `<div>${dia(artChar(r, FACE))}<span><b>${esc(first(r))}</b>Level ${level(r)}</span></div>`).join('')}</div>` : ''}</div></div>`,
+    characters: () => s ? buildTab() : `<h2 class="ttl">Characters</h2>${noHeir('Your characters appear here once the story begins.')}`,
     inventory: () => s ? bagTab() : `<h2 class="ttl">Inventory</h2>${noHeir('Weapons and items you find are kept here.')}`,
     shop: () => s ? `<div class="topline"><h2 class="ttl">Shop</h2>${purse()}</div>${shopTab()}` : `<h2 class="ttl">Shop</h2>${noHeir('The shop opens once your heir is awake.')}`,
     mail: mailPage, friends: friendsPage,
@@ -230,6 +224,7 @@ function gain(e) {
     else if (k === 'ren') { S.ren += v; m.push(`${sign}${v} renown`); }
     else if (k === 'item') { S.items[v]++; m.push(ITEMS[v].n); }
     else if (k === 'weapon') { learn(v); m.push(WEAPONS[v].n); }
+    else if (k === 'gear') { find(v); m.push(GEAR[v].n); }
     else if (k === 'might') { S.might += v; m.push(`+${v} might in the next battle`); }
     else S.flags[k] = v;
   } if (m.length) toast(m.join(', '));
@@ -247,7 +242,7 @@ function act(n) { // state changes that also happen when skipping
   if (n[0] === 'goal') S.goal = n[1];
   if (n[0] === 'say' && passes(n[3])) heard(n[1], n[2]);
   if (n[0] === 'cut') n[2].forEach(f => hist.push(['', fill(f.t)]));
-  if (n[0] === 'join' && !S.roster.includes(n[1])) { const h = n[1]; S.roster.push(h); if (S.party.length < 3) S.party.push(h); S.lv[h] = Math.max(1, level(S.hero) - 1); if (h === 'wren') { learn('cinders'); S.equip.wren ||= 'cinders'; } toast(`${CHARS[h].n} joins you at level ${level(h)}`); }
+  if (n[0] === 'join' && !S.roster.includes(n[1])) { const h = n[1]; S.roster.push(h); toast(`${CHARS[h].n} will help you in quest battles`); }
   if (n[0] === 'give') { learn(n[1]); S.wlv[n[1]] = Math.max(S.wlv[n[1]] || 0, S.wlv[S.equip[S.hero]] || 0); S.equip[S.hero] = n[1]; toast(`${WEAPONS[n[1]].n} equipped`); }
 }
 function say(id, text, cb) {
@@ -300,11 +295,11 @@ function ending() {
   if (!S.done) { S.done = 1; save(); cloud(1); } const r = S.ren, t = r >= 18 ? 'In Lowmere they are already naming children after you.' : r >= 11 ? 'People in the valley say your name out loud again.' : 'The name of Ermandor is restored. Trust will take longer.', lv = Object.values(S.rooms).reduce((a, b) => a + b, 0), f = S.flags;
   const was = [f.marta && 'You stepped between Marta Harrow and the ledger.', f.buried && 'Osric lies in the family crypt. He would say it was too great an honor.', f.tea && 'You drank the last cup Osric poured.', f.told && 'You told Maelis the truth before anyone else could.', f.hid && 'You hid the signature from Maelis, and she stood by you anyway.', f.end_together && 'You promised to face the stars together.', f.end_osric && 'You picked up the pen, as Osric did.', f.end_defy && 'You told the sky to look down.'].filter(Boolean);
   app.innerHTML = `<section class="screen scrolls">${artBg('heavens')}<div class="wrap" style="max-width:760px;display:grid;gap:18px;background:#180409d9;min-height:100%;align-content:center">${crest}<h2>The seventh star burns again</h2><p>${t}</p>${was.map(x => `<p>${x}</p>`).join('')}<p class="dim">${esc(S.name)}, level ${level(S.hero)}. ${r} renown, ${lv} of 8 repairs.</p><h3>Chapter II: How to Put Out a Star</h3><p>${twin()} is leading the six stars away and is only one night ahead of them. ${other() === 'sera' ? 'She' : 'He'} cannot win that race forever.</p><div class="row"><button class="main" id="a">Main menu</button><button id="b">Keep building your party</button><button id="c">Replay Chapter I</button></div></div></section>`;
-  $('#a').onclick = home; $('#b').onclick = () => hub('characters'); $('#c').onclick = () => { const d = modal('<h2>Replay Chapter I?</h2><p>The story starts again from the first night. Your heir, levels, weapons and companions are kept.</p><div class="row"><button class="main" id="ry">Replay</button><button data-x>Not now</button></div>'); $('#ry', d).onclick = () => { Object.assign(S, { i: 0, act: 1, done: 0, flags: {}, asked: {}, goal: '', right: null, bg: 'heavens', might: 0 }); hist = []; save(); cloud(1); step(); }; };
+  $('#a').onclick = home; $('#b').onclick = () => hub('characters'); $('#c').onclick = () => { const d = modal('<h2>Replay Chapter I?</h2><p>The story starts again from the first night. Your heir, levels, equipment and allies are kept.</p><div class="row"><button class="main" id="ry">Replay</button><button data-x>Not now</button></div>'); $('#ry', d).onclick = () => { Object.assign(S, { i: 0, act: 1, done: 0, flags: {}, asked: {}, goal: '', right: null, bg: 'heavens', might: 0 }); hist = []; save(); cloud(1); step(); }; };
 }
 
 /* battle */
-const fullDeck = () => S.party.flatMap(h => [...DECKS[h], ...(S.learned[h] || [])].map(id => ({ id, h })));
+const ALLYX = { rowan: 'unbroken', lyra: 'sanctuary', wren: 'phoenix' }, deckOf = h => [...DECKS[h], ...(owned(h) ? S.learned[h] || [] : level(h) >= 7 && ALLYX[h] ? [ALLYX[h]] : [])];
 function value(e, h) { // numbers after weapons, rooms and might
   if (e.k === 'dmg') return e.v + stat(h, 'dmg') + S.rooms.forge + (B?.might || 0);
   if (e.k === 'heal') return e.v + stat(h, 'heal'); if (e.k === 'ward') return e.v + stat(h, 'wp'); if (e.k === 'burn') return e.v + stat(h, 'burn'); return e.v;
@@ -313,9 +308,9 @@ const describe = (id, h) => CARDS[id].e.map(e => { const v = value(e, h); return
 const cardHtml = (c, i, o = {}) => { const C = CARDS[c.id]; return `<button class="card ${o.sel ? 'sel' : ''} ${o.deal ? 'deal' : ''}" data-c="${i}" style="--c:${CHARS[c.h].col};--d:${i * 70}ms" ${o.off ? 'disabled' : ''}><div class="ar">${artCard(c.id)}</div><span class="co" title="Resolve cost">${C.c}</span><span class="fr"></span><div class="cx"><div class="cn">${C.n}</div><div class="ct">${describe(c.id, c.h)}</div><div class="cw">${esc(nameOf(c.h).split(' ').pop() === 'Ermandor' ? S.name : nameOf(c.h).split(' ')[0])}</div></div></button>`; };
 const meta = f => FOES[f.id].c || f.id, foeName = f => FOES[f.id].n || CHARS[f.id].n;
 function battle(id, back, lost) {
-  const F = FIGHTS[id]; music.battle(id);
-  B = { id, back, lost, bound: {}, turn: 0, en: 3, ward: 0, might: S.might + total('might'), years: S.rooms.observatory * 15 + S.party.reduce((a, h) => a + stat(h, 'yr'), 0), draw: shuffle(fullDeck()), hand: [], disc: [], sel: null, busy: 1, phase: 1, bag: { ...S.items },
-    heroes: S.party.map(h => ({ id: h, hp: maxHp(h), max: maxHp(h) })), foes: F.f.map((f, i) => ({ id: f, hp: FOES[f].hp, max: FOES[f].hp, ward: 0, str: 0, burn: 0, mark: 0, weak: 0, at: i })) };
+  const F = FIGHTS[id], T = team(id); music.battle(id); B = { id, heroes: T.map(id => ({ id })) };
+  B = { id, back, lost, bound: {}, turn: 0, en: 3, ward: 0, might: S.might + total('might'), years: S.rooms.observatory * 15 + total('yr'), draw: shuffle(T.flatMap(h => deckOf(h).map(id => ({ id, h })))), hand: [], disc: [], sel: null, busy: 1, phase: 1, bag: { ...S.items },
+    heroes: T.map(h => ({ id: h, hp: maxHp(h), max: maxHp(h), ally: !owned(h) })), foes: F.f.map((f, i) => ({ id: f, hp: FOES[f].hp, max: FOES[f].hp, ward: 0, str: 0, burn: 0, mark: 0, weak: 0, at: i })) };
   if (id === 'malrec' && S.ren >= 9) { B.foes[0].hp = Math.round(B.foes[0].max * .88); setTimeout(() => toast('Your renown has turned the Peers. Malrec starts weakened.'), 900 * SPEED); }
   app.innerHTML = `<section class="screen">${artBg(F.bg)}<div class="bt"></div></section>`; return playerTurn();
 }
@@ -329,7 +324,7 @@ function draw() {
   const bar = u => `<div class="bar"><i style="width:${Math.max(0, u.hp / u.max * 100)}%"></i><b>${Math.max(0, u.hp)} / ${u.max}</b></div>`;
   const bt = $('.bt'); if (!bt) return; const sc = $('.hand')?.scrollLeft || 0, F = FIGHTS[B.id], mc = B.heroes.find(h => h.id === S.hero), full = B.years >= 100 && mc.hp > 0;
   const html = { head: `<h3>${F.n}</h3><div class="row"><span>Turn ${B.turn}</span>${music.btn()}<button class="plain" id="how">How to play</button><button class="plain" id="quit">Menu</button></div>`,
-    heroes: B.heroes.map((h, i) => `<div class="unit hero ${h.hp > 0 ? '' : 'down'}" data-hero="${i}"><div class="pic">${artChar(h.id, FACE)}</div><div class="nm">${esc(nameOf(h.id).split(' ')[0])}</div>${bar(h)}</div>`).join(''),
+    heroes: B.heroes.map((h, i) => `<div class="unit hero ${h.hp > 0 ? '' : 'down'}" data-hero="${i}"><div class="pic">${artChar(h.id, FACE)}</div><div class="nm">${esc(nameOf(h.id).split(' ')[0])}${h.ally ? '<small>Ally</small>' : ''}</div>${bar(h)}</div>`).join(''),
     foes: B.foes.map((f, i) => `<button class="unit foe ${f.hp > 0 ? '' : 'down'}" data-foe="${i}" aria-label="${foeName(f)}"><div class="intent">${f.hp > 0 ? intent(f) : ''}</div><div class="pic ${FLIP.includes(meta(f)) ? 'flip' : ''}">${artChar(meta(f), BEAST[meta(f)] ? undefined : '0 30 400 480', 'xMidYMax meet')}</div><div class="nm">${foeName(f)}</div>${bar(f)}<div class="st">${st(f)}</div></button>`).join('') };
   if (!$('.field')) bt.innerHTML = `<div class="head">${html.head}</div><div class="field"><div class="side heroes">${html.heroes}</div><div class="side foes">${html.foes}</div></div><div class="ctl"></div><div class="hand" aria-label="Your skills"></div>`;
   else { // update in place so portraits and animations persist
@@ -385,8 +380,8 @@ async function useItem(k) {
   if (k === 'elixir') alive(B.heroes).forEach(h => mend(h, 10)); if (k === 'starwater') B.en += 2; if (k === 'phial') alive(B.foes).forEach(f => hit(f, 14)); return after();
 }
 function banner2(t) { if (!SPEED) return; const d = document.createElement('div'); d.className = 'turn t'; d.textContent = t; app.append(d); setTimeout(() => d.remove(), 1000); }
-const aimFoes = () => alive(B.foes).forEach(f => { const h = B.heroes.map((x, i) => x.hp > 0 ? (x.id === 'rowan' ? [i, i] : [i]) : []).flat(); f.tgt = pick(h); });
-function playerTurn() { B.turn++; B.en = 3; B.ward = B.turn === 1 ? S.rooms.walls * 5 + S.party.reduce((a, h) => a + stat(h, 'ward'), 0) : 0; take(5 + (B.turn === 1 ? total('first') : 0)); aimFoes(); B.busy = 0; draw(); }
+const aimFoes = () => alive(B.foes).forEach(f => { const h = B.heroes.map((x, i) => x.hp > 0 ? (CLASS[x.id] === 'knight' ? [i, i] : [i]) : []).flat(); f.tgt = pick(h); });
+function playerTurn() { B.turn++; B.en = 3; B.ward = B.turn === 1 ? S.rooms.walls * 5 + total('ward') : 0; take(5 + (B.turn === 1 ? total('first') : 0)); aimFoes(); B.busy = 0; draw(); }
 async function endTurn() {
   if (B.busy) return; const m = B; B.busy = 1; B.sel = null; B.bound = {}; B.disc.push(...B.hand); B.hand = []; draw(); await wait(250);
   for (const f of alive(B.foes)) {
@@ -410,12 +405,12 @@ function lose() {
   const { back, id, lost } = B;
   S.items = B.bag;
   if (!SPEED) return GH.over = 'lose'; music.sting('fall', 'sorrow', 9500);
-  const d = modal(`<h2>The house goes dark</h2><p>Rowan drags you clear. Nothing you own was lost. Raise your levels, choose talents or strengthen a weapon, then try again.</p><div class="row"><button class="main" id="rt">Try again</button><button id="hs">Prepare at the house</button></div>`); $('#rt', d).onclick = () => battle(B.id); $('#hs', d).onclick = () => house('Gather yourselves', 'build', 1); if (back) { $('#rt', d).onclick = () => battle(id, back, lost); $('#hs', d).onclick = lost || back; if (lost) $('#hs', d).textContent = 'Leave the quest'; }
+  const d = modal(`<h2>The house goes dark</h2><p>Rowan drags you clear. Nothing you own was lost. Raise your levels, choose talents or improve your equipment, then try again.</p><div class="row"><button class="main" id="rt">Try again</button><button id="hs">Prepare at the house</button></div>`); $('#rt', d).onclick = () => battle(B.id); $('#hs', d).onclick = () => house('Gather yourselves', 'build', 1); if (back) { $('#rt', d).onclick = () => battle(id, back, lost); $('#hs', d).onclick = lost || back; if (lost) $('#hs', d).textContent = 'Leave the quest'; }
 }
-const HOW = `<h2>How to play</h2>${[['Resolve', 'You have 3 each turn. The number on a skill is its cost.'], ['Ward', 'Absorbs damage for the whole party until your next turn.'], ['Years', 'Every skill adds 5. At 100, tap the blue bar to unleash the lost century.'], ['Burn', 'Damages the enemy before it acts, then fades by 2.'], ['Exposed', 'The enemy takes half again as much damage.'], ['Weak', 'The enemy deals 30% less damage.'], ['Might', 'Added to every attack for the rest of the battle.'], ['Silenced', 'That character cannot use skills this turn.']].map(h => `<p><b>${h[0]}.</b> ${h[1]}</p>`).join('')}<button class="main" data-x>Back to the battle</button>`;
+const HOW = `<h2>How to play</h2>${[['Resolve', 'You have 3 each turn. The number on a skill is its cost.'], ['Ward', 'Absorbs damage for the whole party until your next turn.'], ['Years', 'Every skill adds 5. At 100, tap the blue bar to unleash the lost century.'], ['Burn', 'Damages the enemy before it acts, then fades by 2.'], ['Exposed', 'The enemy takes half again as much damage.'], ['Weak', 'The enemy deals 30% less damage.'], ['Might', 'Added to every attack for the rest of the battle.'], ['Silenced', 'That character cannot use skills this turn.'], ['Allies', 'In quest battles, friends from the story fight beside you with their own equipment. On patrol, only your own characters fight.']].map(h => `<p><b>${h[0]}.</b> ${h[1]}</p>`).join('')}<button class="main" data-x>Back to the battle</button>`;
 function win() {
   const F = FIGHTS[B.id], back = B.back; S.gold += F.gold; S.light += F.light; S.iron += F.iron; S.xp += F.xp || 0; if (!F.patrol) { S.might = 0; S.ren++; }
-  const pool = F.patrol ? [] : shuffle(S.party.flatMap(h => Object.keys(CARDS).filter(c => owns(c, h) && CARDS[c].x && !(S.learned[h] || []).includes(c) ).map(id => ({ id, h })))).slice(0, 3);
+  const pool = F.patrol ? [] : shuffle(S.own.flatMap(h => Object.keys(CARDS).filter(c => owns(c, h) && CARDS[c].x && !(S.learned[h] || []).includes(c) ).map(id => ({ id, h })))).slice(0, 3);
   if (!back) S.i++; save(); if (!SPEED) { if (pool[0]) (S.learned[pool[0].h] ||= []).push(pool[0].id); return GH.over = 'win'; }
   music.sting('win', back ? 'manor' : music.moods()[S.i], 6200);
   setTimeout(() => { snd('heal'); const was = B; B = null; const d = modal(`<h2>Victory</h2><p>${F.light} Hourlight, ${F.iron} Star Iron and ${F.gold} Gilt Crowns${F.xp ? `, and ${F.xp} account XP` : ''}.${pool.length ? ' Choose one new skill to add to the deck.' : ''}</p><div class="cards">${pool.map((c, i) => cardHtml(c, i, { deal: 1 })).join('')}</div><div class="row"><button class="${pool.length ? 'plain' : 'main'}" id="no">${pool.length ? 'Take none' : 'Continue'}</button></div>`);
@@ -423,40 +418,16 @@ function win() {
 }
 
 /* the house: building characters, inventory, shop, repairs, patrols */
-const STATN = { dmg: v => `+${v} damage`, yr: v => `Start with ${v} more years`, ward: v => `Start with ${v} more ward`, heal: v => `+${v} healing`, burn: v => `+${v} burn`, wp: v => `+${v} to ward skills`, hp: v => `+${v} health`, might: v => `Start with ${v} might`, first: v => `Draw ${v} more on the first turn` };
-const sText = s => Object.entries(s).map(([k, v]) => STATN[k](v)).join('. ');
-const wText = w => Object.keys(WEAPONS[w].s).map(k => STATN[k](wStat(w, k) || WEAPONS[w].s[k])).join('. ');
-let picked = null;
-const forgeBtn = w => { const l = S.wlv[w] || 0, c = forgeCost(l); return l < 5 ? `<button data-forge="${w}" ${S.gold >= c.gold && S.iron >= c.iron ? '' : 'disabled'}>Strengthen<small>${c.gold} Gilt Crowns, ${c.iron} Star Iron</small></button>` : '<b>Fully strengthened</b>'; };
-function buildTab(all) {
-  const h = S.roster.includes(picked) ? picked : S.hero, l = level(h), cap = CAP[S.act], cost = levelCost(l), w = S.equip[h], inP = S.party.includes(h), mine = S.weapons.filter(x => wOwner(x, h));
-  const wrow = (x, btn) => `<div class="wp"><span class="slot">${artIcon(x)}</span><div><b>${WEAPONS[x].n}${S.wlv[x] ? ` +${S.wlv[x]}` : ''}</b><p class="dim">${wText(x)}</p></div>${btn}</div>`;
-  return `<div class="tri chars"><div class="l" data-keep>${S.roster.map(r => `<button data-who="${r}" aria-pressed="${r === h}">${dia(artChar(r, FACE))}<span><b>${esc(first(r))}</b>Level ${level(r)}${S.party.includes(r) ? '<br>In party' : ''}</span></button>`).join('')}${all ? Object.keys(CHARS).filter(c => CHARS[c].play && !HEIRS.includes(c) && !S.roster.includes(c)).map(() => `<button disabled>${dia('?', 'q')}<span><b>Unknown</b>Not met yet</span></button>`).join('') : ''}</div>
-<div class="c">${RING()}${artChar(h)}<div class="plate">${big(h === S.hero ? S.name : first(h))}<p class="goldt">${{ caelum: 'Heir of Ermandor, swordsman', sera: 'Heir of Ermandor, lance-caller' }[h] || CHARS[h].role}</p></div></div>
-<div class="r" data-keep>${purse()}<div class="lvl"><div><b class="lv">Level ${l}</b><span class="dim">Highest in Act ${S.act}: ${cap}</span></div>${l < cap ? `<button class="main" data-lv="${h}" ${S.light >= cost ? '' : 'disabled'}>Level up<small>${cost} Hourlight</small></button>` : '<span class="goldt">At the limit for this act</span>'}</div>
-<div class="quad four">${[['health', maxHp(h), 'Health'], ['damage', '+' + (stat(h, 'dmg') + S.rooms.forge), 'Damage'], ['ward', '+' + stat(h, 'wp'), 'Ward'], ['heal', '+' + stat(h, 'heal'), 'Healing']].map(x => `<div>${gi(x[0])}<b>${x[1]}</b><span>${x[2]}</span></div>`).join('')}</div>${h === S.hero ? '' : `<button data-p="${h}" ${inP || S.party.length < 3 ? '' : 'disabled'}>${inP ? 'Leave at home' : S.party.length < 3 ? 'Bring into the party' : 'The party is full'}</button>`}
-${head('Talents')}${TALENTS[h].map((p, i) => `<div class="tal"><span>Level ${TAL[i]}</span>${p.map((t, j) => `<button data-tal="${TAL[i]}" data-j="${j}" aria-pressed="${S.tal[h]?.[TAL[i]] === j}" ${l >= TAL[i] ? '' : 'disabled'}><b>${t[0]}</b>${sText(t[1])}</button>`).join('')}</div>`).join('')}
-${head('Weapon')}${w ? wrow(w, forgeBtn(w)) : '<p class="dim">Nothing equipped. The shop sells weapons for everyone.</p>'}${mine.filter(x => x !== w).map(x => wrow(x, `<button data-eq="${x}" data-h="${h}">Equip</button>`)).join('')}
-${head('Skills')}<div class="skl">${[...new Set([...DECKS[h], ...(S.learned[h] || [])])].map(c => `<div><span class="slot">${artCard(c)}</span><span><b>${CARDS[c].n}</b>${describe(c, h)}</span></div>`).join('')}</div></div></div>`;
-}
-let seen = null; // what the inventory is showing
-const shopTab = () => { const card = (k, n, d, c, btn) => `<div class="ware ${c}"><span class="glow">${artIcon(k)}</span><h3>${n}</h3><p>${d}</p>${btn}</div>`;
-  return `${head('Weapons')}<div class="wares">${Object.entries(WEAPONS).filter(([k, w]) => w.g && !S.weapons.includes(k)).map(([k, w]) => { const h = S.roster.find(x => wOwner(k, x)); return card(k, w.n, h ? `<b>${esc(first(h))}</b><br>${sText(w.s)}` : 'For someone you have not met yet', h ? '' : 'far', `<button data-buy="${k}" ${h && S.gold >= w.g ? '' : 'disabled'} aria-label="Buy ${w.n} for ${w.g} Gilt Crowns">${coin('gold')}${w.g}</button>`); }).join('') || '<p>You own every weapon here.</p>'}</div>${head('Items')}<div class="wares">${Object.entries(ITEMS).map(([k, t]) => card(k, t.n, `${t.t}<br><b>${S.items[k]} held</b>`, '', `<button data-it="${k}" ${S.gold >= t.g ? '' : 'disabled'} aria-label="Buy ${t.n} for ${t.g} Gilt Crowns">${coin('gold')}${t.g}</button>`)).join('')}</div>`; };
-const bagTab = () => {
-  const has = k => S.weapons.includes(k) || Object.hasOwn(ITEMS, k); if (!has(seen)) seen = S.equip[S.hero] || S.weapons[0]; const k = seen, W = WEAPONS[k], T = ITEMS[k], o = W && S.roster.find(x => wOwner(k, x)), on = W && S.roster.find(x => S.equip[x] === k);
-  const cell = (x, n, off) => `<button class="cell ${off ? 'none' : ''}" data-see="${x}" aria-pressed="${x === k}" aria-label="${(WEAPONS[x] || ITEMS[x]).n}">${artIcon(x)}${n ? `<b>${n}</b>` : ''}</button>`;
-  return `<div class="topline"><h2 class="ttl">Inventory</h2>${purse()}</div><div class="bag"><div>${head('Weapons')}<div class="cells">${S.weapons.map(x => cell(x, S.wlv[x] ? '+' + S.wlv[x] : '')).join('')}</div>${head('Items')}<div class="cells">${Object.keys(ITEMS).map(x => cell(x, S.items[x], !S.items[x])).join('')}</div></div><div class="show"><div class="stand">${RING()}${artIcon(k)}</div><div><h2>${(W || T).n}${S.wlv[k] ? ` +${S.wlv[k]}` : ''}</h2><p class="goldt">${W ? (on ? `Equipped by ${esc(first(on))}` : o ? `For ${esc(first(o))}` : 'Not equipped') : `${S.items[k]} held`}</p>${rule()}<p>${W ? wText(k) : T.t + ' Used in battle.'}</p><div class="row">${W ? forgeBtn(k) + (!on && o ? `<button data-eq="${k}" data-h="${o}">Equip on ${esc(first(o))}</button>` : '') : ''}</div></div></div></div>`;
-};
 const restoreTab = () => { const lv = Object.values(S.rooms).reduce((a, b) => a + b, 0); return `<div class="topline"><h2 class="ttl">House repairs</h2>${purse()}</div><div class="hv"><div class="bg" style="filter:saturate(${.45 + lv * .08}) brightness(${.6 + lv * .06})">${im(own('bg_gate'))}</div><div class="purse"><b>${lv} of 8</b> repairs</div></div><div class="wares four">${Object.entries(ROOMS).map(([k, r]) => { const l = S.rooms[k]; return `<div class="ware"><span class="glow">${artIcon(k)}</span><h3>${r.n}</h3><p>${r.t[l]}${l < 2 ? `<br><b>Next:</b> ${r.t[l + 1]}` : ''}</p>${l < 2 ? `<button data-room="${k}" ${S.gold >= r.g[l] ? '' : 'disabled'} aria-label="${l ? 'Finish' : 'Repair'} ${r.n} for ${r.g[l]} Gilt Crowns">${l ? 'Finish' : 'Repair'} ${coin('gold')}${r.g[l]}</button>` : '<span class="goldt">Fully restored</span>'}</div>`; }).join('')}</div>`; };
 const patrolTab = () => `<div class="topline"><h2 class="ttl">Patrols</h2>${purse()}</div><p class="lead">Patrols can be repeated to earn what your party needs to grow.</p><div class="wares pat">${Object.entries(FIGHTS).filter(([, f]) => f.patrol === 1).map(([k, f]) => `<div class="ware ${S.act >= f.act ? '' : 'far'}"><span class="foeart">${artChar(FOES[f.f[0]].c || f.f[0])}</span><h3>${f.n.replace('Patrol: the', 'The')}</h3><p>${f.d}</p><p class="gain"><span>${coin('light')}${f.light}</span><span>${coin('iron')}${f.iron}</span><span>${coin('gold')}${f.gold}</span><span class="xpt">${f.xp} XP</span></p>${S.act >= f.act ? `<button class="main" data-pat="${k}">Set out</button>` : `<span class="goldt">Opens in Act ${f.act}</span>`}</div>`).join('')}</div>`;
 function wire(again) { // buttons shared by the main menu and the house
   const on = (s, f) => app.querySelectorAll(`[${s}]`).forEach(b => b.onclick = () => { const k = () => [...app.querySelectorAll('[data-keep]')], y = k().map(e => e.scrollTop); f(b); save(); again(); k().forEach((e, i) => e.scrollTop = y[i] || 0); });
   on('data-see', b => { seen = b.dataset.see; snd('click'); });
   on('data-who', b => { picked = b.dataset.who; }); on('data-lv', b => { const h = b.dataset.lv; S.light -= levelCost(level(h)); S.lv[h] = level(h) + 1; snd('heal'); toast(TAL.includes(S.lv[h]) ? `Level ${S.lv[h]}. A talent is ready to choose` : `${first(h)} is now level ${S.lv[h]}`); });
-  on('data-tal', b => { const h = S.roster.includes(picked) ? picked : S.hero; (S.tal[h] ||= {})[b.dataset.tal] = +b.dataset.j; snd('shield'); }); on('data-forge', b => { const w = b.dataset.forge, c = forgeCost(S.wlv[w] || 0); S.gold -= c.gold; S.iron -= c.iron; S.wlv[w] = (S.wlv[w] || 0) + 1; snd('steel'); toast(`${WEAPONS[w].n} +${S.wlv[w]}`); });
+  on('data-tal', b => { const h = owned(picked) ? picked : S.hero; (S.tal[h] ||= {})[b.dataset.tal] = +b.dataset.j; snd('shield'); }); on('data-forge', b => { const w = b.dataset.forge, c = forgeCost(S.wlv[w] || 0); S.gold -= c.gold; S.iron -= c.iron; S.wlv[w] = (S.wlv[w] || 0) + 1; snd('steel'); toast(`${EQ[w].n} +${S.wlv[w]}`); });
   on('data-room', b => { const k = b.dataset.room; S.gold -= ROOMS[k].g[S.rooms[k]++]; S.ren++; S.xp += ROOMXP; snd('steel'); toast(`${ROOMS[k].n} repaired. +1 renown, +${ROOMXP} XP`); });
-  on('data-buy', b => { const k = b.dataset.buy; S.gold -= WEAPONS[k].g; learn(k); S.equip[S.roster.find(h => wOwner(k, h))] = k; toast(`${WEAPONS[k].n} bought and equipped`); });
-  on('data-eq', b => { S.equip[b.dataset.h] = b.dataset.eq; }); on('data-it', b => { S.gold -= ITEMS[b.dataset.it].g; S.items[b.dataset.it]++; });
+  on('data-buy', b => { const k = b.dataset.buy; S.gold -= EQ[k].g; find(k); const t = slotOf(k), h = S.own.find(r => canUse(k, r) && (t === 'weapon' ? !S.equip[r] : !S.worn[r]?.[t])); if (h) wear(k, h); snd('steel'); toast(h ? `${EQ[k].n} bought. ${first(h)} ${t === 'weapon' ? 'is using' : 'is wearing'} it` : `${EQ[k].n} bought. Equip it on the Characters page`); });
+  on('data-eq', b => { wear(b.dataset.eq, b.dataset.h); snd('steel'); }); on('data-off5', b => { S.worn[b.dataset.off5][slot5] = null; }); on('data-slot5', b => { slot5 = b.dataset.slot5; snd('click'); }); on('data-it', b => { S.gold -= ITEMS[b.dataset.it].g; S.items[b.dataset.it]++; });
   on('data-p', b => { const h = b.dataset.p; S.party = S.party.includes(h) ? S.party.filter(x => x !== h) : [...S.party, h]; });
   app.querySelectorAll('[data-pat]').forEach(b => b.onclick = () => battle(b.dataset.pat, again));
 }
@@ -475,7 +446,7 @@ const SLOTS = {
   chars: Object.entries(CHARS).map(([id, c]) => ({ id, n: c.n, d: `${c.role}. ${c.bio}`, p: `${c.p} ${STYLE} ${CUT}`, a: () => charSvg(id, BEAST[id] ? undefined : FACE) })),
   places: Object.entries(PLACES).map(([id, c]) => ({ id: 'bg_' + id, n: c.n, d: 'Story and battle background.', p: `${c.p} No people. Open space in the lower third for text. ${STYLE} Wide establishing shot, landscape 16:9, 1920x1080, no text.`, a: () => bgSvg(id) })),
   skills: Object.entries(CARDS).map(([id, c]) => ({ id: 'card_' + id, n: c.n, sq: 1, d: `${c.o === 'mc' ? 'Either heir' : CHARS[c.o].n}. Costs ${c.c}.`, p: `Skill card illustration: ${c.a}. Dramatic close-up, strong silhouette readable at small size. ${STYLE} Landscape 4:3, no text, no frame.`, a: () => glyph(c.fx) })),
-  gear: [...Object.entries(WEAPONS).map(([id, w]) => [id, w, sText(w.s)]), ...Object.entries(ITEMS).map(([id, t]) => [id, t, t.t])].map(([id, w, d]) => ({ id: 'item_' + id, n: w.n, sq: 1, d, p: `Game item icon: ${w.p}. Single object, centred, slight three-quarter tilt. ${STYLE} Square 1:1, plain transparent background, no text.`, a: () => icon(id) })),
+  gear: [...Object.entries(EQ).map(([id, w]) => [id, w, sText(w.s)]), ...Object.entries(ITEMS).map(([id, t]) => [id, t, t.t])].map(([id, w, d]) => ({ id: 'item_' + id, n: w.n, sq: 1, d, p: `Game item icon: ${w.p}. Single object, centred, slight three-quarter tilt. ${STYLE} Square 1:1, plain transparent background, no text.`, a: () => icon(id) })),
   ui: Object.entries(UIPROMPTS).map(([id, u]) => ({ id, n: u.n, d: 'Part of the website design.', p: u.p, none: 1 }))
 };
 function workshop(tab) {
@@ -489,7 +460,7 @@ function workshop(tab) {
   app.querySelectorAll('[data-rm]').forEach(b => b.onclick = async () => { await dropArt(L[b.dataset.rm].id); keep(); });
   $('#file').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { await putArt(cur, f); keep(); } catch { toast('That file could not be read as an image'); } };
 }
-const GH = window.GH = { over: null, get S() { return S; }, set S(v) { S = v; }, get B() { return B; }, set speed(v) { SPEED = v; }, fresh, battle, play, endTurn, ult, useItem, house, workshop, step, act, playSide };
+const GH = window.GH = { over: null, get S() { return S; }, set S(v) { S = v; }, get B() { return B; }, set speed(v) { SPEED = v; }, fresh, battle, play, endTurn, ult, useItem, house, workshop, step, act, playSide, recruit };
 window.addEventListener('load', () => Object.entries(ART).forEach(([k, u]) => { if (CHARS[k] || /^(bg|card|item)_/.test(k)) new Image().src = u; }));
 applySet();
 const hot = window.claude?.hot; hot?.snapshot?.(() => ({ i: $('.hub,.home') ? null : S && S.i, u: U.name }));
