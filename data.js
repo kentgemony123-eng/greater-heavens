@@ -2,6 +2,18 @@
 // To make generated art permanent, publish the image beside this file and add its id here,
 // e.g. const ART = { caelum: 'art/caelum.png', bg_crypt: 'art/crypt.jpg' };
 const ART = {
+  bailiff: 'art/char/bailiff.webp',
+  caelum: 'art/char/caelum.webp',
+  hound: 'art/char/hound.webp',
+  lyra: 'art/char/lyra.webp',
+  maelis: 'art/char/maelis.webp',
+  malrec: 'art/char/malrec.webp',
+  mourner: 'art/char/mourner.webp',
+  osric: 'art/char/osric.webp',
+  rowan: 'art/char/rowan.webp',
+  sera: 'art/char/sera.webp',
+  voss: 'art/char/voss.webp',
+  wren: 'art/char/wren.webp',
   bg_heavens: 'art/heavens.webp',
   ui_menu: 'art/menu.webp',
   ui_logo: 'art/logo.webp',
@@ -9,6 +21,10 @@ const ART = {
   ui_frame: 'art/frame.webp',
   ui_back: 'art/cardback.webp'
 };
+
+const FACES = { caelum: 'art/char/caelum_face.webp', sera: 'art/char/sera_face.webp', rowan: 'art/char/rowan_face.webp', lyra: 'art/char/lyra_face.webp', wren: 'art/char/wren_face.webp' }; // close-ups for battle portraits
+const FLIP = ['maelis', 'osric', 'voss', 'lyra', 'wren', 'hound']; // painted facing right, so mirrored when standing on the right
+const BAKED = {"bailiff": 456164, "caelum": 372628, "hound": 525384, "lyra": 509090, "maelis": 497852, "malrec": 468204, "mourner": 470970, "osric": 338906, "rowan": 537954, "sera": 455066, "voss": 658762, "wren": 378682}; // sizes of placed images that are now built in
 
 const STYLE = 'Painterly semi-realistic anime fantasy illustration, high detail, elegant noble-house drama, rich velvet and engraved gilt metal, soft rim light from upper left, palette of deep oxblood red, pearl white, antique gold and pale celestial blue.';
 const CUT = 'Single character, three-quarter body from the knees up, facing slightly toward the viewer, centred, full head and hair in frame, isolated on a plain transparent background, no text, no watermark. Portrait 2:3, 1024x1536.';

@@ -82,17 +82,28 @@ const num = (el, t, c) => { if (!SPEED || !el) return; const [x, y] = mid(el), n
 /* art: uploaded (this browser) > ART map > built-in drawing */
 const MINE = {}; let db;
 const idb = () => new Promise((ok, no) => { if (db) return ok(db); const r = indexedDB.open('greater-heavens-art', 1); r.onupgradeneeded = () => r.result.createObjectStore('a'); r.onsuccess = () => ok(db = r.result); r.onerror = no; });
-async function loadArt() { try { const st = (await idb()).transaction('a').objectStore('a'); await new Promise(ok => { const r = st.openCursor(); r.onsuccess = () => { const c = r.result; if (!c) return ok(); MINE[c.key] = { url: URL.createObjectURL(c.value.b), cut: c.value.cut }; c.continue(); }; r.onerror = ok; }); } catch { } }
+async function loadArt() { try { const st = (await idb()).transaction('a').objectStore('a'); await new Promise(ok => { const r = st.openCursor(); r.onsuccess = () => { const c = r.result; if (!c) return ok(); if (BAKED[c.key] === c.value.b.size) return c.continue(); MINE[c.key] = { url: URL.createObjectURL(c.value.b), cut: c.value.cut, b: c.value.b }; c.continue(); }; r.onerror = ok; }); } catch { } }
 async function putArt(id, file) {
   const im = await createImageBitmap(file), k = Math.min(1, 1600 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = im.width * k; c.height = im.height * k;
   const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0, c.width, c.height); const cut = g.getImageData(1, 1, 1, 1).data[3] < 40 && g.getImageData(c.width - 2, 1, 1, 1).data[3] < 40;
-  const b = await new Promise(r => c.toBlob(r, 'image/webp', .9)); MINE[id] = { url: URL.createObjectURL(b), cut };
+  const b = await new Promise(r => c.toBlob(r, 'image/webp', .9)); MINE[id] = { url: URL.createObjectURL(b), cut, b };
   try { const d = await idb(); await new Promise((ok, no) => { const t = d.transaction('a', 'readwrite'); t.objectStore('a').put({ b, cut }, id); t.oncomplete = ok; t.onerror = no; }); toast('Image placed in the game'); } catch { toast('Placed for now, but this browser would not save it'); }
 }
 async function dropArt(id) { delete MINE[id]; try { (await idb()).transaction('a', 'readwrite').objectStore('a').delete(id); } catch { } }
+const sendBtn = () => { const n = Object.keys(MINE).length; return STUDIO && n ? `<button class="main" data-send>Send my ${n} ${n === 1 ? 'image' : 'images'} to Claude</button>` : ''; };
+async function sendArt(btn) { // hands placed images to the artifact's owner storage, with a list of which slot each belongs to
+  const ids = Object.keys(MINE); btn.disabled = true; btn.textContent = 'Getting ready';
+  try {
+    const store = await window.claude?.use?.('assets'); if (!store) throw new Error('This only works in the copy open beside your Claude chat.');
+    const map = {}; for (const [i, id] of ids.entries()) { btn.textContent = `Sending ${i + 1} of ${ids.length}`; const r = await store.upload(MINE[id].b); map[id] = { asset: r.id, cut: MINE[id].cut }; }
+    await store.upload(new Blob([JSON.stringify({ greaterHeavensArt: map, at: Date.now() })], { type: 'application/json' }));
+    btn.textContent = `Sent all ${ids.length}`; toast('All sent. Now tell Claude "sent" in the chat.');
+  } catch (e) { btn.disabled = false; btn.textContent = 'Try sending again'; modal(`<h3>The images were not sent</h3><p>${esc(e?.message || 'Something went wrong.')}</p><button class="main" data-x>Close</button>`); }
+}
+app.addEventListener('click', e => { const b = e.target.closest('[data-send]'); if (b) sendArt(b); });
 const own = id => MINE[id] || (ART[id] && { url: ART[id], cut: /\.(png|webp)$/.test(ART[id]) });
 const im = (a, alt = '') => `<img src="${esc(a.url)}" alt="${esc(alt)}" class="${a.cut ? 'cut' : ''}">`;
-const artChar = (id, box, fit) => own(id) ? im(own(id), CHARS[id].n) : charSvg(id, box, fit);
+const artChar = (id, box, fit) => box === FACE && FACES[id] && !MINE[id] ? `<img class="face" src="${FACES[id]}" alt="${esc(CHARS[id].n)}">` : own(id) ? im(own(id), CHARS[id].n) : charSvg(id, box, fit);
 const artBg = id => `<div class="bg">${own('bg_' + id) ? im(own('bg_' + id)) : bgSvg(id)}</div>`;
 const artCard = id => own('card_' + id) ? im(own('card_' + id)) : glyph(CARDS[id].fx);
 const artIcon = id => own('item_' + id) ? im(own('item_' + id)) : icon(id);
@@ -104,7 +115,7 @@ const FACE = '70 40 260 330';
 /* title */
 function home() {
   B = null; const sv = load();
-  app.innerHTML = `<section class="screen">${artBg('heavens')}<div class="home"><h1><img src="${ART.ui_logo}" alt="Greater Heavens"></h1><p class="sub t">Chapter I: The Fallen House of Ermandor</p><p class="sub">You slept for a hundred years. Your house has three nights left.</p><div class="row">${sv && !sv.done ? '<button class="main" id="cont">Continue</button>' : ''}<button class="${sv && !sv.done ? '' : 'main'}" id="new">New story</button>${STUDIO ? '<button id="shop">Art workshop</button>' : ''}<button class="plain" id="mute">${muted ? 'Sound off' : 'Sound on'}</button></div></div></section>`;
+  app.innerHTML = `<section class="screen">${artBg('heavens')}<div class="home"><h1><img src="${ART.ui_logo}" alt="Greater Heavens"></h1><p class="sub t">Chapter I: The Fallen House of Ermandor</p><p class="sub">You slept for a hundred years. Your house has three nights left.</p><div class="row">${sv && !sv.done ? '<button class="main" id="cont">Continue</button>' : ''}<button class="${sv && !sv.done ? '' : 'main'}" id="new">New story</button>${STUDIO ? '<button id="shop">Art workshop</button>' : ''}${sendBtn()}<button class="plain" id="mute">${muted ? 'Sound off' : 'Sound on'}</button></div></div></section>`;
   $('#new').onclick = choose; if (STUDIO) $('#shop').onclick = () => workshop('chars'); $('#mute').onclick = e => { muted = !muted; e.target.textContent = muted ? 'Sound off' : 'Sound on'; };
   if ($('#cont')) $('#cont').onclick = () => { S = sv; hist = []; step(); };
 }
@@ -130,7 +141,7 @@ function gain(e) {
   } if (m.length) toast(m.join(', '));
 }
 function stage(inner, sp) {
-  const L = S.hero, R = S.right, a = (id, s) => { const o = own(id); return `<div class="act ${s} ${sp === id ? '' : 'off'} ${o && !o.cut ? 'framed' : ''}">${artChar(id)}</div>`; };
+  const L = S.hero, R = S.right, a = (id, s) => { const o = own(id); return `<div class="act ${s} ${sp === id ? '' : 'off'} ${o && !o.cut ? 'framed' : ''} ${s === 'r' && FLIP.includes(id) ? 'flip' : ''}">${artChar(id)}</div>`; };
   app.innerHTML = `<section class="screen">${artBg(S.bg)}${S.bg !== 'heavens' && sp !== null ? a(L, 'l') + (R ? a(R, 'r') : '') : ''}<div class="topbar"><button class="plain" id="log">History</button><button class="plain" id="skip">Skip scene</button><button class="plain" id="menu">Menu</button></div>${inner}</section>`;
   $('#menu').onclick = home; $('#log').onclick = () => modal(`<h2>History</h2>${hist.slice(-40).map(h => `<p>${h[0] ? `<b>${esc(h[0])}:</b> ` : ''}${esc(h[1])}</p>`).join('') || '<p>Nothing yet.</p>'}<button class="main" data-x>Close</button>`);
   $('#skip').onclick = () => { while (STORY[S.i + 1] && ['say', 'bg', 'join', 'give', 'title'].includes(STORY[S.i][0])) { act(STORY[S.i]); S.i++; } save(); step(); };
@@ -196,7 +207,7 @@ function draw() {
   const bt = $('.bt'); if (!bt) return; const sc = $('.hand')?.scrollLeft || 0, F = FIGHTS[B.id], mc = B.heroes.find(h => h.id === S.hero), full = B.years >= 100 && mc.hp > 0;
   const html = { head: `<h3>${F.n}</h3><div class="row"><span>Turn ${B.turn}</span><button class="plain" id="how">How to play</button><button class="plain" id="quit">Menu</button></div>`,
     heroes: B.heroes.map((h, i) => `<div class="unit hero ${h.hp > 0 ? '' : 'down'}" data-hero="${i}"><div class="pic">${artChar(h.id, FACE)}</div><div class="nm">${esc(nameOf(h.id).split(' ')[0])}</div>${bar(h)}</div>`).join(''),
-    foes: B.foes.map((f, i) => `<button class="unit foe ${f.hp > 0 ? '' : 'down'}" data-foe="${i}" aria-label="${CHARS[f.id].n}"><div class="intent">${f.hp > 0 ? intent(f) : ''}</div><div class="pic">${artChar(f.id, BEAST[f.id] ? undefined : '0 30 400 480', 'xMidYMax meet')}</div><div class="nm">${CHARS[f.id].n}</div>${bar(f)}<div class="st">${st(f)}</div></button>`).join('') };
+    foes: B.foes.map((f, i) => `<button class="unit foe ${f.hp > 0 ? '' : 'down'}" data-foe="${i}" aria-label="${CHARS[f.id].n}"><div class="intent">${f.hp > 0 ? intent(f) : ''}</div><div class="pic ${FLIP.includes(f.id) ? 'flip' : ''}">${artChar(f.id, BEAST[f.id] ? undefined : '0 30 400 480', 'xMidYMax meet')}</div><div class="nm">${CHARS[f.id].n}</div>${bar(f)}<div class="st">${st(f)}</div></button>`).join('') };
   if (!$('.field')) bt.innerHTML = `<div class="head">${html.head}</div><div class="field"><div class="side heroes">${html.heroes}</div><div class="side foes">${html.foes}</div></div><div class="ctl"></div><div class="hand" aria-label="Your skills"></div>`;
   else { // update in place so portraits and animations persist
     $('.head').innerHTML = html.head; B.heroes.forEach((h, i) => { const e = hEl(i); e.classList.toggle('down', h.hp <= 0); $('.bar', e).outerHTML = bar(h); });
@@ -312,7 +323,7 @@ const SLOTS = {
 };
 function workshop(tab) {
   const names = { chars: 'Characters', places: 'Places', skills: 'Skill cards', gear: 'Weapons and items', ui: 'Website design', plot: 'Chapter plot' }, L = SLOTS[tab];
-  app.innerHTML = `<section class="screen scrolls">${menuBg()}<div class="wrap"><div class="row" style="justify-content:space-between"><h2>Art workshop</h2><button class="main" id="bk">Back to title</button></div><p style="max-width:68ch;margin-top:10px">Copy a prompt into your image generator, then place the result here to see it in the game straight away. Placed images stay in this browser only.</p><div class="tabs" role="tablist">${Object.entries(names).map(([k, n]) => `<button role="tab" data-t="${k}" aria-selected="${k === tab}">${n}</button>`).join('')}</div>${L ? `<div class="row" style="margin-bottom:14px"><button id="all">Copy all ${L.length} prompts</button></div><div class="grid">${L.map((s, i) => `<div class="box ws"><div class="ic ${s.sq ? 'sq' : ''}">${own(s.id) ? im(own(s.id), s.n) : s.a ? s.a() : `<svg viewBox="0 0 100 130"><path d="${star(50, 65, 34)}" fill="#dcb76e"/></svg>`}</div><div><h3>${s.n}</h3><p class="dim">${s.d}</p></div><p class="pr" tabindex="0">${esc(s.p)}</p><div class="row"><button data-cp="${i}">Copy prompt</button>${s.none ? '' : `<button class="plain" data-up="${i}">${own(s.id) ? 'Replace image' : 'Place image'}</button>${MINE[s.id] ? `<button class="plain" data-rm="${i}">Remove</button>` : ''}`}</div></div>`).join('')}</div><input type="file" id="file" accept="image/png,image/jpeg,image/webp" hidden>` : `<div class="road">${ROADMAP.map(r => `<div><h3>${r[0]}</h3><p>${r[1]}</p></div>`).join('')}</div>`}</div></section>`;
+  app.innerHTML = `<section class="screen scrolls">${menuBg()}<div class="wrap"><div class="row" style="justify-content:space-between"><h2>Art workshop</h2><div class="row">${sendBtn()}<button id="bk">Back to title</button></div></div><p style="max-width:68ch;margin-top:10px">Copy a prompt into your image generator, then place the result here to see it in the game straight away. Placed images stay in this browser only.</p><div class="tabs" role="tablist">${Object.entries(names).map(([k, n]) => `<button role="tab" data-t="${k}" aria-selected="${k === tab}">${n}</button>`).join('')}</div>${L ? `<div class="row" style="margin-bottom:14px"><button id="all">Copy all ${L.length} prompts</button></div><div class="grid">${L.map((s, i) => `<div class="box ws"><div class="ic ${s.sq ? 'sq' : ''}">${own(s.id) ? im(own(s.id), s.n) : s.a ? s.a() : `<svg viewBox="0 0 100 130"><path d="${star(50, 65, 34)}" fill="#dcb76e"/></svg>`}</div><div><h3>${s.n}</h3><p class="dim">${s.d}</p></div><p class="pr" tabindex="0">${esc(s.p)}</p><div class="row"><button data-cp="${i}">Copy prompt</button>${s.none ? '' : `<button class="plain" data-up="${i}">${own(s.id) ? 'Replace image' : 'Place image'}</button>${MINE[s.id] ? `<button class="plain" data-rm="${i}">Remove</button>` : ''}`}</div></div>`).join('')}</div><input type="file" id="file" accept="image/png,image/jpeg,image/webp" hidden>` : `<div class="road">${ROADMAP.map(r => `<div><h3>${r[0]}</h3><p>${r[1]}</p></div>`).join('')}</div>`}</div></section>`;
   const copy = async t => { try { await navigator.clipboard.writeText(t); toast('Copied'); } catch { const m = modal(`<h3>Select and copy</h3><textarea rows="10" style="width:100%;font:16px Alegreya,serif;background:#1b0710;color:inherit">${esc(t)}</textarea><button class="main" data-x>Close</button>`); $('textarea', m).select(); } };
   const keep = () => { const y = $('.scrolls').scrollTop; workshop(tab); $('.scrolls').scrollTop = y; };
   $('#bk').onclick = home; app.querySelectorAll('[data-t]').forEach(b => b.onclick = () => workshop(b.dataset.t)); if (!L) return; let cur;
@@ -323,6 +334,7 @@ function workshop(tab) {
 }
 const GH = window.GH = { over: null, get S() { return S; }, set S(v) { S = v; }, get B() { return B; }, set speed(v) { SPEED = v; }, fresh, battle, play, endTurn, ult, useItem, house, workshop, step, act };
 const hot = window.claude?.hot; hot?.snapshot?.(() => ({ i: $('.home') ? null : S && S.i }));
+Object.entries(ART).forEach(([k, u]) => { if (CHARS[k]) addEventListener('load', () => { new Image().src = u; }); });
 const boot = d => { const sv = d?.i != null && load(); if (sv && !sv.done) { S = sv; step(); } else home(); };
 hot?.ready ? hot.ready(boot) : boot(hot?.data);
 loadArt().then(() => { if (Object.keys(MINE).length && $('.home')) home(); });
