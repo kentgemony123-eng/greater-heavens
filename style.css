@@ -107,3 +107,27 @@ input[type=text]{font:17px Alegreya,Georgia,serif;color:var(--pearl);background:
 /* painted art */
 .scrolls>.bg{position:fixed}.bg:has(+.home) img{object-position:74% 50%}
 .menubg{border:clamp(40px,5vw,84px) solid transparent;border-image-slice:110 fill;border-image-repeat:stretch}
+
+/* logo, crest, skill cards */
+.home h1{width:min(640px,100%);line-height:0;margin-bottom:6px}.home h1 img{height:auto;filter:drop-shadow(0 4px 12px #180409)}
+.crest{width:auto;height:clamp(120px,24vh,210px);margin:0 auto;object-fit:contain}.htitle{flex-wrap:nowrap;gap:16px}.htitle .crest{height:72px;margin:0;flex:none}
+.card,.bt .card{width:146px;height:204px;border:0;border-radius:9px;background:none;color:var(--pearl);overflow:visible;display:block;text-align:center}
+.card:hover:not(:disabled){background:none;transform:translateY(-9px)}.card.sel{box-shadow:0 0 0 3px var(--sky),0 0 18px var(--sky)}
+.card .fr{position:absolute;inset:0;background:url(art/frame.webp) center/100% 100%;filter:drop-shadow(0 3px 5px #0008)}
+.card .ar,.bt .card .ar{position:absolute;inset:3% 4% 46%;width:auto;height:auto;background:radial-gradient(circle at 50% 62%,color-mix(in srgb,var(--c) 55%,#3a0d18),#1b0710 78%);border-radius:48% 48% 0 0/70% 70% 0 0;padding-top:14px}
+.card .ar svg,.bt .card .ar svg{width:56px;height:56px}.card .ar:has(img){padding:0}
+.card .co{z-index:2;left:-5px;top:-5px;width:32px;height:32px;line-height:31px;border:2px solid var(--gilt);box-sizing:content-box;width:28px;height:28px;line-height:27px}
+.card .cx{position:absolute;inset:55% 7% 3.5%;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.card .cn,.bt .card .cn{padding:0;font-size:15.5px;line-height:1.05;color:#fff}.card .ct{padding:0;font-size:14px;line-height:1.14;flex:1;display:grid;place-items:center;color:#f3dfdb}
+.card .cw{background:none;color:var(--c);width:auto;padding:0;line-height:1.15;font-weight:700}
+.card::after{content:'';position:absolute;inset:0;border-radius:9px;background:url(art/cardback.webp) center/100% 100%;visibility:hidden}
+.deal{animation:deal .5s var(--d) backwards}.deal::after{animation:back .5s var(--d) backwards}
+@keyframes deal{0%{transform:translateX(90px) scaleX(1);opacity:0}25%{opacity:1}50%{transform:translateX(0) scaleX(.04)}100%{transform:none}}
+@keyframes back{0%,49%{visibility:visible}50%,100%{visibility:hidden}}
+.hand{padding-top:16px;gap:10px;min-height:228px}.over .cards{gap:18px}
+.pile{width:35px;height:48px;border-radius:4px;background:url(art/cardback.webp) center/100% 100%;position:relative;box-shadow:2px 2px 0 #180409,4px 4px 0 #6f1629}.pile b{position:absolute;right:-7px;top:-6px;background:var(--pearl);color:#3a0d18;border-radius:9px;padding:0 6px;font-size:14px;line-height:18px}
+@media(max-width:760px),(max-height:700px){
+ .bt .card{width:122px;height:171px}.bt .hand{min-height:192px;padding-top:12px}.bt .card .ar svg{width:42px;height:42px}.bt .card .cn{font-size:14.5px}.bt .card .ct{font-size:13px;line-height:1.1}.htitle .crest{height:54px}
+}
+@media(max-width:760px){.end.row{flex-wrap:nowrap}.pile{margin-right:6px}}
+button.chap,button.chap:hover:not(:disabled){background:radial-gradient(circle,#180409e6,#1804098c)}.home .sub{max-width:30em}

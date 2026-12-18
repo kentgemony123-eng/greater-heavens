@@ -3,7 +3,11 @@
 // e.g. const ART = { caelum: 'art/caelum.png', bg_crypt: 'art/crypt.jpg' };
 const ART = {
   bg_heavens: 'art/heavens.webp',
-  ui_menu: 'art/menu.webp'
+  ui_menu: 'art/menu.webp',
+  ui_logo: 'art/logo.webp',
+  ui_crest: 'art/crest.webp',
+  ui_frame: 'art/frame.webp',
+  ui_back: 'art/cardback.webp'
 };
 
 const STYLE = 'Painterly semi-realistic anime fantasy illustration, high detail, elegant noble-house drama, rich velvet and engraved gilt metal, soft rim light from upper left, palette of deep oxblood red, pearl white, antique gold and pale celestial blue.';
