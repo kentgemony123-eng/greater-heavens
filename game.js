@@ -209,7 +209,8 @@ function step() {
   const n = STORY[S.i]; if (!n) return home(); const k = n[0];
   if (k === 'say' && !passes(n[3])) return next();
   act(n);
-  if (['bg', 'join', 'give', 'goal'].includes(k)) return next();
+  if (['bg', 'join', 'goal'].includes(k)) return next();
+  if (k === 'give') { const w = n[1]; stage(`<button class="found"><span class="ic">${artIcon(w)}</span><h2>${WEAPONS[w].n}</h2><p>${wText(w)}</p><p class="dim">Tap to take it</p></button>`, S.hero); snd('ult'); $('.found').onclick = next; return; }
   if (k === 'act') { app.innerHTML = `<section class="screen">${artBg('heavens')}<button class="chap" style="border:0;border-radius:0;width:100%">${crest}<p class="t" style="font-size:26px;color:var(--gilt)">Chapter I, Act ${n[1]}</p><h2>${n[2]}</h2><p>Tap to begin</p></button></section>`; $('.chap').onclick = next; return; }
   if (k === 'cut') return cutscene(n[1], n[2], next);
   if (k === 'say') return say(n[1], n[2], next);
@@ -406,7 +407,7 @@ function workshop(tab) {
   $('#file').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { await putArt(cur, f); keep(); } catch { toast('That file could not be read as an image'); } };
 }
 const GH = window.GH = { over: null, get S() { return S; }, set S(v) { S = v; }, get B() { return B; }, set speed(v) { SPEED = v; }, fresh, battle, play, endTurn, ult, useItem, house, workshop, step, act };
-window.addEventListener('load', () => Object.entries(ART).forEach(([k, u]) => { if (CHARS[k] || /^(bg|card)_/.test(k)) new Image().src = u; }));
+window.addEventListener('load', () => Object.entries(ART).forEach(([k, u]) => { if (CHARS[k] || /^(bg|card|item)_/.test(k)) new Image().src = u; }));
 const hot = window.claude?.hot; hot?.snapshot?.(() => ({ i: $('.home') ? null : S && S.i }));
 const boot = d => { loadLocal(); home(); whoami(); if (d?.i != null && P.saves[P.last] && !P.saves[P.last].done) resume(P.last); };
 hot?.ready ? hot.ready(boot) : boot(hot?.data);
