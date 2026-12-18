@@ -28,6 +28,7 @@ const ART = {
   ui_back: 'art/cardback.webp'
 };
 
+Object.assign(ART, Object.fromEntries(['starcut', 'aegis', 'stilled', 'falling', 'century', 'oath', 'choir', 'dawn', 'thread', 'wall', 'thorn', 'vow', 'unbroken', 'breaker', 'mend', 'needle', 'hymn', 'breath', 'sanctuary', 'dart', 'dance', 'wildfire', 'kindle', 'phoenix'].map(k => ['card_' + k, `art/card/${k}.webp`])));
 const FACES = { caelum: 'art/char/caelum_face.webp', sera: 'art/char/sera_face.webp', rowan: 'art/char/rowan_face.webp', lyra: 'art/char/lyra_face.webp', wren: 'art/char/wren_face.webp' }; // close-ups for battle portraits
 const FLIP = ['maelis', 'osric', 'voss', 'lyra', 'wren', 'hound']; // painted facing right, so mirrored when standing on the right
 const BAKED = {"bailiff": 456164, "caelum": 372628, "hound": 525384, "lyra": 509090, "maelis": 497852, "malrec": 468204, "mourner": 470970, "osric": 338906, "rowan": 537954, "sera": 455066, "voss": 658762, "wren": 378682}; // sizes of placed images that are now built in

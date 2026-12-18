@@ -334,7 +334,7 @@ function workshop(tab) {
 }
 const GH = window.GH = { over: null, get S() { return S; }, set S(v) { S = v; }, get B() { return B; }, set speed(v) { SPEED = v; }, fresh, battle, play, endTurn, ult, useItem, house, workshop, step, act };
 const hot = window.claude?.hot; hot?.snapshot?.(() => ({ i: $('.home') ? null : S && S.i }));
-Object.entries(ART).forEach(([k, u]) => { if (CHARS[k] || k.startsWith('bg_')) addEventListener('load', () => { new Image().src = u; }); });
+Object.entries(ART).forEach(([k, u]) => { if (CHARS[k] || /^(bg|card)_/.test(k)) addEventListener('load', () => { new Image().src = u; }); });
 const boot = d => { const sv = d?.i != null && load(); if (sv && !sv.done) { S = sv; step(); } else home(); };
 hot?.ready ? hot.ready(boot) : boot(hot?.data);
 loadArt().then(() => { if (Object.keys(MINE).length && $('.home')) home(); });

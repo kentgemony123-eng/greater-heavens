@@ -135,3 +135,4 @@ button.chap,button.chap:hover:not(:disabled){background:radial-gradient(circle,#
 .flip img{transform:scaleX(-1)}.pic img.face{object-position:50% 22%}.foe .pic img{animation:bob2 4s ease-in-out infinite;filter:drop-shadow(0 6px 10px #18040999)}@keyframes bob2{50%{translate:0 -6px}}
 .ph img{object-fit:cover;object-position:50% 0}.act img{filter:drop-shadow(0 0 14px #18040988)}
 .head .row,.head .row>*{flex:none}@media(max-width:760px){.head .row{gap:6px}.head button{padding:6px 9px;font-size:14px}}
+.card .ar:has(img){inset:2.6% 3.6% 46.5%}.card .ar img{object-fit:cover;object-position:50% 40%}
