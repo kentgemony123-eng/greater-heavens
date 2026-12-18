@@ -89,7 +89,7 @@ const STORY = [
   ['house', 'The first stones', 1],
 
   ['act', 2, 'The Ledger of Years'],
-  ['bg', 'gate'],
+  ['bg', 'lowmere'],
   ['goal', 'Learn what Draven is really collecting'],
   n(`Two nights are left. You and Rowan walk down to the village of Lowmere. No one has harvested the fields. Three children are playing by the road, and one of them is a grown man.`),
   s('rowan', `Excuse me, sir. Why are you playing with the children?`),

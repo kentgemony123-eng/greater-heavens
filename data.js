@@ -18,6 +18,7 @@ const ART = {
   bg_crypt: 'art/crypt.webp',
   bg_hall: 'art/hall.webp',
   bg_gate: 'art/gate.webp',
+  bg_lowmere: 'art/gate.webp', // until Lowmere has its own painting
   bg_chapel: 'art/chapel.webp',
   bg_starwell: 'art/starwell.webp',
   bg_court: 'art/court.webp',
@@ -81,6 +82,7 @@ const PLACES = {
   crypt: { n: 'The crypt of the sleepers', p: 'An underground noble crypt with rows of pointed arches, two ornate stone sarcophagi side by side, one open and glowing pale blue, dust in a single shaft of light.' },
   hall: { n: 'The great hall of Ermandor', p: 'A faded great hall, tall arched windows at dusk, torn oxblood banners with a seven-pointed star, pale rectangles on the walls where paintings were sold, one long table, a few candles.' },
   gate: { n: 'The manor gates', p: 'A crumbling noble manor on a hill at sunset seen through open wrought-iron gates, missing roof tiles, a single lit window, black carriages waiting on the road.' },
+  lowmere: { n: 'Lowmere village', p: 'A small medieval valley village at dusk: stone cottages with thatched roofs around a quiet square, a small shrine whose wooden door has contracts nailed to it, a cold blacksmith forge, a river with a ferry and a tall wooden pole covered in carved lines, unharvested golden fields, a ruined noble manor on the hill above.' },
   chapel: { n: 'The ruined chapel', p: 'A roofless gothic chapel with a broken rose window, moonlight, ivy, piles of books and medicine jars on the altar.' },
   starwell: { n: 'The star-well', p: 'A circular underground well filled with liquid starlight, stone steps leading down, cracked celestial carvings, pale blue light on the ceiling, mist.' },
   court: { n: 'The Court of Peers', p: 'A grand pearl marble throne court at night, tall columns, oxblood carpet, seven high seats with one empty and draped in black, violet torchlight.' }
@@ -166,9 +168,14 @@ const FIGHTS = { // light: starlight for levels, iron: for weapons
   doors: { n: 'The Doors of the Court', bg: 'court', f: ['guard', 'guard'], gold: 110, light: 260, iron: 3 },
   malrec: { n: 'The Duke Who Did Not Age', bg: 'court', f: ['malrec'], gold: 120, light: 300, iron: 3 },
   malrec2: { n: 'A Hundred Years Thirsty', bg: 'court', f: ['malrec2'], gold: 250, light: 500, iron: 5, tip: 'He grows stronger the longer this lasts. Save your ward for the midnight bell.' },
-  patrol1: { n: 'Patrol: the lower crypt', d: 'Two stone hounds still prowl the stairs.', act: 1, bg: 'crypt', f: ['hound', 'hound'], gold: 25, light: 50, iron: 1, patrol: 1 },
-  patrol2: { n: 'Patrol: the Lowmere road', d: 'Draven men are watching the village.', act: 2, bg: 'gate', f: ['captain', 'bailiff'], gold: 45, light: 120, iron: 2, patrol: 1 },
-  patrol3: { n: 'Patrol: the city gate', d: 'Two captains, well paid and well rested.', act: 3, bg: 'gate', f: ['guard', 'captain'], gold: 70, light: 220, iron: 3, patrol: 1 }
+  patrol1: { n: 'Patrol: the lower crypt', d: 'Two stone hounds still prowl the stairs.', act: 1, bg: 'crypt', f: ['hound', 'hound'], gold: 25, light: 50, iron: 1, patrol: 1, xp: 25 },
+  patrol2: { n: 'Patrol: the Lowmere road', d: 'Draven men are watching the village.', act: 2, bg: 'lowmere', f: ['captain', 'bailiff'], gold: 45, light: 120, iron: 2, patrol: 1, xp: 35 },
+  patrol3: { n: 'Patrol: the city gate', d: 'Two captains, well paid and well rested.', act: 3, bg: 'gate', f: ['guard', 'captain'], gold: 70, light: 220, iron: 3, patrol: 1, xp: 45 },
+  sq_hound: { n: 'The Dog That Stayed', bg: 'crypt', f: ['hound', 'hound', 'hound'], gold: 20, light: 40, iron: 1, patrol: 2 },
+  sq_forge: { n: 'Cold Iron', bg: 'hall', f: ['bailiff', 'bailiff'], gold: 25, light: 50, iron: 1, patrol: 2 },
+  sq_road: { n: 'Seeds for Marta', bg: 'lowmere', f: ['bailiff', 'captain'], gold: 30, light: 60, iron: 1, patrol: 2 },
+  sq_wall: { n: 'The Man on the Wall', bg: 'gate', f: ['captain', 'captain'], gold: 40, light: 100, iron: 2, patrol: 2 },
+  sq_gate: { n: 'Paid by the Door', bg: 'gate', f: ['guard', 'captain'], gold: 60, light: 160, iron: 2, patrol: 2 }
 };
 
 // Building a character

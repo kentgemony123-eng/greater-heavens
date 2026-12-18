@@ -56,7 +56,7 @@ gl_FragColor=c;}`;
 
   function start(who, place) {
     const me = ++token, root = $('.p-home'); if (!root || calm) return; root.classList.add('live');
-    const pg = $('.pg', root), hero = $('.hero-fig', root), bgi = $('.bg img', root), K = AIR[place] || AIR.crypt;
+    AIR.lowmere = AIR.gate; const pg = $('.pg', root), hero = $('.hero-fig', root), bgi = $('.bg img', root), K = AIR[place] || AIR.crypt;
     const air = document.createElement('canvas'); air.className = 'air'; air.setAttribute('aria-hidden', 'true'); root.insertBefore(air, pg); const x = air.getContext('2d');
     const figs = []; let q = 1, W = 0, H = 0, mx = 0, my = 0, sx = 0, sy = 0, T0 = performance.now(), last = T0, acc = 0, cnt = 0;
     root.onpointermove = e => { if (e.pointerType === 'touch') return; mx = e.clientX / innerWidth * 2 - 1; my = e.clientY / innerHeight * 2 - 1; };
