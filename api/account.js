@@ -43,8 +43,9 @@ export default async function handler(req, res) {
     if (b.do === 'signout') { res.setHeader('Set-Cookie', cookie(null, 1)); return res.status(200).json({ name: null }); }
     if (b.do === 'save') {
       const t = JSON.stringify(b.save ?? null); if (!b.save || typeof b.save !== 'object' || Array.isArray(b.save) || t.length > 60000) throw new Say(400, 'That save could not be stored.');
-      const r = await mine(req); r.save = b.save; r.savedAt = Date.now(); await write(r); return res.status(200).json({ name: r.name, savedAt: r.savedAt });
+      const r = await mine(req), h = ['caelum', 'sera'].includes(b.save.hero) ? b.save.hero : null; if (r.hero && h !== r.hero) throw new Say(409, 'This profile already has its heir.'); if (h) r.hero = h; r.save = b.save; r.savedAt = Date.now(); await write(r); return res.status(200).json({ name: r.name, savedAt: r.savedAt });
     }
+    if (b.do === 'password') { goodPass(b.password); const s = await mine(req), r = await prove(s.name, b.old); setPass(r, b.password); await write(r); res.setHeader('Set-Cookie', cookie(r)); return res.status(200).json({ name: r.name }); }
     if (b.do === 'delete') { const s = await mine(req), r = await prove(s.name, b.password); await del(file(r.name)); res.setHeader('Set-Cookie', cookie(null, 1)); return res.status(200).json({ name: null }); }
     throw new Say(400, 'Unknown request.');
   } catch (e) { if (!(e instanceof Say)) console.error('account', e?.name, e?.message); res.status(e instanceof Say ? e.code : 500).json({ error: e instanceof Say ? e.message : 'The save service had a problem. Your progress is still on this device.' }); }
