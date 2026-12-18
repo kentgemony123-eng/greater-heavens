@@ -34,7 +34,7 @@ export default async function handler(req, res) {
     if (b.do === 'signup') {
       const rec = { name: goodName(b.name), made: Date.now(), save: null }; setPass(rec, goodPass(b.password)); const code = newCode(rec);
       if (await read(rec.name)) throw new Say(409, 'That player name is taken.');
-      try { await write(rec, { allowOverwrite: false }); } catch { throw new Say(409, 'That player name is taken.'); }
+      try { await write(rec, { allowOverwrite: false }); } catch (e) { if (/exist/i.test(e?.message)) throw new Say(409, 'That player name is taken.'); throw e; }
       res.setHeader('Set-Cookie', cookie(rec)); return out(rec, { code });
     }
     if (b.do === 'signin') { const r = await prove(b.name, b.password); res.setHeader('Set-Cookie', cookie(r)); return out(r); }
