@@ -191,3 +191,9 @@ const UIPROMPTS = {
   ui_frame: { n: 'Skill card frame', p: 'Ornate empty playing-card frame, oxblood enamel with engraved antique gilt border and small star corners, pointed-arch window at the top, blank panel below for text, centre transparent. Portrait 5:7.' },
   ui_back: { n: 'Skill card back', p: 'Ornate card back, symmetrical astrolabe and seven-pointed star in antique gilt on oxblood velvet. Portrait 5:7.' }
 };
+
+// System mail, newest first. Give every letter its own id and never reuse one. gift is optional: gold, light, iron or ren.
+const SYSMAIL = [
+  { id: 'friends-open', date: '2026-12-18', title: 'Friends and letters', text: `The post road to Ermandor is open again.\n\nYou now have an Account ID. Share it with people you know, or enter theirs on the Friends page. Once you are friends, you can see each other's heir and write to each other.` },
+  { id: 'welcome', date: '2026-12-17', title: 'Welcome, heir of Ermandor', text: `A hundred years is a long time to keep a house without you in it.\n\nWe have put something aside for your first days: a little coin, a little light, and one piece of Star Iron. Spend it well.`, gift: { gold: 100, light: 60, iron: 1 } }
+];
