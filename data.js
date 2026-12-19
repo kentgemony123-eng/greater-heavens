@@ -40,16 +40,16 @@ const CUT = 'Single character, three-quarter body from the knees up, facing slig
 
 const CHARS = {
   caelum: { n: 'Caelum Ermandor', role: 'Main character (male)', play: 1, hp: 40, col: '#8fd8ee',
-    bio: 'The heir who fell asleep at twenty-four and woke a century later. Calm, dry, old-fashioned in his manners, and furious underneath. Fights with a sword of stored time.',
+    bio: 'He slept for a hundred years while his soul searched the stars for the lost gods. Calm, dry and old-fashioned in his manners. Like his twin, he can raise Heavenly Pillars from nothing.',
     p: 'A noble young man aged 24, tall and lean, silver-white swept hair to the jaw, pale sky-blue eyes with a faint clock-ring in the iris, calm aristocratic expression. He wears an antique oxblood military coat a century out of fashion, high collar, gilt embroidery of a seven-pointed star, pearl cravat, half cape on one shoulder. He holds a slender longsword whose blade glows with pale blue starlight.' },
   sera: { n: 'Seraphine Ermandor', role: 'Main character (female)', play: 1, hp: 36, col: '#8fd8ee',
-    bio: 'Caelum\'s twin. Quick, warm, and used to being the cleverest person in the room. Calls lances of starlight. Whichever twin you do not choose becomes the mystery of Chapter I.',
+    bio: 'Caelum\'s twin. Quick, warm, and used to being the cleverest person in the room. She can raise Heavenly Pillars from nothing, and calls down lances of starlight. The twin you do not choose stays in the other realms, holding the door.',
     p: 'A noble young woman aged 24, graceful and upright, very long silver-white hair with a centre parting and a thin gilt circlet, pale sky-blue eyes with a faint clock-ring in the iris, confident half smile. She wears a formal oxblood velvet riding gown with a fitted bodice, high neckline, gilt embroidery of a seven-pointed star and pearl-white sleeves. Small lances of pale blue starlight float around her raised hand.' },
   rowan: { n: 'Rowan Thorne', role: 'The last knight, shield', play: 1, hp: 50, col: '#c9d3dc',
     bio: 'Four generations of Thornes guarded the sleeping heir. Rowan is the last, unpaid for three years, and still polishes the armour every night.',
     p: 'A loyal knight aged 32, broad-shouldered, short dark brown hair, warm brown skin, steady hazel eyes, a scar across one eyebrow. He wears dented but carefully polished steel plate over a faded oxblood tabard bearing a seven-pointed star, and carries a tall tower shield engraved with thorn vines.' },
   lyra: { n: 'Lyra Vale', role: 'Physician and archivist, healer', play: 1, hp: 34, col: '#b9e6c9',
-    bio: 'She spent six years in a ruined chapel proving the heir\'s sleep was not an illness. She talks to patients gently and to nobles less so.',
+    bio: 'She spent six years in a ruined chapel studying the two sleepers, and proved that the vein of vitality was never dead. She talks to patients gently and to nobles less so.',
     p: 'A scholar physician aged 27, light brown hair in a loose bun with a straight fringe, round gilt spectacles, soft green eyes, freckles, kind but tired expression. She wears a pearl-white physician robe with sage green trim, a leather satchel of vials and a silver stethoscope-like charm, and holds an open grimoire with glowing silver leaves rising from the pages.' },
   wren: { n: 'Wren Ashlock', role: 'Ember duelist, burn damage', play: 1, hp: 36, col: '#ff9a5c',
     bio: 'A duelist for hire with a burning debt of her own to House Draven. First an enemy, then the loudest ally in the house.',
@@ -64,7 +64,7 @@ const CHARS = {
     bio: 'House Draven\'s collector. Every ruined family in the valley has his signature on the last page.',
     p: 'A smug baron aged 45, heavyset, slicked black hair, thin waxed moustache, narrow eyes. He wears an overdecorated mustard-gold brocade coat with a black fur collar and too many rings, and carries a ledger on a chain and an iron-headed cane.' },
   malrec: { n: 'Duke Malrec Draven', role: 'Main villain of Chapter I', foe: 1, col: '#b06cff',
-    bio: 'The twins\' closest friend a hundred years ago. He should be 126 years old. He looks thirty, because he has been living on the years he stole.',
+    bio: 'The twins\' closest friend a hundred years ago. He should be 126 years old. He looks thirty, because he has been living on stolen vitality. He is filling a black cup for something that speaks to him in the dark.',
     p: 'A beautiful and sinister duke who looks 30, long straight black hair, very pale skin, violet eyes, cold courteous smile. He wears a black and deep violet ducal coat with raven feather mantle and a thin spiked black crown. Threads of stolen golden time, like broken clock hands, coil around his open hand.' },
   mourner: { n: 'The Hollow Mourner', role: 'Villain, spirit of the star-well', foe: 1, beast: 1, col: '#a9c4d8',
     bio: 'Grief that forgot who it was grieving for. Once she was Lady Isaure, the twins\' mother.',
@@ -140,10 +140,10 @@ const ITEMS = {
   phial: { n: 'Ember Phial', g: 25, t: 'Deal 14 damage to every enemy.', fx: 'fire', p: 'a small iron-caged vial with fire swirling inside' }
 };
 const ROOMS = {
-  forge: { n: 'The Forge', t: ['Cold for thirty years.', 'Attacks deal 1 more damage.', 'Attacks deal 2 more damage.'], g: [60, 110] },
+  forge: { n: 'The Forge', t: ['Cold for a hundred years.', 'Attacks deal 1 more damage.', 'Attacks deal 2 more damage.'], g: [60, 110] },
   infirmary: { n: 'The Infirmary', t: ['Two beds and a leak.', 'Everyone gains 6 max health.', 'Everyone gains 12 max health.'], g: [50, 100] },
   walls: { n: 'The Curtain Wall', t: ['Mostly ivy.', 'Start battles with 5 ward.', 'Start battles with 10 ward.'], g: [50, 100] },
-  observatory: { n: 'The Observatory', t: ['The dome will not turn.', 'Start battles with 15 years.', 'Start battles with 30 years.'], g: [60, 110] }
+  observatory: { n: 'The Observatory', t: ['The dome will not turn.', 'Your pillar starts battles at 15%.', 'Your pillar starts battles at 30%.'], g: [60, 110] }
 };
 
 // moves: atk(v,h,all) ward str drain steal
@@ -161,7 +161,7 @@ const FOES = { // c: whose portrait to use
 };
 const FIGHTS = { // light: starlight for levels, iron: for weapons
   hounds: { n: 'The Stone Guardians', al: 1, help: ['rowan'], bg: 'crypt', f: ['hound', 'hound'], gold: 50, light: 70, iron: 1, tip: 'Tap a card to play it. The banner over each enemy shows what it will do next. Ward absorbs damage until your next turn.' },
-  voss: { n: 'The Collector at the Gate', al: 3, help: ['rowan'], bg: 'gate', f: ['voss', 'bailiff'], gold: 110, light: 130, iron: 2, tip: 'Every skill gathers years. At 100, the heir can spend the lost century.' },
+  voss: { n: 'The Collector at the Gate', al: 3, help: ['rowan'], bg: 'gate', f: ['voss', 'bailiff'], gold: 110, light: 130, iron: 2, tip: 'Every skill fills the blue bar. At 100%, you can raise a Heavenly Pillar.' },
   wren: { n: 'The Ember Duelist', al: 5, help: ['rowan', 'lyra'], bg: 'chapel', f: ['wren'], gold: 90, light: 170, iron: 2 },
   seizure: { n: 'Seize the Collateral', al: 6, help: ['wren', 'lyra'], bg: 'hall', f: ['voss2', 'captain'], gold: 130, light: 230, iron: 3 },
   mourner: { n: 'The Hollow Mourner', al: 7, help: ['rowan', 'lyra'], bg: 'starwell', f: ['mourner'], gold: 120, light: 300, iron: 3 },
@@ -201,6 +201,7 @@ const UIPROMPTS = {
 
 // System mail, newest first. Give every letter its own id and never reuse one. gift is optional: gold, light, iron or ren.
 const SYSMAIL = [
+  { id: 'retold', date: '2026-12-19', title: 'Chapter I has been rewritten', text: `Chapter I has a new story, and new side quests to go with it.\n\nIf you had already started, your story begins again from the first night. You keep your levels, account level, weapons, equipment and everything in your inventory.\n\nThe twins\' power has a name now. When the blue bar is full in battle, you can bring down a Heavenly Pillar on every enemy.`, gift: { light: 120 } },
   { id: 'allies', date: '2026-12-19', title: 'Classes, equipment and allies', text: `Every character now has a class: Fighter, Mage or Knight. Each class uses its own kind of weapon.\n\nA character can wear five things: a weapon, armor, braces, a charm and shoes. You can buy them in the shop, and some side quests give them too.\n\nYour heir is your own character. Rowan, Lyra and Wren are allies. They still fight beside you in quest battles, and they bring their own equipment. If you used Hourlight to raise their levels, it is back in your purse.`, gift: { gold: 100 } },
   { id: 'friends-open', date: '2026-12-18', title: 'Friends and letters', text: `The post road to Ermandor is open again.\n\nYou now have an Account ID. Share it with people you know, or enter theirs on the Friends page. Once you are friends, you can see each other's heir and write to each other.` },
   { id: 'welcome', date: '2026-12-17', title: 'Welcome, heir of Ermandor', text: `A hundred years is a long time to keep a house without you in it.\n\nWe have put something aside for your first days: a little coin, a little light, and one piece of Star Iron. Spend it well.`, gift: { gold: 100, light: 60, iron: 1 } }

@@ -87,7 +87,7 @@ function settle(f, o) { // brings saves from before classes and equipment up to 
 }
 
 /* characters, shop and inventory */
-const STATN = { dmg: v => `+${v} damage`, yr: v => `Start with ${v} more years`, ward: v => `Start with ${v} more ward`, heal: v => `+${v} healing`, burn: v => `+${v} burn`, wp: v => `+${v} to ward skills`, hp: v => `+${v} health`, might: v => `Start with ${v} might`, first: v => `Draw ${v} more on the first turn` };
+const STATN = { dmg: v => `+${v} damage`, yr: v => `Pillar starts ${v}% higher`, ward: v => `Start with ${v} more ward`, heal: v => `+${v} healing`, burn: v => `+${v} burn`, wp: v => `+${v} to ward skills`, hp: v => `+${v} health`, might: v => `Start with ${v} might`, first: v => `Draw ${v} more on the first turn` };
 const sText = s => Object.entries(s).map(([k, v]) => STATN[k](v)).join('. ');
 const wText = (x, l = S.wlv[x] || 0) => Object.keys(EQ[x].s).map(k => STATN[k](grown(x, k, l))).join('. ');
 const grows = x => Object.keys(EQ[x].s).some(k => grown(x, k, 5) > grown(x, k, 0));
