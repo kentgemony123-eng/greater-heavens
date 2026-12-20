@@ -14,6 +14,9 @@ const ART = {
   vessa: 'art/god/vessa.webp',
   bg_study: 'art/god/study.webp',
   bg_heart: 'art/god/heart.webp',
+  bg_hall: 'art/god/hall.webp',
+  bg_tower: 'art/god/belltower.webp',
+  bg_lamp: 'art/god/lamp.webp',
   ui_logo: 'art/logo.webp',
   ui_crest: 'art/crest.webp',
   ui_frame: 'art/frame.webp',
@@ -35,7 +38,7 @@ const CHARS = { // star: how rare the character is in the draw
   bailiff: { n: 'Hollow Guard', role: 'Enemy, armour with no one inside', foe: 1, col: '#8b8f9c' }
 };
 
-const PLACES = { chamber: 1, sky: 1, sylvarenne: 1, palace: 1, gloam: 1, study: 1, heart: 1, chapel: 1, starwell: 1 };
+const PLACES = { chamber: 1, sky: 1, sylvarenne: 1, palace: 1, gloam: 1, study: 1, heart: 1, hall: 1, tower: 1, lamp: 1, chapel: 1, starwell: 1 };
 
 // k: dmg ward heal burn mark weak draw en yr might | v value | h hits | all: every target
 const CARDS = {
@@ -99,12 +102,16 @@ const FIGHTS = {
   s3: { n: 'The Well Beneath the Roots', st: '1-3', d: 'Someone is crying beside the well. The Gloam has been here for a long time.', bg: 'starwell', k: 1.25, f: ['mourner'], gold: 90, light: 130, iron: 3, xp: 120, writ: 4, boss: 1 },
   t1: { n: 'The Shaking Roots', st: '2-1', act: 2, d: 'The hollow guards are back, and this time they walk together. Hold the roots with Ardan.', bg: 'starwell', k: 2.15, f: ['bailiff', 'bailiff'], gold: 80, light: 130, iron: 3, xp: 120, writ: 3 },
   t2: { n: 'The Master\'s Study', st: '2-2', act: 2, d: 'The Gloam has climbed all the way to Ardan\'s desk. Why would it want an old map?', bg: 'study', k: 2.3, f: ['captain', 'hound'], gold: 95, light: 150, iron: 4, xp: 140, writ: 3 },
-  t3: { n: 'The Heart of the Tree', st: '2-3', act: 2, d: 'She followed the light to the Heart. Stop her before the last gold turns gray.', bg: 'heart', k: 2.6, f: ['mourner'], gold: 150, light: 220, iron: 5, xp: 180, writ: 5, boss: 1 }
+  t3: { n: 'The Heart of the Tree', st: '2-3', act: 2, d: 'She followed the light to the Heart. Stop her before the last gold turns gray.', bg: 'heart', k: 2.6, f: ['mourner'], gold: 150, light: 220, iron: 5, xp: 180, writ: 5, boss: 1 },
+  u1: { n: 'The Empty Hall', st: '3-1', act: 3, d: 'The rulers have gone to bed, and the stone beasts of the hall have woken up.', bg: 'hall', k: 3.1, f: ['hound', 'hound', 'hound'], gold: 110, light: 170, iron: 4, xp: 160, writ: 3 },
+  u2: { n: 'The Tower Stairs', st: '3-2', act: 3, d: 'Two empty suits of armor guard the stairs. Someone does not want you to reach the bell.', bg: 'lamp', k: 3.3, f: ['captain', 'bailiff'], gold: 130, light: 200, iron: 5, xp: 180, writ: 3 },
+  u3: { n: 'The Cracked Bell', st: '3-3', act: 3, d: 'The bell has called her back. She is stronger now, and she is not weeping anymore.', bg: 'tower', k: 3.8, f: ['mourner'], gold: 200, light: 280, iron: 6, xp: 230, writ: 5, boss: 1 }
 };
 const ACTS = { // need: the account level that opens an act
   1: { t: 'The Creator and the First Hero', d: 'Ardan Veyr has died after a thousand years. The Creator tells him what has been hiding in his world.', bg: 'chamber', who: ['art/god/orivane.webp', 'art/god/ardan.webp'], flip: 1, need: 1, after: 'The Ancient Tree has given you her memory of Ardan Veyr. He will fight for you.' },
   2: { t: 'The Memory of the Tree', d: 'A letter with one sentence, and a map with three hundred years of stains. Lioren sees what his teacher could not.', bg: 'study', who: ['art/god/vessa.webp', 'art/god/lioren.webp'], need: 5, after: 'Lioren has gone back to the feast to watch his guests. The roots are still shaking, and three new battles are open.' },
-  3: { t: 'The Thirteen Thrones', d: 'Coming soon.', bg: 'palace', soon: 1 }
+  3: { t: 'The Thirteen Thrones', d: 'Thirteen rulers, twelve lies, and one bell that no one touched. Lioren sets a trap, and someone walks around it.', bg: 'hall', who: ['art/god/ezren.webp', 'art/god/nadira.webp'], need: 8, after: 'Someone in the palace has read Lioren\'s list. The bell is still ringing, and three new battles are open.' },
+  4: { t: '???', label: 'Secret battle', d: 'Something is waiting in the dark. Coming soon.', bg: 'lamp', soon: 1 }
 };
 const RIFT = 20, RIFTF = [['hound', 'hound'], ['bailiff', 'hound'], ['bailiff', 'bailiff'], ['captain', 'hound'], ['mourner']];
 for (let i = 1; i <= RIFT; i++) { // the Gloam Rift: the same enemies, stronger on every floor
@@ -126,6 +133,7 @@ const DRAW = { hero: .075, first: .03, gear: .27, pity: 10, peak: 30, echo: 5 };
 
 // System mail, newest first. Give every letter its own id and never reuse one. gift is optional: gold, light, iron or writ.
 const SYSMAIL = [
+  { id: 'act3', date: '2026-12-20', title: 'Act 3: The Thirteen Thrones', text: `Act 3 is here, with full voices and three new battles. It opens when your account reaches level 8.\n\nMeet Nadira Sol, Brannoch Kell and Ezren Nocturne, and watch the people around them closely.`, gift: { writ: 5 } },
   { id: 'act2', date: '2026-12-20', title: 'Act 2: The Memory of the Tree', text: `Act 2 is here, with full voices and three new battles. It opens when your account reaches level 5.\n\nVessa Korr, the ruler of Pyrrhane, has joined the Draw. She is a Fighter, and her sword sets enemies on fire.`, gift: { writ: 5 } },
   { id: 'one-account', date: '2026-12-20', title: 'One account, your own name', text: `Every player now has one account with a name of their own. You can change yours at any time on the Profile page.\n\nThe old characters have left the game. Ardan Veyr, the memory of the First Hero, now fights for every player. New heroes will join the draw when their paintings are ready.\n\nIf you had old characters, all the Hourlight spent on their levels is back in your purse, and you received 10 Faded Writs for each one you had drawn.`, gift: { writ: 5, light: 100 } },
   { id: 'aurevia', date: '2026-12-20', title: 'A new story begins', text: `Greater Heavens has a new world and a new story. Everyone starts Chapter I again.\n\nPlay an Act, then do as you like: fight in Battle, spend your crowns in the Shop, or use Faded Writs in the Draw.`, gift: { writ: 10, gold: 100 } },

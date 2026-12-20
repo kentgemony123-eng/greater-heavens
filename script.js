@@ -1,10 +1,11 @@
 // The story, act by act. Each line: speaker, text, place, what the picture does.
-// Places: chamber, world, city, study, map, heart, feast. Speakers: see NAMES (M is the memory of Ardan); '' is narration.
-const NAMES = { O: ['Orivane', 'the Creator'], A: ['Ardan Veyr', 'the First Hero'], M: ['Ardan Veyr', 'a memory'], L: ['Lioren Ashgrove', 'Ruler of Sylvarenne'], V: ['Vessa Korr', 'Ruler of Pyrrhane'] };
+// Places: chamber, world, city, study, map, heart, feast, hall, tower, lamp. Speakers: see NAMES (M is the memory of Ardan); '' is narration.
+const NAMES = { O: ['Orivane', 'the Creator'], A: ['Ardan Veyr', 'the First Hero'], M: ['Ardan Veyr', 'a memory'], L: ['Lioren Ashgrove', 'Ruler of Sylvarenne'], V: ['Vessa Korr', 'Ruler of Pyrrhane'], B: ['Brannoch Kell', 'Ruler of Gravenholt'], N: ['Nadira Sol', 'Ruler of Aurumkar'], E: ['Ezren Nocturne', 'Ruler of Noctharn'] };
 const SCENES = {}; // one list of lines for each act
 // The recorded voices: one file for each act, and where each line starts and ends in it, in seconds. Narration has no voice.
 const VOICE = { 1: { src: 'voice/act1.mp3', at: {2:[0, 7.85], 3:[7.85, 16.02], 4:[16.02, 29.13], 5:[29.13, 30.77], 6:[30.77, 40.86], 7:[40.86, 42.04], 8:[42.04, 53.73], 9:[53.73, 55.0], 10:[55.0, 68.56], 11:[68.56, 70.29], 12:[70.29, 83.04], 13:[83.04, 84.04], 14:[84.04, 96.9], 16:[96.9, 101.64], 17:[101.64, 109.57], 18:[109.57, 112.93], 19:[112.93, 123.0], 20:[123.0, 132.05], 21:[132.05, 140.45], 22:[140.45, 147.4], 23:[147.4, 149.98], 24:[149.98, 161.79], 25:[161.79, 173.74], 26:[173.74, 177.25], 27:[177.25, 181.63], 28:[181.63, 192.62], 29:[192.62, 202.51], 30:[202.51, 207.1]} },
-  2: { src: 'voice/act2.mp3', at: {1:[0, 5.83], 2:[5.83, 11.44], 3:[11.44, 17.74], 4:[17.74, 25.5], 6:[25.5, 28.94], 7:[28.94, 34.97], 8:[34.97, 43.6], 9:[43.6, 54.99], 10:[54.99, 61.48], 11:[61.48, 69.64], 12:[69.64, 71.44], 13:[71.44, 73.76], 15:[73.76, 78.7], 18:[78.7, 83.13], 19:[83.13, 86.8], 20:[86.8, 87.72], 21:[87.72, 92.66], 22:[92.66, 104.55], 23:[104.55, 108.19], 24:[108.19, 117.07], 25:[117.07, 124.05], 27:[124.05, 130.14], 28:[130.14, 133.96], 29:[133.96, 139.1], 30:[139.1, 144.56], 31:[144.56, 147.29], 32:[147.29, 151.84], 33:[151.84, 155.68], 34:[155.68, 166.85], 35:[166.85, 169.61], 36:[169.61, 172.42], 37:[172.42, 181.78]} } };
+  2: { src: 'voice/act2.mp3', at: {1:[0, 5.83], 2:[5.83, 11.44], 3:[11.44, 17.74], 4:[17.74, 25.5], 6:[25.5, 28.94], 7:[28.94, 34.97], 8:[34.97, 43.6], 9:[43.6, 54.99], 10:[54.99, 61.48], 11:[61.48, 69.64], 12:[69.64, 71.44], 13:[71.44, 73.76], 15:[73.76, 78.7], 18:[78.7, 83.13], 19:[83.13, 86.8], 20:[86.8, 87.72], 21:[87.72, 92.66], 22:[92.66, 104.55], 23:[104.55, 108.19], 24:[108.19, 117.07], 25:[117.07, 124.05], 27:[124.05, 130.14], 28:[130.14, 133.96], 29:[133.96, 139.1], 30:[139.1, 144.56], 31:[144.56, 147.29], 32:[147.29, 151.84], 33:[151.84, 155.68], 34:[155.68, 166.85], 35:[166.85, 169.61], 36:[169.61, 172.42], 37:[172.42, 181.78]} },
+  3: { src: 'voice/act3.mp3', at: {1:[0, 11.77], 2:[11.77, 19.51], 3:[19.51, 26.13], 4:[26.13, 28.38], 5:[28.38, 33.0], 6:[33.0, 42.75], 8:[42.75, 46.75], 9:[46.75, 59.0], 10:[59.0, 62.96], 11:[62.96, 69.41], 13:[69.41, 74.03], 14:[74.03, 76.58], 15:[76.58, 83.81], 16:[83.81, 91.97], 17:[91.97, 97.27], 18:[97.27, 99.85], 20:[99.85, 104.4], 21:[104.4, 110.44], 22:[110.44, 112.38], 23:[112.38, 122.72], 24:[122.72, 126.61], 25:[126.61, 130.49], 26:[130.49, 133.96], 28:[133.96, 137.74], 30:[137.74, 141.25], 32:[141.25, 144.0], 33:[144.0, 154.69], 34:[154.69, 159.45], 35:[159.45, 162.59], 36:[162.59, 165.84], 37:[165.84, 176.07], 38:[176.07, 178.31], 39:[178.31, 181.65]} } };
 SCENES[1] = [
   ['', 'The Creator\'s Chamber, beyond the last of the stars.', 'chamber', 'empty'],
   ['', 'Ardan Veyr, the first hero of Aurevia, has died after a life of nearly a thousand years. The Creator has been expecting him.', 'chamber', 'ardan'],
@@ -81,4 +82,48 @@ SCENES[2] = [
   ['L', 'I will go back to the feast and smile at my guests. Everyone in that hall felt the floor move. I want to see who is not surprised.', 'heart'],
   ['', 'In the great hall, the guests have stopped eating. They look at the walls, at the windows, and at each other.', 'feast', 'alarm'],
   ['', 'Only one of them is looking down, at the roots.', 'feast', 'errant'],
+];
+SCENES[3] = [ // the fifth part says who is standing there: left side, then right side (e is Ezren on the right)
+  ['', 'Morning in Sylvarenne. The thirteen rulers meet in the Hall of Thrones. Behind each throne stand guards, scribes and servants.', 'hall', 'open', ''],
+  ['B', 'I have lived in the mountains for sixty years, and I know how the earth moves. That was not the earth. What is under your palace, Lioren?', 'hall', '', 'BL'],
+  ['L', 'The Gloam. It rose beneath the Ancient Tree last night. We have pushed it back, but it is not gone.', 'hall', '', 'BL'],
+  ['N', 'So close to a Waypoint. Then no one is safe here. We should all go home today.', 'hall', '', 'BN'],
+  ['V', 'And if it follows one of us home?', 'hall', '', 'VN'],
+  ['N', 'That is a strange question, Vessa. Why would it follow anyone?', 'hall', '', 'VN'],
+  ['L', 'Before we decide, I have a question of my own. When the floor moved, everyone looked at the walls. Ezren, you looked down.', 'hall', '', 'EL'],
+  ['', 'The hall becomes very quiet.', 'hall', 'dark', 'EL'],
+  ['B', 'Careful, Lioren. That is close to an accusation.', 'hall', 'dark', 'BL'],
+  ['E', 'Let him ask. Noctharn is built around the Well Without a Bottom. Our children learn to hear the Gloam before they learn to read. I looked down because I heard it coming.', 'hall', 'dark', 'EL'],
+  ['V', 'Then you knew before any of us, and you said nothing.', 'hall', 'dark', 'Ve'],
+  ['E', 'I knew one breath before you did. If I had spoken first, would you have believed me?', 'hall', 'dark', 'Ve'],
+  ['', 'No one answers him.', 'hall', 'dark', 'Ve'],
+  ['N', 'He is right. We would have looked at him the way we are looking at him now.', 'hall', '', 'EN'],
+  ['L', 'Then I owe you an apology, Ezren.', 'hall', '', 'EL'],
+  ['E', 'You owe me nothing. Most people whisper about Noctharn. You are the first in years to ask.', 'hall', '', 'EL'],
+  ['L', 'My teacher left a record of everything he learned about the Gloam. Stay one more night, and let me speak with each of you alone.', 'hall', '', 'EL'],
+  ['B', 'Gravenholt will stay. I have never left a friend while his house was shaking.', 'hall', '', 'BL'],
+  ['N', 'One night, then. Not two.', 'hall', '', 'BN'],
+  ['', 'All evening, the rulers visit the study, one after another. Vessa is the last.', 'study', '', 'L'],
+  ['V', 'You told me that Ardan\'s record is hidden in the glass garden. Is it?', 'study', '', 'VL'],
+  ['L', 'No. There is no record. He left me a map and a question, and nothing more.', 'study', '', 'VL'],
+  ['V', 'Then what did you tell the others?', 'study', '', 'VL'],
+  ['L', 'Twelve rulers, and twelve different hiding places. If our enemy is one of you, he will search his own place tonight. Then I will know his name.', 'study', '', 'VL'],
+  ['V', 'One of us. So you were testing me too.', 'study', '', 'VL'],
+  ['L', 'I trust you, Vessa. I am also trying to be careful.', 'study', '', 'VL'],
+  ['V', 'Good. I would have been disappointed if you were not.', 'study', '', 'VL'],
+  ['', 'Midnight. A bell rings once, although no one has touched it.', 'study', 'bell', 'VL'],
+  ['V', 'The old bell tower. Whose hiding place was that?', 'study', 'dark', 'VL'],
+  ['', 'Lioren does not answer at once. He is looking at a sheet of paper on his desk.', 'study', 'dark', 'VL'],
+  ['L', 'No one\'s. I never told anyone about the tower.', 'study', 'dark', 'VL'],
+  ['', 'At the top of the tower, the great bell has cracked. The Gloam moves around it like smoke.', 'tower', 'ring', ''],
+  ['V', 'Then explain it to me. How did he know?', 'tower', '', 'VL'],
+  ['L', 'I made a list, so that I would not confuse the places. Twelve names and twelve places. On the last line, I wrote my own name and this tower.', 'tower', '', 'VL'],
+  ['V', 'He read your list. He understood that the twelve places were lies.', 'tower', '', 'VL'],
+  ['L', 'And he believed that the last one was the truth.', 'tower', '', 'VL'],
+  ['V', 'But no ruler was ever in that room without you.', 'tower', '', 'VL'],
+  ['L', 'No. Someone else was. Someone who lights the lamps, or carries the letters, or brings the tea. Someone we stopped noticing years ago.', 'tower', 'dark', 'VL'],
+  ['V', 'We were watching the thrones.', 'tower', 'dark', 'VL'],
+  ['L', 'We should have been watching the people who stand behind them.', 'tower', 'dark', 'VL'],
+  ['', 'Far below, the lamps in the study are going out, one by one.', 'study', 'out', ''],
+  ['', 'The hand that puts them out does not shake.', 'lamp', 'last', ''],
 ];

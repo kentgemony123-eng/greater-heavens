@@ -32,7 +32,8 @@ const CUT = (() => {
   })();
 
   /* state: every value eases toward its target */
-  const Z = { vessa: 0, lioren: 0, mem: 0, spV: 0, spL: 0, spM: 0, ardan: 0, ori: 0, fly: 0, spA: 0, spO: 0, dark: 0, shake: 0 }, G = { ...Z };
+  let rang = -99;
+  const Z = { brannoch: 0, nadira: 0, ezren: 0, ezrenR: 0, spB: 0, spN: 0, spE: 0, vessa: 0, lioren: 0, mem: 0, spV: 0, spL: 0, spM: 0, ardan: 0, ori: 0, fly: 0, spA: 0, spO: 0, dark: 0, shake: 0 }, G = { ...Z };
   let place = 'title', was = null, pT = 0, wT = 0, fx = '', fT = 0, T = 0, started = false;
   const view = (x, y, z) => { const s = Math.max(W / IW, H / IH) * z, hw = W / 2 / s, hh = H / 2 / s; x = cl(x, hw, IW - hw); y = cl(y, hh, IH - hh); c.translate(W / 2, H / 2); c.scale(s, s); c.translate(-x, -y); return s; };
   const tall = () => W / H < .95;
@@ -43,18 +44,21 @@ const CUT = (() => {
   const shade = (a, edge = 0, px = .5) => { c.setTransform(K, 0, 0, K, 0, 0); if (a > .01) { c.fillStyle = `rgba(8,6,30,${a})`; c.fillRect(0, 0, W, H); } if (edge > .01) { const g = c.createRadialGradient(W * px, H * .45, H * .14, W * px, H * .45, Math.max(W, H) * .68); g.addColorStop(0, 'rgba(8,4,28,0)'); g.addColorStop(1, `rgba(8,4,28,${edge * .92})`); c.fillStyle = g; c.fillRect(0, 0, W, H); } };
   const dust = () => { if (Z.shake > .05) for (let i = 0; i < 26; i++) { const k = (T * (.5 + rnd(i) * .5) + rnd(i + 2)) % 1; glow(rnd(i + 30) * IW, k * 720, 5 + 7 * rnd(i + 6), Z.shake * Math.sin(k * Math.PI) * .7, '214,200,180'); } over(); };
   const rumble = () => { c.setTransform(K, 0, 0, K, 0, 0); add(); glow(W / 2, H * 1.02, W * .6, .22 + .12 * Math.sin(T * 5), VIOLET, H * .22); over(); };
-  const WHO = { vessa: ['vessa', 'spV', '255,120,50'], lioren: ['lioren', 'spL', '200,240,190'], mem: ['ardan', 'spM', '255,206,110'] };
+  const WHO = { vessa: ['vessa', 'spV', '255,120,50'], lioren: ['lioren', 'spL', '200,240,190'], mem: ['ardan', 'spM', '255,206,110'], brannoch: ['brannoch', 'spB', '226,206,160'], nadira: ['nadira', 'spN', '255,214,120'], ezren: ['ezren', 'spE', '150,150,220'], ezrenR: ['ezren', 'spE', '150,150,220', true] };
   function cast(list, t) { // painted people side by side. On a phone, only the one who speaks
-    const one = tall(), many = list.length > 2, s = one ? Math.min(H * 1.1 / 1536, W * 1.7 / 1024) : Math.max(H * 1.24 / 1536, Math.min(.5, W / 2300)), top = one ? H * .1 : H * .045, gap = Math.min(W * .25, 1024 * s * .62), quiet = !(G.spV || G.spL || G.spM);
+    const one = tall(), s = one ? Math.min(H * 1.1 / 1536, W * 1.7 / 1024) : Math.max(H * 1.24 / 1536, Math.min(.5, W / 2300)), top = one ? H * .1 : H * .045, gap = Math.min(W * .25, 1024 * s * .62), quiet = !(G.spV || G.spL || G.spM || G.spB || G.spN || G.spE), many = act === 2 && list.length > 2;
     for (const [id, at] of list) {
-      const [im, sp, col] = WHO[id], mem = id === 'mem', on = Z[sp], a = cl(Z[id] * (one ? quiet ? +(id === (many ? 'mem' : 'lioren')) : on : 1)); if (a < .01) continue;
+      const [im, sp, col, turn = false] = WHO[id], mem = id === 'mem', on = Z[sp], a = cl(Z[id] * (one ? quiet ? (act === 3 ? +(id === (G.ezren ? 'ezren' : G.ezrenR ? 'ezrenR' : 'lioren')) : +(id === (many ? 'mem' : 'lioren'))) : on : 1)); if (a < .01) continue;
       const x = one ? W / 2 : W / 2 + at * gap, k = mem && !one ? .94 : 1, y = top + (mem && !one ? H * .015 : 0) + (1 - Z[id]) * 20;
       add(); glow(x, y + 520 * s, 560 * s, (mem ? .34 + .08 * Math.sin(t * 1.6) : .13 * on + .05) * a, col, 800 * s); if (mem && Z.mem < 1) { glow(x, y + 600 * s, 420 * s, Math.sin(Z.mem * Math.PI) * 1.1, '255,236,180', 1100 * s); for (let i = 0; i < 70; i++) { const q = cl(Z.mem * 1.5 - rnd(i) * .5), an = i * 2.4; glow(x + Math.cos(an) * (1 - q) * 620 * s, y + (200 + rnd(i + 5) * 900) * s + Math.sin(an) * (1 - q) * 300 * s, 13 * s + 5, Math.sin(q * Math.PI), GOLD); } } over();
-      person(IMG[im], IMG[im + 'D'], x, y, s * k, a * (mem ? .95 : 1), one ? 1 : quiet ? .62 : on, false, t + at); add();
+      person(IMG[im], IMG[im + 'D'], x, y, s * k, a * (mem ? .95 : 1), one ? 1 : quiet ? .62 : on, turn, t + at); add();
+      if (id === 'nadira') { const q = .5 + .5 * Math.sin(t * 2.2); glow(x - 358 * s, y + 322 * s, 150 * s, (.4 + .25 * q) * a, '255,200,90'); spark(x - 358 * s, y + 322 * s, (58 + 22 * q) * s, .4 * a); }
+      if (im === 'ezren') { over(); for (let i = 0; i < 10; i++) { const q = (t * .07 + i / 10) % 1; glow(x + (turn ? 1 : -1) * (190 + 230 * q) * s, y + (1080 - 330 * q + 40 * Math.sin(t + i * 2)) * s, (70 + 90 * q) * s, Math.sin(q * Math.PI) * .5 * a, '24,20,52'); } add(); }
       if (mem) { c.globalAlpha = a * (.07 + .05 * Math.sin(t * 2)); c.drawImage(IMG.ardan, x - 512 * s * k, y, 1024 * s * k, 1536 * s * k); for (let i = 0; i < 24; i++) { const q = (t * (.06 + rnd(i) * .06) + rnd(i + 7)) % 1; glow(x + (rnd(i + 2) - .5) * 720 * s + Math.sin(t + i) * 10, y + (1200 - q * 1150) * s, 5 + 6 * rnd(i + 4), Math.sin(q * Math.PI) * .85 * a, GOLD); } }
       if (id === 'vessa') for (let i = 0; i < 14; i++) { const q = (t * (.1 + rnd(i) * .1) + rnd(i + 7)) % 1; glow(x + (330 + (rnd(i + 2) - .5) * 150) * s + Math.sin(t * 2 + i) * 8, y + (1150 - q * 620) * s, 3.5 + 3 * rnd(i), Math.sin(q * Math.PI) * .9 * a, '255,130,50'); } over();
     }
   }
+  const cast3 = t => cast([['ezren', -1], ['brannoch', -1], ['vessa', -1], ['nadira', 1], ['lioren', 1], ['ezrenR', 1]], t);
   const HAIR = [[245, 598], [235, 718], [277, 518], [375, 1122], [448, 1135], [298, 1358], [826, 755], [845, 805], [794, 742], [204, 1417], [549, 752], [497, 712]];
   const PL = {
     chamber(t, e) {
@@ -113,7 +117,7 @@ const CUT = (() => {
       for (const [x, y, r, o] of [[281, 188, 210, .6], [585, 408, 250, .75], [1215, 382, 170, .6]]) glow(x, y, r, (o + .1 * Math.sin(t * 8 + x) + .07 * Math.sin(t * 13 + x * 2)) * fl * (1 - Z.dark * .25), GOLD);
       glow(1385, 120, 230, .26 + .07 * Math.sin(t * .8), GOLD); for (let i = 0; i < 26; i++) glow(1000 + rnd(i) * 570, 20 + rnd(i + 40) * 190, 2.5 + 3 * rnd(i + 8), Math.max(0, Math.sin(t * (.7 + rnd(i + 3)) + i)) ** 2, PALE);
       for (let i = 0; i < 34; i++) { const k = (t * (.016 + .02 * rnd(i)) + rnd(i + 5)) % 1; glow(250 + rnd(i + 12) * 900 + Math.sin(t * .5 + i) * 26, 620 - k * 480, 3 + 4 * rnd(i + 7), Math.sin(k * Math.PI) * .42, GOLD); } over();
-      dust(); c.restore(); shade(.16 + .34 * Z.dark); cast([['vessa', -1], ['lioren', 1]], t); if (fx === 'shake') rumble();
+      dust(); if (fx === 'out') [[281, 188, 330, 1.2], [1215, 382, 300, 2.6], [585, 408, 520, 4]].forEach(([x, y, q, at]) => { const k = ss(at, at + .5, fT); c.restore(); c.save(); tall() ? view(900, 440, 1.02) : view(IW / 2 + Math.sin(t * .1) * 16, 430, 1.04); glow(x, y, q * 1.5, k, '6,6,24'); glow(x, y, q, k * .9, '6,6,24'); c.setTransform(K, 0, 0, K, 0, 0); c.globalAlpha = k * .3; c.fillStyle = '#05061a'; c.fillRect(0, 0, W, H); over(); }); c.restore(); shade(.16 + .34 * Z.dark); act === 3 ? cast3(t) : cast([['vessa', -1], ['lioren', 1]], t); if (fx === 'shake') rumble();
     },
 
     map(t, e) {
@@ -143,6 +147,30 @@ const CUT = (() => {
       for (let i = 0; i < 24; i++) { const q = (t * (.03 + .03 * rnd(i)) + rnd(i + 5)) % 1; glow(170 + rnd(i + 4) * 500 + t * 6 % 60, 60 + q * 380, 4 + 4 * rnd(i + 8), Math.sin(q * Math.PI) * .6, GOLD); } over();
       if (k) { const b = .5 + .5 * Math.sin(t * 2.2); glow(1520, 470, 70 + 8 * b, .42 * k, BLACK); add(); glow(1521, 452, 22, .8 * k * b, VIOLET); over(); } shade(.1 * k, .9 * k, tall() ? .5 : .8);
     },
+    hall(t, e) {
+      c.save(); const open = fx === 'open'; tall() ? view(lerp(lerp(330, 1330, ss(0, 12, e)), 836, open ? 0 : 1), 400, 1.02) : view(IW / 2 + Math.sin(t * .1) * 14, lerp(open ? 360 : 430, 430, ss(0, 10, e)), lerp(1.16, 1.05, ss(0, 12, e))); c.drawImage(IMG.hall, 0, 0); add();
+      for (let i = 0; i < 5; i++) { const x = 250 + i * 120, a = (.1 + .07 * Math.sin(t * (.3 + i * .07) + i * 2)) * (1 - Z.dark * .8), g = c.createLinearGradient(x, 40, x + 330, 640); g.addColorStop(0, `rgba(255,232,170,${a * 1.1})`); g.addColorStop(1, 'rgba(255,232,170,0)'); c.globalAlpha = 1; c.fillStyle = g; c.beginPath(); c.moveTo(x - 30, 0); c.lineTo(x + 50, 0); c.lineTo(x + 420, 640); c.lineTo(x + 250, 640); c.fill(); }
+      glow(250, 90, 360, (.12 + .05 * Math.sin(t * .7)) * (1 - Z.dark * .7), GOLD); for (const [x, y, col, o] of [[118, 470, '255,110,40', 2.1], [494, 470, '190,120,255', 1.3], [992, 462, '255,220,130', 1.1], [1562, 470, '150,215,255', 1.6], [840, 375, '170,240,255', .9]]) glow(x, y, 90, .2 + .12 * Math.sin(t * o + x), col);
+      for (let i = 0; i < 46; i++) { const k = (t * (.012 + .02 * rnd(i)) + rnd(i + 5)) % 1; glow(200 + rnd(i + 12) * 1000 + Math.sin(t * .4 + i) * 30, 60 + k * 560, 2.5 + 3.5 * rnd(i + 7), Math.sin(k * Math.PI) * .55, PALE); } over();
+      for (let i = 0; i < 16; i++) { const k = (t * (.035 + .03 * rnd(i)) + rnd(i + 9)) % 1, x = (i % 2 ? 1180 : 60) + rnd(i + 3) * 430 + Math.sin(t * .9 + i) * 40, y = 90 + k * 640, r = 5 + 5 * rnd(i + 4); c.save(); c.globalAlpha = Math.sin(k * Math.PI) * .9; c.translate(x, y); c.rotate(t * (.6 + rnd(i)) + i); c.scale(1, .45 + .4 * Math.sin(t * 2 + i)); c.fillStyle = i % 3 ? '#f7c948' : '#ffe391'; c.beginPath(); c.moveTo(-r, 0); c.quadraticCurveTo(0, -r, r, 0); c.quadraticCurveTo(0, r, -r, 0); c.fill(); c.restore(); } over();
+      c.restore(); shade((open ? 0 : .14) + .34 * Z.dark, .55 * Z.dark); cast3(t);
+    },
+
+    tower(t, e) {
+      const first = fx === 'ring', age = t - rang, sw = Math.sin(age * 2.3) * Math.exp(-age * .16) * .1, sh = Z.shake * Math.sin(T * 41) * 5; c.save(); tall() ? view(837 + Math.sin(t * .13) * 30, 420 + sh, first ? lerp(1.2, 1.02, ss(0, 6, e)) : 1.02) : view(837 + Math.sin(t * .1) * 12, lerp(340, 400, ss(0, 8, e)) + sh, first ? lerp(1.5, 1.08, ss(0, 8, e)) : 1.08); c.drawImage(IMG.tower, 0, 0); add();
+      glow(1505, 166, 150, .34 + .05 * Math.sin(t * .8), PALE); glow(1480, 330, 230, .3 + .08 * Math.sin(t * .9), GOLD); for (let i = 0; i < 26; i++) glow(90 + rnd(i) * 1500, 20 + rnd(i + 40) * 300, 2 + 3 * rnd(i + 8), Math.max(0, Math.sin(t * (.7 + rnd(i + 3)) + i)) ** 2, PALE); over();
+      const smoke = (n, o, w) => { for (let i = 0; i < n; i++) { const k = (t * .05 + i / n + o) % 1, an = k * TAU * 1.4 + o * TAU, r = 170 + 110 * k, x = 837 + Math.cos(an) * r * 1.15, y = 600 - k * 520 + Math.sin(an) * 40, a = Math.sin(k * Math.PI) * w; glow(x, y, 46 + 34 * rnd(i), a, BLACK); if (i % 3 === 0) { add(); glow(x, y - 6, 40, a * .5, VIOLET); over(); } } };
+      smoke(26, 0, .5); over(); c.save(); c.translate(837, 128); c.rotate(calm ? 0 : sw); c.translate(-837, -128); c.drawImage(IMG.bell3, 580, 100); const p = .5 + .5 * Math.sin(t * 2.1) + Math.exp(-age * .8); add(); for (const [x, y] of [[862, 205], [872, 260], [862, 320], [840, 370], [832, 425], [812, 470]]) glow(x, y, 52, .2 + .26 * p, '180,90,255'); over(); c.restore(); smoke(14, .5, .42);
+      if (age < 4) { add(); for (let i = 0; i < 4; i++) { const q = cl((age - i * .45) / 2.2); if (q > 0 && q < 1) { c.globalAlpha = (1 - q) * .55; c.strokeStyle = '#d9b8ff'; c.lineWidth = 4; c.beginPath(); c.ellipse(837, 380, 240 + 620 * q, 190 + 420 * q, 0, 0, TAU); c.stroke(); } } over(); }
+      add(); glow(837, 840, 330, .2 + .1 * p, VIOLET, 90); over(); c.restore(); shade((first ? 0 : .14) + .3 * Z.dark); cast3(t);
+    },
+
+    lamp(t, e) {
+      const off = ss(5.6, 6.5, fT), f = (1 - off) * (.86 + .1 * Math.sin(t * 9) + .06 * Math.sin(t * 15.3)) * (fT > 4.8 ? .55 + .45 * Math.sin(t * 26) ** 2 : 1), k = ss(0, 6, fT); c.save(); tall() ? view(1215, 430, lerp(1.1, 1.5, k)) : view(lerp(1000, 1230, k), lerp(450, 415, k), lerp(1.06, 1.85, k)); c.drawImage(IMG.lamp, 0, 0); add();
+      glow(1212, 412, 30, .9 * f, '255,236,180'); glow(1212, 420, 170, .5 * f, '255,180,80'); glow(1180, 500, 230, .26 * f, '255,170,70', 80); over();
+      if (off > 0) { for (let i = 0; i < 12; i++) { const q = (fT - 5.9) * .35 - i * .05; if (q > 0 && q < 1) { glow(1212 + Math.sin(q * 9 + i) * 12 * q, 330 - q * 190, 9 + 26 * q, (1 - q) * .22, '200,205,230'); } } } c.restore(); shade(.62 * off + .38 * ss(7, 8.6, fT), .5);
+    },
+
     title(t) { PL.chamber(t, t); }
   };
 
@@ -150,7 +178,7 @@ const CUT = (() => {
   function frame(now, me = run) {
     if (me !== run || !cv?.isConnected) return;
     const dt = cl((now - last) / 1000 || 0, 0, .05); last = now; T += dt; fT += dt; pT += dt; wT += dt;
-    for (const k in Z) { const sp = k === 'fly' ? .55 : ['ardan', 'ori', 'vessa', 'lioren'].includes(k) ? .9 : k === 'mem' ? .4 : k === 'shake' ? .8 : 2.6; Z[k] += cl(G[k] - Z[k], -sp * dt, sp * dt); }
+    for (const k in Z) { const sp = k === 'fly' ? .55 : act === 3 && Object.values(PAIR).includes(k) ? 2.8 : ['ardan', 'ori', 'vessa', 'lioren'].includes(k) ? .9 : k === 'mem' ? .4 : k === 'shake' ? .8 : 2.6; Z[k] += cl(G[k] - Z[k], -sp * dt, sp * dt); }
     if (tick++ % 2 === 0) (place === 'chamber' || place === 'title') && IMG.ball && ball.turn(T * .16); // the sphere is redrawn every second frame
     const show = (p, e, a) => { c.setTransform(K, 0, 0, K, 0, 0); c.save(); c.globalAlpha = 1; PL[p](T, e); c.restore(); c.setTransform(K, 0, 0, K, 0, 0); over(); };
     show(was && pT < .45 ? was : place, was && pT < .45 ? wT : pT); if (was && pT < 1.1) { c.globalAlpha = pT < .45 ? ss(0, .45, pT) : 1 - ss(.45, 1.1, pT); c.fillStyle = place === 'city' ? '#fff8e0' : '#070b2a'; c.fillRect(0, 0, W, H); over(); } else if (pT >= 1.1) was = null;
@@ -176,13 +204,19 @@ const CUT = (() => {
   /* dialogue */
   let i = -1, typed = 0, timer = 0, wait = 0, act = 1, auto = false, text = '', LINES = [], done = () => { };
   const DARK = ['rot', 'gloam', 'drink', 'dark'];
-  function scene() { const [s, , p, f = ''] = LINES[i]; if (p !== place) { if (place === 'title' && p === 'chamber' || i === 0) place = p; else { was = place; wT = pT; place = p; pT = 0; } } if (f !== fx || !['vigil', 'gloam', 'thirteen', 'drink', 'dark', 'marks'].includes(f)) fT = 0; fx = f; if (act === 2) return scene2(s, p, f); G.ardan = i >= 1 ? 1 : 0; G.ori = G.fly = i >= 2 ? 1 : 0; if (s) { G.spA = s === 'A' ? 1 : 0; G.spO = s === 'O' ? 1 : 0; } else G.spO = 0, G.spA = i === 15 || i === 1 ? 1 : 0; G.dark = DARK.includes(f) ? 1 : 0; G.shake = 0; if (f === 'tremble') { Z.shake = 1; low(); } if (f === 'birth' || f === 'arrive') low(); music.play(p === 'city' ? 'dawn' : i >= 6 && i < 23 || f === 'drink' ? 'crypt' : 'theme'); }
+  function scene() { const [s, , p, f = '', who] = LINES[i]; if (p !== place) { if (place === 'title' && p === 'chamber' || i === 0) place = p; else { was = place; wT = pT; place = p; pT = 0; } } if (f !== fx || !['vigil', 'gloam', 'thirteen', 'drink', 'dark', 'marks'].includes(f)) fT = 0; fx = f; if (act === 2) return scene2(s, p, f); if (act === 3) return scene3(s, p, f, who); G.ardan = i >= 1 ? 1 : 0; G.ori = G.fly = i >= 2 ? 1 : 0; if (s) { G.spA = s === 'A' ? 1 : 0; G.spO = s === 'O' ? 1 : 0; } else G.spO = 0, G.spA = i === 15 || i === 1 ? 1 : 0; G.dark = DARK.includes(f) ? 1 : 0; G.shake = 0; if (f === 'tremble') { Z.shake = 1; low(); } if (f === 'birth' || f === 'arrive') low(); music.play(p === 'city' ? 'dawn' : i >= 6 && i < 23 || f === 'drink' ? 'crypt' : 'theme'); }
+  const PAIR = { V: 'vessa', L: 'lioren', B: 'brannoch', N: 'nadira', E: 'ezren', e: 'ezrenR' };
+  function scene3(s, p, f, who = '') { // Act 3: the fifth part of a line says who is standing there
+    for (const k in PAIR) G[PAIR[k]] = +who.includes(k); G.spV = +(s === 'V'); G.spL = +(s === 'L'); G.spB = +(s === 'B'); G.spN = +(s === 'N'); G.spE = +(s === 'E'); G.dark = f === 'dark' ? 1 : f === 'out' ? .9 : 0; G.shake = 0;
+    if (f === 'bell' || f === 'ring') { rang = T; Z.shake = f === 'bell' ? .9 : .6; low(); if (heard()) bell(131, .16 * SET.vol / 70); }
+    music.play(p === 'hall' ? (f === 'dark' ? 'manor' : 'court') : p === 'study' && i < 27 ? 'manor' : 'crypt');
+  }
   function scene2(s, p, f) { // who stands where in Act 2, and the music
     G.lioren = 1; G.vessa = i >= 1 ? 1 : 0; G.mem = i >= 19 ? 1 : 0; G.spV = +(s === 'V'); G.spL = +(s === 'L'); G.spM = +(s === 'M'); G.dark = f === 'dark' ? 1 : f === 'shake' ? .6 : 0; G.shake = 0; if (f === 'shake') { Z.shake = 1; G.shake = .28; low(); } if (f === 'rise') low(); if (f === 'alarm') { Z.shake = .8; low(); }
     music.play(p === 'feast' ? (f === 'errant' ? 'crypt' : 'court') : p === 'heart' ? (i < 19 || i > 25 ? 'crypt' : 'sorrow') : i >= 13 ? 'crypt' : 'manor');
   }
   function full() { clearInterval(timer); typed = text.length; $('line').textContent = text; $('talk').classList.add('done'); rest(); }
-  function rest() { clearTimeout(wait); if (!auto || i < 0 || now || typed < text.length || !$('list').hidden) return; const spoken = span(i); wait = setTimeout(next, spoken ? 450 : i === LINES.length - 1 ? 6500 : 1300 + text.length * 38); } // Auto waits for the voice to finish
+  function rest() { clearTimeout(wait); if (!auto || i < 0 || now || typed < text.length || !$('list').hidden) return; const spoken = span(i); wait = setTimeout(next, spoken ? 450 : i === LINES.length - 1 ? 6900 : 1300 + text.length * 38); } // Auto waits for the voice to finish
   function say(n) { i = n; const [s, x] = LINES[n]; text = x; typed = 0; clearInterval(timer); clearTimeout(wait); $('talk').classList.remove('done'); $('talk').classList.toggle('tell', !s); $('who').hidden = !s; $('who').replaceChildren(); if (s) { const m = document.createElement('small'); m.textContent = NAMES[s][1]; $('who').append(NAMES[s][0], m); } scene(); const len = speak(n); if (calm || SET.speed > 99) return full(); const pace = len ? Math.min(SET.speed, text.length / (len * .93) * .024) : SET.speed; const t0 = performance.now(); $('line').textContent = ''; timer = setInterval(() => { typed = Math.min(text.length, Math.floor((performance.now() - t0) / 24 * pace)); $('line').textContent = text.slice(0, typed); if (typed >= text.length) full(); }, 24); }
   function next() { if (i < 0) return; if (typed < text.length) return full(); i + 1 < LINES.length ? say(i + 1) : end(); }
   function end() { if (i < 0) return; clearInterval(timer); clearTimeout(wait); hush(); i = -1; run++; done(); }
@@ -192,8 +226,8 @@ const CUT = (() => {
 
   const load = (n, ext = 'webp') => IMG['_' + n] ||= new Promise((ok, no) => { const im = new Image(); im.onload = () => { IMG[n] = im; ok(); }; im.onerror = () => { delete IMG['_' + n]; no(n); }; im.src = `art/god/${n}.${ext}`; });
   const globe = () => load('globe', 'jpg').then(() => { if (!IMG.ball) { ball.make(IMG.globe); IMG.ball = 1; } });
-  const names = { 1: ['chamber', 'sky', 'world', 'sylvarenne', 'ardan', 'orivane', 'halo', 'shards', 'bell0', 'bell1'], 2: ['study', 'map', 'heart', 'feast', 'ardan', 'vessa', 'lioren'] };
-  const all = (no, step) => { let got = 0; const L = [...names[no].map(n => load(n)), ...(no === 1 ? [globe()] : [])]; return Promise.all(L.map(p => p.then(() => step?.(++got / L.length)))).then(() => { for (const n of ['ardan', 'orivane', 'vessa', 'lioren']) if (IMG[n]) IMG[n + 'D'] ||= tiny(IMG[n].width, IMG[n].height, (x, e) => { x.drawImage(IMG[n], 0, 0); x.globalCompositeOperation = 'source-atop'; x.fillStyle = 'rgba(14,16,62,.5)'; x.fillRect(0, 0, e.width, e.height); }); }); };
+  const names = { 1: ['chamber', 'sky', 'world', 'sylvarenne', 'ardan', 'orivane', 'halo', 'shards', 'bell0', 'bell1'], 2: ['study', 'map', 'heart', 'feast', 'ardan', 'vessa', 'lioren'], 3: ['hall', 'study', 'tower', 'bell3', 'lamp', 'vessa', 'lioren', 'brannoch', 'nadira', 'ezren'] };
+  const all = (no, step) => { let got = 0; const L = [...names[no].map(n => load(n)), ...(no === 1 ? [globe()] : [])]; return Promise.all(L.map(p => p.then(() => step?.(++got / L.length)))).then(() => { for (const n of ['ardan', 'orivane', 'vessa', 'lioren', 'brannoch', 'nadira', 'ezren']) if (IMG[n]) IMG[n + 'D'] ||= tiny(IMG[n].width, IMG[n].height, (x, e) => { x.drawImage(IMG[n], 0, 0); x.globalCompositeOperation = 'source-atop'; x.fillStyle = 'rgba(14,16,62,.5)'; x.fillRect(0, 0, e.width, e.height); }); }); };
   function mount(el, p) { root = el; cv = document.createElement('canvas'); cv.className = 'scene'; cv.setAttribute('aria-hidden', 'true'); c = cv.getContext('2d'); size(); place = p; was = null; pT = 0; fx = ''; for (const k in Z) Z[k] = 0; Object.assign(G, Z); last = performance.now(); return ++run; }
   return {
     title(el) { const me = mount(el, 'title'); Promise.all([load('chamber'), globe()]).then(() => { if (me !== run || !el.isConnected) return; el.querySelector('.bg').after(cv); frame(performance.now(), me); all(1).catch(() => { }); }).catch(() => { }); },
