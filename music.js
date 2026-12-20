@@ -16,7 +16,7 @@ const music = (() => {
     o.g.gain.cancelScheduledValues(c); o.g.gain.setTargetAtTime(0, c, t / 3); o.s.stop(c + t * 1.8);
   }
   async function begin(n) {
-    if (!bus) { bus = AC.createGain(); bus.connect(AC.destination); } bus.gain.value = level();
+    if (!bus) { bus = AC.createGain(); bus.connect(AC.destination); } bus.gain.value = level() * dk;
     let b; try { b = await load(n); } catch (e) { return fallback(n); } if (want !== n || now?.n === n) return;
     const L = LEN[n], hard = n === 'battle' || n === 'boss' || !L; stop(hard ? .45 : 1.8); const s = AC.createBufferSource(), g = AC.createGain(), c = AC.currentTime; s.buffer = b; s.connect(g).connect(bus);
     const p = pos[n], at = L && !hard && p && Date.now() - p[1] < 12e4 ? p[0] : 0; if (L) { s.loop = true; s.loopStart = PAD / 2; s.loopEnd = PAD / 2 + L; }
@@ -32,9 +32,11 @@ const music = (() => {
   document.addEventListener('visibilitychange', () => { if (AC) document.hidden ? AC.suspend() : AC.resume(); if (plain) document.hidden ? plain.pause() : plain.play().catch(() => { }); });
   const paint = () => document.querySelectorAll('[data-mus]').forEach(b => { b.setAttribute('aria-pressed', !!level()); b.title = level() ? 'Turn music off' : 'Turn music on'; });
   document.addEventListener('click', e => { const b = e.target.closest?.('[data-mus]'); if (!b) return; e.stopPropagation(); if (level()) SET.mon = 0; else { SET.mon = 1; SET.music ||= 60; } set(); }, true);
-  function set() { keepSet(); const v = level(); if (bus) bus.gain.setTargetAtTime(v, AC.currentTime, .12); if (plain) { plain.volume = Math.min(1, v); v ? plain.play().catch(() => { }) : plain.pause(); } if (v && want && now?.n !== want) wake(); paint(); }
+  function set() { keepSet(); const v = level(); if (bus) bus.gain.setTargetAtTime(v * dk, AC.currentTime, .12); if (plain) { plain.volume = Math.min(1, v * dk); v ? plain.play().catch(() => { }) : plain.pause(); } if (v && want && now?.n !== want) wake(); paint(); }
+  let dk = 1; // the score steps back while someone is speaking
+  function duck(k) { if (dk === k) return; dk = k; if (bus) bus.gain.setTargetAtTime(level() * dk, AC.currentTime, k < 1 ? .12 : .5); if (plain) plain.volume = Math.min(1, level() * dk); }
   return {
-    play, set, wake, get state() { return { want, now: now?.n, level: level(), ac: AC?.state, held: [...buf.keys()], plain: !!plain }; },
+    duck, play, set, wake, get state() { return { want, now: now?.n, level: level(), ac: AC?.state, held: [...buf.keys()], plain: !!plain }; },
     battle: id => play(BOSS(id) ? 'boss' : 'battle'),
     sting(n, then, ms) { if (!SPEED) return; play(n); timer = setTimeout(() => { if (want === n) play(then); }, ms); },
     btn: () => `<button class="mus" data-mus aria-label="Music" aria-pressed="${!!level()}" title="${level() ? 'Turn music off' : 'Turn music on'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6.500" cy="18" r="2.700" fill="currentColor"/><circle cx="17.500" cy="16" r="2.700" fill="currentColor"/><path class="x" d="M3 3l18 18" stroke-width="2.400"/></svg></button>`

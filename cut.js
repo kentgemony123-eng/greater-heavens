@@ -1,5 +1,5 @@
 // Painted cutscenes: one canvas with moving layers, and the dialogue box. The lines are in script.js.
-// CUT.play(lines, done) runs a scene; CUT.title(screen) puts the living chamber behind the title.
+// CUT.play(act, done) runs an act; CUT.title(screen) puts the living chamber behind the title.
 const CUT = (() => {
   let cv, c, root, run = 0; const $ = id => root.querySelector('#' + id);
   const TAU = Math.PI * 2, cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), lerp = (a, b, k) => a + (b - a) * k, ss = (a, b, x) => { const k = cl((x - a) / (b - a)); return k * k * (3 - 2 * k); }, rnd = i => { const x = Math.sin(i * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
@@ -113,17 +113,28 @@ const CUT = (() => {
   function bell(f, v) { const t = AC.currentTime; for (const [m, a, d] of [[.5, .6, 4], [1, 1, 3], [1.19, .5, 2.2], [1.5, .35, 1.8], [2, .5, 1.5], [2.74, .25, .9], [4.1, .12, .5]]) { const o = AC.createOscillator(), g = AC.createGain(); o.frequency.value = f * m; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * a, t + .006); g.gain.exponentialRampToValueAtTime(1e-4, t + d); o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d); } }
   const low = () => { if (!heard()) return; const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain(); o.frequency.setValueAtTime(80, t); o.frequency.exponentialRampToValueAtTime(32, t + 1.4); g.gain.setValueAtTime(.4, t); g.gain.exponentialRampToValueAtTime(1e-4, t + 1.6); o.connect(g).connect(AC.destination); o.start(t); o.stop(t + 1.6); };
 
+  /* voices: one recording for the act, played line by line */
+  const tapes = {}; let tape = null, at = null, now = null;
+  const loadVoice = v => tapes[v.src] ||= fetch(new URL(v.src, document.baseURI)).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => (AC ||= new (window.AudioContext || window.webkitAudioContext)()).decodeAudioData(b)).catch(() => { delete tapes[v.src]; return null; });
+  const hush = () => { if (!now) return; const { s, g } = now; now = null; s.onended = null; g.gain.setTargetAtTime(0, AC.currentTime, .02); s.stop(AC.currentTime + .12); music.duck(1); };
+  const span = n => tape && at?.[n] && SET.voice && heard2() ? at[n] : null, heard2 = () => !muted && SPEED && AC?.state === 'running';
+  function speak(n) { // returns how long the line lasts, or 0 if there is no voice for it
+    hush(); const p = span(n); if (!p) return 0; const s = AC.createBufferSource(), g = AC.createGain(), len = p[1] - p[0], t = AC.currentTime; s.buffer = tape; g.gain.value = SET.voice / 100; g.gain.setValueAtTime(SET.voice / 100, t + len - .03); g.gain.linearRampToValueAtTime(0, t + len); s.connect(g).connect(AC.destination); const me = now = { s, g };
+    s.onended = () => { if (now !== me) return; now = null; music.duck(1); rest(); }; s.start(t, p[0], len); music.duck(.4); return len;
+  }
+
   /* dialogue */
   let i = -1, typed = 0, timer = 0, wait = 0, auto = false, text = '', LINES = [], done = () => { };
   const DARK = ['rot', 'gloam', 'drink', 'dark'];
   function scene() { const [s, , p, f = ''] = LINES[i]; if (p !== place) { if (place === 'title' && p === 'chamber') place = p; else { was = place; wT = pT; place = p; pT = 0; } } if (f !== fx || !['vigil', 'gloam', 'thirteen', 'drink', 'dark'].includes(f)) fT = 0; fx = f; G.ardan = i >= 1 ? 1 : 0; G.ori = G.fly = i >= 2 ? 1 : 0; if (s) { G.spA = s === 'A' ? 1 : 0; G.spO = s === 'O' ? 1 : 0; } else G.spO = 0, G.spA = i === 15 || i === 1 ? 1 : 0; G.dark = DARK.includes(f) ? 1 : 0; G.shake = 0; if (f === 'tremble') { Z.shake = 1; low(); } if (f === 'birth' || f === 'arrive') low(); music.play(p === 'city' ? 'dawn' : i >= 6 && i < 23 || f === 'drink' ? 'crypt' : 'theme'); }
-  function full() { clearInterval(timer); typed = text.length; $('line').textContent = text; $('talk').classList.add('done'); clearTimeout(wait); if (auto) wait = setTimeout(next, 1300 + text.length * 38); }
-  function say(n) { i = n; const [s, x] = LINES[n]; text = x; typed = 0; clearInterval(timer); clearTimeout(wait); $('talk').classList.remove('done'); $('talk').classList.toggle('tell', !s); $('who').hidden = !s; $('who').replaceChildren(); if (s) { const m = document.createElement('small'); m.textContent = NAMES[s][1]; $('who').append(NAMES[s][0], m); } scene(); if (calm || SET.speed > 99) return full(); $('line').textContent = ''; timer = setInterval(() => { typed = Math.min(text.length, typed + SET.speed); $('line').textContent = text.slice(0, typed); if (typed >= text.length) full(); }, 24); }
+  function full() { clearInterval(timer); typed = text.length; $('line').textContent = text; $('talk').classList.add('done'); rest(); }
+  function rest() { clearTimeout(wait); if (!auto || i < 0 || now || typed < text.length || !$('list').hidden) return; const spoken = span(i); wait = setTimeout(next, spoken ? 450 : 1300 + text.length * 38); } // Auto waits for the voice to finish
+  function say(n) { i = n; const [s, x] = LINES[n]; text = x; typed = 0; clearInterval(timer); clearTimeout(wait); $('talk').classList.remove('done'); $('talk').classList.toggle('tell', !s); $('who').hidden = !s; $('who').replaceChildren(); if (s) { const m = document.createElement('small'); m.textContent = NAMES[s][1]; $('who').append(NAMES[s][0], m); } scene(); const len = speak(n); if (calm || SET.speed > 99) return full(); const pace = len ? Math.min(SET.speed, text.length / (len * .93) * .024) : SET.speed; const t0 = performance.now(); $('line').textContent = ''; timer = setInterval(() => { typed = Math.min(text.length, Math.floor((performance.now() - t0) / 24 * pace)); $('line').textContent = text.slice(0, typed); if (typed >= text.length) full(); }, 24); }
   function next() { if (i < 0) return; if (typed < text.length) return full(); i + 1 < LINES.length ? say(i + 1) : end(); }
-  function end() { if (i < 0) return; clearInterval(timer); clearTimeout(wait); i = -1; run++; done(); }
-  function log(on) { $('list').hidden = !on; if (on) { clearTimeout(wait); $('past').replaceChildren(...LINES.slice(0, i + 1).map(([s, x]) => { const p = document.createElement('p'); if (s) { const b = document.createElement('b'); b.textContent = NAMES[s][0]; p.append(b); } else p.style.fontStyle = 'italic'; p.append(x); return p; })); $('list').scrollTop = 1e6; $('shut').focus(); } else $('talk').focus(); }
+  function end() { if (i < 0) return; clearInterval(timer); clearTimeout(wait); hush(); i = -1; run++; done(); }
+  function log(on) { $('list').hidden = !on; if (on) { clearTimeout(wait); $('past').replaceChildren(...LINES.slice(0, i + 1).map(([s, x]) => { const p = document.createElement('p'); if (s) { const b = document.createElement('b'); b.textContent = NAMES[s][0]; p.append(b); } else p.style.fontStyle = 'italic'; p.append(x); return p; })); $('list').scrollTop = 1e6; $('shut').focus(); } else { $('talk').focus(); rest(); } }
   addEventListener('keydown', e => { if (i < 0 || !root?.isConnected) return; if (e.key === 'Escape' && !$('list').hidden) log(false); if (e.key === 'ArrowRight' && $('list').hidden) next(); });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) clearTimeout(wait); });
+  document.addEventListener('visibilitychange', () => { if (i < 0) return; document.hidden ? clearTimeout(wait) : rest(); }); // the browser pauses the sound itself
 
   const load = (n, ext = 'webp') => IMG['_' + n] ||= new Promise((ok, no) => { const im = new Image(); im.onload = () => { IMG[n] = im; ok(); }; im.onerror = () => { delete IMG['_' + n]; no(n); }; im.src = `art/god/${n}.${ext}`; });
   const globe = () => load('globe', 'jpg').then(() => { if (!IMG.ball) { ball.make(IMG.globe); IMG.ball = 1; } });
@@ -132,12 +143,13 @@ const CUT = (() => {
   function mount(el, p) { root = el; cv = document.createElement('canvas'); cv.className = 'scene'; cv.setAttribute('aria-hidden', 'true'); c = cv.getContext('2d'); size(); place = p; was = null; pT = 0; fx = ''; Object.assign(Z, { ardan: 0, ori: 0, fly: 0, spA: 0, spO: 0, dark: 0, shake: 0 }); Object.assign(G, Z); last = performance.now(); return ++run; }
   return {
     title(el) { const me = mount(el, 'title'); Promise.all([load('chamber'), globe()]).then(() => { if (me !== run || !el.isConnected) return; el.querySelector('.bg').after(cv); frame(performance.now(), me); all().catch(() => { }); }).catch(() => { }); },
-    play(lines, cb) {
-      app.innerHTML = `<section class="screen csx"><p id="ld" role="status">Loading the scene</p><div id="bar" hidden><button id="log">Log</button><button id="auto" aria-pressed="false">Auto</button><button id="skip">Skip</button>${music.btn()}</div><button id="talk" hidden><span class="cwho" id="who"></span><span id="line" aria-live="polite"></span><i id="more"></i></button><div id="list" role="dialog" aria-label="Dialogue so far" hidden><button id="shut">Close</button><div id="past"></div></div></section>`;
-      LINES = lines; done = cb; auto = false; const me = mount(app.firstElementChild, 'title');
+    play(act, cb) {
+      app.innerHTML = `<section class="screen csx"><p id="ld" role="status">Loading the scene</p><div id="bar" hidden><button id="log">Log</button><button id="auto" aria-pressed="true">Auto</button><button id="skip">Skip</button>${music.btn()}</div><button id="talk" hidden><span class="cwho" id="who"></span><span id="line" aria-live="polite"></span><i id="more"></i></button><div id="list" role="dialog" aria-label="Dialogue so far" hidden><button id="shut">Close</button><div id="past"></div></div></section>`;
+      LINES = SCENES[act]; done = cb; const V = VOICE[act]; tape = null; at = V?.at; auto = true; const me = mount(app.firstElementChild, 'title');
       $('talk').onclick = next; cv.onclick = next; $('skip').onclick = end; $('log').onclick = () => log(true); $('shut').onclick = () => log(false);
-      $('auto').onclick = () => { auto = !auto; $('auto').setAttribute('aria-pressed', auto); clearTimeout(wait); if (auto && typed >= text.length) wait = setTimeout(next, 900); };
-      all(k => { if (me === run && $('ld')) $('ld').textContent = `Loading the scene ${Math.round(k * 100)}%`; }).then(() => { if (me !== run || !root.isConnected) return; $('ld').remove(); root.prepend(cv); $('talk').hidden = $('bar').hidden = false; ring2(me); frame(performance.now(), me); say(0); $('talk').focus({ preventScroll: true }); }, () => { if (me !== run) return; $('ld').innerHTML = 'A picture did not load. Check your connection. <button id="rl">Try again</button> <button id="lv">Main menu</button>'; $('rl').onclick = () => this.play(lines, cb); $('lv').onclick = home; });
+      $('auto').onclick = () => { auto = !auto; $('auto').setAttribute('aria-pressed', auto); rest(); };
+      const sound = V ? Promise.race([loadVoice(V), new Promise(r => setTimeout(r, 15000, null))]).then(b => { tape = b; }) : 0;
+      all(k => { if (me === run && $('ld')) $('ld').textContent = `Loading the scene ${Math.round(k * 100)}%`; }).then(() => { if (me === run && $('ld') && V) $('ld').textContent = 'Loading the voices'; return sound; }).then(() => { if (me !== run || !root.isConnected) return; $('ld').remove(); root.prepend(cv); $('talk').hidden = $('bar').hidden = false; ring2(me); frame(performance.now(), me); say(0); $('talk').focus({ preventScroll: true }); }, () => { if (me !== run) return; $('ld').innerHTML = 'A picture did not load. Check your connection. <button id="rl">Try again</button> <button id="lv">Main menu</button>'; $('rl').onclick = () => this.play(act, cb); $('lv').onclick = home; });
     },
     next, end, jump: n => { say(n); full(); Object.assign(Z, G); }, frame, get at() { return i; }
   };

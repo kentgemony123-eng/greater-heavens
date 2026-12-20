@@ -1,7 +1,9 @@
-// The story. Each line: speaker, text, place, what the picture does.
+// The story, act by act. Each line: speaker, text, place, what the picture does.
 // Places: chamber, world, city. Speakers: O Orivane, A Ardan, '' narration.
 const NAMES = { O: ['Orivane', 'the Creator'], A: ['Ardan Veyr', 'the First Hero'] };
-const SCENES = {}; // one list of lines for each cutscene
+const SCENES = {}; // one list of lines for each act
+// The recorded voices: one file for each act, and where each line starts and ends in it, in seconds. Narration has no voice.
+const VOICE = { 1: { src: 'voice/act1.mp3', at: {2:[0, 7.85], 3:[7.85, 16.02], 4:[16.02, 29.13], 5:[29.13, 30.77], 6:[30.77, 40.86], 7:[40.86, 42.04], 8:[42.04, 53.73], 9:[53.73, 55.0], 10:[55.0, 68.56], 11:[68.56, 70.29], 12:[70.29, 83.04], 13:[83.04, 84.04], 14:[84.04, 96.9], 16:[96.9, 101.64], 17:[101.64, 109.57], 18:[109.57, 112.93], 19:[112.93, 123.0], 20:[123.0, 132.05], 21:[132.05, 140.45], 22:[140.45, 147.4], 23:[147.4, 149.98], 24:[149.98, 161.79], 25:[161.79, 173.74], 26:[173.74, 177.25], 27:[177.25, 181.63], 28:[181.63, 192.62], 29:[192.62, 202.51], 30:[202.51, 207.1]} } };
 SCENES[1] = [
   ['', 'The Creator\'s Chamber, beyond the last of the stars.', 'chamber', 'empty'],
   ['', 'Ardan Veyr, the first hero of Aurevia, has died after a life of nearly a thousand years. The Creator has been expecting him.', 'chamber', 'ardan'],
