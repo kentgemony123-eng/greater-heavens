@@ -15,6 +15,7 @@ const ART = {
   lioren: 'art/god/lioren.webp',
   bg_study: 'art/god/study.webp',
   bg_heart: 'art/god/heart.webp',
+  bg_duel: 'art/god/duel03.webp',
   bg_hall: 'art/god/hall.webp',
   bg_tower: 'art/god/belltower.webp',
   bg_lamp: 'art/god/lamp.webp',
@@ -41,7 +42,7 @@ const CHARS = { // star: how rare the character is in the draw
   bailiff: { n: 'Hollow Guard', role: 'Enemy, armour with no one inside', foe: 1, col: '#8b8f9c' }
 };
 
-const PLACES = { chamber: 1, sky: 1, sylvarenne: 1, palace: 1, gloam: 1, study: 1, heart: 1, hall: 1, tower: 1, lamp: 1, chapel: 1, starwell: 1 };
+const PLACES = { chamber: 1, sky: 1, sylvarenne: 1, palace: 1, gloam: 1, study: 1, heart: 1, duel: 1, hall: 1, tower: 1, lamp: 1, chapel: 1, starwell: 1 };
 
 // k: dmg ward heal burn mark weak draw en yr might | v value | h hits | all: every target
 const CARDS = {
@@ -121,12 +122,13 @@ const FIGHTS = {
   u2: { n: 'The Tower Stairs', st: '3-2', act: 3, d: 'Two empty suits of armor guard the stairs. Someone does not want you to reach the bell.', bg: 'lamp', k: 3.3, f: ['captain', 'bailiff'], gold: 130, light: 200, iron: 5, xp: 180, writ: 3 },
   u3: { n: 'The Cracked Bell', st: '3-3', act: 3, d: 'The bell has called her back. She is stronger now, and she is not weeping anymore.', bg: 'tower', k: 3.8, f: ['mourner'], gold: 200, light: 280, iron: 6, xp: 230, writ: 5, boss: 1 }
 };
+const SEC = { key: '31', after: 3, t: 'The Glass Garden', d: 'Lioren goes alone, and tells no one. A battle without a single word.', bg: 'duel' }; // the secret battle: a film (duel.js)
 const ACTW = 12, SECRET = 10; // Faded Writs for finishing an act, and for the secret battle
 const ACTS = { // need: the account level that opens an act
   1: { t: 'The Creator and the First Hero', d: 'Ardan Veyr has died after a thousand years. The Creator tells him what has been hiding in his world.', bg: 'chamber', who: ['art/god/orivane.webp', 'art/god/ardan.webp'], flip: 1, need: 1, after: 'The Ancient Tree has given you her memory of Ardan Veyr. He will fight for you.' },
   2: { t: 'The Memory of the Tree', d: 'A letter with one sentence, and a map with three hundred years of stains. Lioren sees what his teacher could not.', bg: 'study', who: ['art/god/vessa.webp', 'art/god/lioren.webp'], need: 5, after: 'Lioren has gone back to the feast to watch his guests. The roots are still shaking, and three new battles are open.' },
   3: { t: 'The Thirteen Thrones', d: 'Thirteen rulers, twelve lies, and one bell that no one touched. Lioren sets a trap, and someone walks around it.', bg: 'hall', who: ['art/god/ezren.webp', 'art/god/nadira.webp'], need: 8, after: 'Someone in the palace has read Lioren\'s list. The bell is still ringing, and three new battles are open.' },
-  4: { t: '???', label: 'Secret battle', d: 'Something is waiting in the dark. The reward is 10 Faded Writs. Coming soon.', bg: 'lamp', soon: 1 }
+  4: { t: '???', d: 'Coming soon.', bg: 'lamp', soon: 1 }
 };
 const RIFT = 20, RIFTF = [['hound', 'hound'], ['bailiff', 'hound'], ['bailiff', 'bailiff'], ['captain', 'hound'], ['mourner']];
 for (let i = 1; i <= RIFT; i++) { // the Gloam Rift: the same enemies, stronger on every floor
@@ -149,6 +151,7 @@ const DRAW = { hero: .075, first: .03, gear: .27, pity: 10, peak: 30, echo: 5 };
 
 // System mail, newest first. Give every letter its own id and never reuse one. gift is optional: gold, light, iron or writ.
 const SYSMAIL = [
+  { id: 'secret-battle', date: '2026-12-21', title: 'The secret battle', text: `Something happened in the glass garden, and Lioren has told no one.\n\nThe secret battle is in the Story, after Act 3. It has no words, so turn the sound on. Watching it gives 10 Faded Writs.` },
   { id: 'banner-lioren', date: '2026-12-21', title: 'The first banner: Lioren Ashgrove', text: `Lioren Ashgrove and his sword, Heirleaf, are in the Draw. The banner appears when Act 2 opens for you.\n\nA 5-star is certain within 40 draws, and the counter always shows how close you are. If your first one is the sword, the next one is Lioren.\n\nEvery Act now gives 2 more Faded Writs. If you have already finished an Act, we have added them for you.` },
   { id: 'act3', date: '2026-12-20', title: 'Act 3: The Thirteen Thrones', text: `Act 3 is here, with full voices and three new battles. It opens when your account reaches level 8.\n\nMeet Nadira Sol, Brannoch Kell and Ezren Nocturne, and watch the people around them closely.`, gift: { writ: 5 } },
   { id: 'act2', date: '2026-12-20', title: 'Act 2: The Memory of the Tree', text: `Act 2 is here, with full voices and three new battles. It opens when your account reaches level 5.\n\nVessa Korr, the ruler of Pyrrhane, has joined the Draw. She is a Fighter, and her sword sets enemies on fire.`, gift: { writ: 5 } },

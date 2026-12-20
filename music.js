@@ -36,7 +36,7 @@ const music = (() => {
   let dk = 1; // the score steps back while someone is speaking
   function duck(k) { if (dk === k) return; dk = k; if (bus) bus.gain.setTargetAtTime(level() * dk, AC.currentTime, k < 1 ? .12 : .5); if (plain) plain.volume = Math.min(1, level() * dk); }
   return {
-    duck, play, set, wake, get state() { return { want, now: now?.n, level: level(), ac: AC?.state, held: [...buf.keys()], plain: !!plain }; },
+    quiet() { clearTimeout(timer); want = null; stop(.9); if (plain) { plain.pause(); plain = null; } }, duck, play, set, wake, get state() { return { want, now: now?.n, level: level(), ac: AC?.state, held: [...buf.keys()], plain: !!plain }; },
     battle: id => play(BOSS(id) ? 'boss' : 'battle'),
     sting(n, then, ms) { if (!SPEED) return; play(n); timer = setTimeout(() => { if (want === n) play(then); }, ms); },
     btn: () => `<button class="mus" data-mus aria-label="Music" aria-pressed="${!!level()}" title="${level() ? 'Turn music off' : 'Turn music on'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6.500" cy="18" r="2.700" fill="currentColor"/><circle cx="17.500" cy="16" r="2.700" fill="currentColor"/><path class="x" d="M3 3l18 18" stroke-width="2.400"/></svg></button>`
