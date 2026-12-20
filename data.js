@@ -26,6 +26,7 @@ const ART = {
 
 Object.assign(ART, Object.fromEntries(['starcut', 'aegis', 'stilled', 'falling', 'century', 'oath', 'dawn', 'vow', 'unbroken', 'breaker', 'edge', 'shade', 'leaves', 'firstoath', 'lights', 'ages', 'magma', 'erupt', 'crust', 'challenge', 'wildfire', 'kindle', 'lesson', 'whiteleaf', 'stance', 'answer', 'patience', 'third', 'letter', 'lies', 'crown'].map(k => ['card_' + k, `art/card/${k}.webp`])));
 Object.assign(ART, Object.fromEntries(['rust', 'signet', 'dawnfall', 'oathshield', 'halberd', 'grimoire', 'moonstaff', 'cinders', 'ashmaker', 'elixir', 'starwater', 'phial', 'cur_gold', 'cur_light', 'cur_iron'].map(k => ['item_' + k, `art/item/${k}.webp`])));
+for (const k of ['rapier', 'heirleaf', 'quilt', 'cuirass', 'plate', 'starmail', 'falcon', 'thornbrace', 'tollbrace', 'starbrace', 'hourglass', 'nightbook', 'fallstar', 'road', 'wool', 'courier', 'starstep']) ART['item_' + k] = `art/item/${k}.webp`;
 ART.item_kharos = 'art/item/kharos.webp'; ART.item_cur_writ = 'art/item/writ_faded.webp';
 const FACES = { ardan: 'art/char/ardan_face.webp', vessa: 'art/char/vessa_face.webp', lioren: 'art/char/lioren_face.webp' }; // close-ups for battle portraits
 const FLIP = ['hound', 'ardan']; // painted facing right, so mirrored when standing on the right
@@ -34,7 +35,7 @@ const FLIP = ['hound', 'ardan']; // painted facing right, so mirrored when stand
 const CHARS = { // star: how rare the character is in the draw
   ardan: { n: 'Ardan Veyr', role: 'Memory of the First Hero', play: 1, star: 5, hp: 54, col: '#e9c983', bio: 'The first hero of Aurevia is gone, but Ysmera remembers him. This is the memory she kept, with his sword in its hand.' },
   vessa: { n: 'Vessa Korr', role: 'Ruler of Pyrrhane', play: 1, star: 4, hp: 46, col: '#ff9a5c', bio: 'She rules the land of the burning mountain, and she carries a piece of it as a sword. She says what she thinks, and she is usually right.' },
-  lioren: { n: 'Lioren Ashgrove', role: 'Ruler of Sylvarenne', play: 1, star: 5, after: 'x1', hp: 50, col: '#bfe8c8', bio: 'Ardan\'s last student, and the newest of the thirteen rulers. He guards, he watches, and he strikes hardest after he has been attacked.' },
+  lioren: { n: 'Lioren Ashgrove', role: 'Ruler of Sylvarenne', play: 1, star: 5, event: 1, hp: 50, col: '#bfe8c8', bio: 'Ardan\'s last student, and the newest of the thirteen rulers. He guards, he watches, and he strikes hardest after he has been attacked.' },
   mourner: { n: 'The Hollow Mourner', role: 'Enemy, a soul lost to the Gloam', foe: 1, beast: 1, col: '#a9c4d8' },
   hound: { n: 'Gloam Hound', role: 'Enemy, stone moved by dark matter', foe: 1, beast: 1, col: '#9fb0a6' },
   bailiff: { n: 'Hollow Guard', role: 'Enemy, armour with no one inside', foe: 1, col: '#8b8f9c' }
@@ -92,6 +93,7 @@ const WEAPONS = {
   moonstaff: { n: 'Moonbone Staff', s: { dmg: 2, yr: 10 }, g: 85, p: 'a pale carved staff topped by a crescent moon holding a small star' },
   cinders: { n: 'Cinder Twins', s: { dmg: 1 }, p: 'a pair of curved daggers with ember-orange edges' },
   kharos: { n: 'Kharos Greatsword', s: { dmg: 2, burn: 1 }, g: 95, p: 'a huge greatsword of dark volcanic stone with a glowing crack' },
+  heirleaf: { n: 'Heirleaf', event: 1, s: { dmg: 4, ward: 6, ans: 3 }, p: 'a slender silver sword with a golden leaf guard and a green gem' }, // event: only from a banner
   ashmaker: { n: 'Ashmaker', s: { dmg: 1, burn: 2 }, g: 85, p: 'a wavy black dagger burning along one edge, ash drifting off it' }
 };
 const ITEMS = {
@@ -119,11 +121,12 @@ const FIGHTS = {
   u2: { n: 'The Tower Stairs', st: '3-2', act: 3, d: 'Two empty suits of armor guard the stairs. Someone does not want you to reach the bell.', bg: 'lamp', k: 3.3, f: ['captain', 'bailiff'], gold: 130, light: 200, iron: 5, xp: 180, writ: 3 },
   u3: { n: 'The Cracked Bell', st: '3-3', act: 3, d: 'The bell has called her back. She is stronger now, and she is not weeping anymore.', bg: 'tower', k: 3.8, f: ['mourner'], gold: 200, light: 280, iron: 6, xp: 230, writ: 5, boss: 1 }
 };
+const ACTW = 12, SECRET = 10; // Faded Writs for finishing an act, and for the secret battle
 const ACTS = { // need: the account level that opens an act
   1: { t: 'The Creator and the First Hero', d: 'Ardan Veyr has died after a thousand years. The Creator tells him what has been hiding in his world.', bg: 'chamber', who: ['art/god/orivane.webp', 'art/god/ardan.webp'], flip: 1, need: 1, after: 'The Ancient Tree has given you her memory of Ardan Veyr. He will fight for you.' },
   2: { t: 'The Memory of the Tree', d: 'A letter with one sentence, and a map with three hundred years of stains. Lioren sees what his teacher could not.', bg: 'study', who: ['art/god/vessa.webp', 'art/god/lioren.webp'], need: 5, after: 'Lioren has gone back to the feast to watch his guests. The roots are still shaking, and three new battles are open.' },
   3: { t: 'The Thirteen Thrones', d: 'Thirteen rulers, twelve lies, and one bell that no one touched. Lioren sets a trap, and someone walks around it.', bg: 'hall', who: ['art/god/ezren.webp', 'art/god/nadira.webp'], need: 8, after: 'Someone in the palace has read Lioren\'s list. The bell is still ringing, and three new battles are open.' },
-  4: { t: '???', label: 'Secret battle', d: 'Something is waiting in the dark. Coming soon.', bg: 'lamp', soon: 1 }
+  4: { t: '???', label: 'Secret battle', d: 'Something is waiting in the dark. The reward is 10 Faded Writs. Coming soon.', bg: 'lamp', soon: 1 }
 };
 const RIFT = 20, RIFTF = [['hound', 'hound'], ['bailiff', 'hound'], ['bailiff', 'bailiff'], ['captain', 'hound'], ['mourner']];
 for (let i = 1; i <= RIFT; i++) { // the Gloam Rift: the same enemies, stronger on every floor
@@ -146,6 +149,7 @@ const DRAW = { hero: .075, first: .03, gear: .27, pity: 10, peak: 30, echo: 5 };
 
 // System mail, newest first. Give every letter its own id and never reuse one. gift is optional: gold, light, iron or writ.
 const SYSMAIL = [
+  { id: 'banner-lioren', date: '2026-12-21', title: 'The first banner: Lioren Ashgrove', text: `Lioren Ashgrove and his sword, Heirleaf, are in the Draw. The banner appears when Act 2 opens for you.\n\nA 5-star is certain within 40 draws, and the counter always shows how close you are. If your first one is the sword, the next one is Lioren.\n\nEvery Act now gives 2 more Faded Writs. If you have already finished an Act, we have added them for you.` },
   { id: 'act3', date: '2026-12-20', title: 'Act 3: The Thirteen Thrones', text: `Act 3 is here, with full voices and three new battles. It opens when your account reaches level 8.\n\nMeet Nadira Sol, Brannoch Kell and Ezren Nocturne, and watch the people around them closely.`, gift: { writ: 5 } },
   { id: 'act2', date: '2026-12-20', title: 'Act 2: The Memory of the Tree', text: `Act 2 is here, with full voices and three new battles. It opens when your account reaches level 5.\n\nVessa Korr, the ruler of Pyrrhane, has joined the Draw. She is a Fighter, and her sword sets enemies on fire.`, gift: { writ: 5 } },
   { id: 'one-account', date: '2026-12-20', title: 'One account, your own name', text: `Every player now has one account with a name of their own. You can change yours at any time on the Profile page.\n\nThe old characters have left the game. Ardan Veyr, the memory of the First Hero, now fights for every player. New heroes will join the draw when their paintings are ready.\n\nIf you had old characters, all the Hourlight spent on their levels is back in your purse, and you received 10 Faded Writs for each one you had drawn.`, gift: { writ: 5, light: 100 } },

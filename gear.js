@@ -7,7 +7,7 @@ const CLASSES = {
 };
 const WEAR = { armor: 'Armor', braces: 'Braces', charm: 'Charm', shoes: 'Shoes' };
 Object.assign(WEAPONS, { rapier: { n: 'Wintermere Rapier', c: 'fighter', s: { dmg: 2, ward: 4 }, g: 85, p: 'a slender silver rapier with a swept gilt guard and a pale blue ribbon' } });
-for (const [k, c] of Object.entries({ oathshield: 'knight', halberd: 'knight', grimoire: 'mage', moonstaff: 'mage', cinders: 'fighter', kharos: 'fighter', ashmaker: 'fighter' })) WEAPONS[k].c = c;
+for (const [k, c] of Object.entries({ oathshield: 'knight', halberd: 'knight', grimoire: 'mage', moonstaff: 'mage', cinders: 'fighter', kharos: 'fighter', ashmaker: 'fighter', heirleaf: 'knight' })) WEAPONS[k].c = c;
 WEAPONS.cinders.g = 60; for (const k of ['rust', 'dawnfall']) WEAPONS[k].c = 'knight'; // no price: the first sword, and one that only the draw gives
 const { signet: SIGNET } = WEAPONS; delete WEAPONS.signet; // the ring is a charm now
 const GEAR = { // t: slot, act: when the shop sells it, no price: only from the draw
@@ -73,7 +73,7 @@ function settle(f, o) { // brings saves from before classes and equipment up to 
 }
 
 /* characters, shop and inventory */
-const STATN = { dmg: v => `+${v} damage`, yr: v => `Light starts ${v}% higher`, ward: v => `Start with ${v} more ward`, heal: v => `+${v} healing`, burn: v => `+${v} burn`, wp: v => `+${v} to ward skills`, hp: v => `+${v} health`, might: v => `Start with ${v} might`, first: v => `Draw ${v} more on the first turn` };
+const STATN = { ans: v => `Answering Blade: +${v} damage`, dmg: v => `+${v} damage`, yr: v => `Light starts ${v}% higher`, ward: v => `Start with ${v} more ward`, heal: v => `+${v} healing`, burn: v => `+${v} burn`, wp: v => `+${v} to ward skills`, hp: v => `+${v} health`, might: v => `Start with ${v} might`, first: v => `Draw ${v} more on the first turn` };
 const sText = s => Object.entries(s).map(([k, v]) => STATN[k](v)).join('. ');
 const wText = (x, l = S.wlv[x] || 0) => Object.keys(EQ[x].s).map(k => STATN[k](grown(x, k, l))).join('. ');
 const grows = x => Object.keys(EQ[x].s).some(k => grown(x, k, 5) > grown(x, k, 0));

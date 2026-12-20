@@ -6,7 +6,7 @@ const needFor = l => 80 + 20 * l, accAt = xp => { let l = 1; while (l < 99 && xp
 const acc = s => accAt(s?.xp || 0);
 function grow(s) { // called on every save: pays out for new account levels
   const l = acc(s).l, n = l - (s.al || 1), t = s.act, open = Object.keys(ACTS).filter(k => ACTS[k].need > (s.al || 1) && ACTS[k].need <= l && !seenCut(s, k) && seenCut(s, k - 1)); s.act = tier(s); if (n <= 0) return; s.al = l; s.gold += 40 * n; s.light += 40 * n; s.writ += n; if (!SPEED) return;
-  document.querySelector('.lvup')?.remove(); const d = document.createElement('div'); d.className = 'lvup'; d.setAttribute('role', 'status'); d.innerHTML = `<b>Account level ${l}</b><span>+${40 * n} Gilt Crowns, +${40 * n} Hourlight, +${n} Faded ${n > 1 ? 'Writs' : 'Writ'}</span>${s.act > t ? '<span>New equipment is in the Shop, and characters can reach a higher level</span>' : ''}${open.map(k => `<span><b>Act ${k} is now open</b></span>`).join('')}`; document.body.append(d); setTimeout(() => d.remove(), 4200);
+  document.querySelector('.lvup')?.remove(); const d = document.createElement('div'); d.className = 'lvup'; d.setAttribute('role', 'status'); d.innerHTML = `<b>Account level ${l}</b><span>+${40 * n} Gilt Crowns, +${40 * n} Hourlight, +${n} Faded ${n > 1 ? 'Writs' : 'Writ'}</span>${s.act > t ? '<span>New equipment is in the Shop, and characters can reach a higher level</span>' : ''}${open.map(k => `<span><b>Act ${k} is now open</b></span>${+k === BAN.act ? `<span>${first(BAN.hero)}'s banner is in the Draw</span>` : ''}`).join('')}`; document.body.append(d); setTimeout(() => d.remove(), 4200);
 }
 const accBar = s => { const a = acc(s), p = a.have / a.need * 100; return `<div class="accb"><b>Account level ${a.l}</b><span>${a.have} of ${a.need} XP</span><div class="track" role="img" aria-label="${a.have} of ${a.need} account XP"><i style="left:${Math.max(2, Math.min(98, p))}%"></i><u style="width:${p}%"></u></div></div>`; };
 
@@ -26,23 +26,23 @@ const GICON = { story: '<path d="M12 6c-2-2-5-2.500-9-2.500v15c4 0 7 .5 9 2.500 
 const gicon = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${GICON[k]}</svg>`;
 function homeGrid(s) {
   const n = s ? newAct(s) : 1, q = s && lockedAct(s), k = s && nextStage(s), c = seenCut(s, 1), lead = n ? 'story' : 'battle', b = (k, t, d, n) => `<button class="qb ${k === lead ? 'lead1' : ''}" data-nav="${k}">${gicon(k)}<span><b>${t}</b><small>${d}</small></span>${n ? `<span class="bdg">${n}</span>` : ''}</button>`;
-  return `<div class="qgrid">${b('story', 'Story', n ? `Begin Act ${n}` : q ? `Act ${q} at level ${ACTS[q].need}` : `Act ${actNow(s)} complete`)}${b('battle', 'Battle', !c ? 'Opens after Act 1' : k ? `Stage ${FIGHTS[k].st}` : `Rift floor ${Math.min(RIFT, s.rift + 1)}`)}${b('draw', 'Draw', s ? `${s.writ} Faded ${s.writ === 1 ? 'Writ' : 'Writs'}` : 'New characters', s?.writ >= 10 ? Math.floor(s.writ / 10) * 10 : 0)}${b('shop', 'Shop', 'Weapons and items')}</div>`;
+  return `<div class="qgrid">${b('story', 'Story', n ? `Begin Act ${n}` : q ? `Act ${q} at level ${ACTS[q].need}` : `Act ${actNow(s)} complete`)}${b('battle', 'Battle', !c ? 'Opens after Act 1' : k ? `Stage ${FIGHTS[k].st}` : `Rift floor ${Math.min(RIFT, s.rift + 1)}`)}${b('draw', 'Draw', !s ? 'New characters' : banOpen(s) && !s.own.includes(BAN.hero) ? 'Lioren\'s banner is here' : `${s.writ} Faded ${s.writ === 1 ? 'Writ' : 'Writs'}`, s?.writ >= 10 ? Math.floor(s.writ / 10) * 10 : 0)}${b('shop', 'Shop', 'Weapons and items')}</div>`;
 }
 
 /* story */
 function playCut(n) {
   S = heir(); if (!actOpen(S, n)) return; document.querySelector('.lvup')?.remove(); const firstTime = !seenCut(S, n);
-  CUT.play(n, () => { if (firstTime) { S.cs.push(String(n)); S.writ += 10; S.xp += 40; save(); cloud(1); } afterCut(n, firstTime); });
+  CUT.play(n, () => { if (firstTime) { S.cs.push(String(n)); S.writ += ACTW; S.aw = (S.aw || 0) + 1; S.xp += 40; save(); cloud(1); } afterCut(n, firstTime); });
 }
 function afterCut(n, fresh1) {
   hub('home'); snd('heal');
-  const d = modal(`<h2>Act ${n} complete</h2>${fresh1 ? `<p class="gain big5"><span>${coin('writ')}10</span><span class="xpt">40 XP</span></p><p>${ACTS[n].after} You also received 10 Faded Writs.</p>` : '<p>What would you like to do next?</p>'}<div class="row after">${[['battle', 'Battle'], ['draw', 'Draw'], ['shop', 'Shop']].map(([k, t], i) => `<button class="${i ? '' : 'main'}" data-to="${k}">${t}</button>`).join('')}</div>`);
+  const d = modal(`<h2>Act ${n} complete</h2>${fresh1 ? `<p class="gain big5"><span>${coin('writ')}${ACTW}</span><span class="xpt">40 XP</span></p><p>${ACTS[n].after} You also received ${ACTW} Faded Writs.</p>` : '<p>What would you like to do next?</p>'}<div class="row after">${[['battle', 'Battle'], ['draw', 'Draw'], ['shop', 'Shop']].map(([k, t], i) => `<button class="${i ? '' : 'main'}" data-to="${k}">${t}</button>`).join('')}</div>`);
   d.querySelectorAll('[data-to]').forEach(b => b.onclick = () => hub(b.dataset.to));
 }
 function storyPage(s) {
   const row = n => {
     const A = ACTS[n], c = seenCut(s, n), o = n === 1 || !!s && actOpen(s, n), before = seenCut(s, n - 1);
-    return `<div class="ctc ${o ? '' : 'far'} ${A.soon ? 'soon' : ''}"><div class="pic">${artBg(A.bg)}${A.who ? `<img class="who2" src="${A.who[0]}" alt=""><img class="who1 ${A.flip ? 'fl' : ''}" src="${A.who[1]}" alt="">` : ''}${o || A.soon ? '' : '<span class="lck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4M12 15v2.500"/></svg></span>'}</div><div class="tx"><p class="goldt">${A.label || `Act ${n}`}${c ? ', complete' : ''}</p><h3>${A.t}</h3><p>${A.d}</p>${A.soon ? '' : o ? `<div class="row"><button class="${c ? '' : 'main'}" data-cut="${n}">${c ? 'Play again' : `Begin Act ${n}`}</button>${!c ? `<span class="gain"><span>${coin('writ')}10</span><span class="xpt">40 XP</span></span>` : n === actNow(s) ? '<button class="main" data-nav="battle">Go to battle</button>' : ''}</div>` : `<p class="need">${before ? '' : `Complete Act ${n - 1} first. `}Opens at account level ${A.need}.</p>${before ? `${accBar(s)}<div class="row"><button data-nav="battle">Earn XP in battle</button></div>` : ''}`}</div></div>`;
+    return `<div class="ctc ${o ? '' : 'far'} ${A.soon ? 'soon' : ''}"><div class="pic">${artBg(A.bg)}${A.who ? `<img class="who2" src="${A.who[0]}" alt=""><img class="who1 ${A.flip ? 'fl' : ''}" src="${A.who[1]}" alt="">` : ''}${o || A.soon ? '' : '<span class="lck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4M12 15v2.500"/></svg></span>'}</div><div class="tx"><p class="goldt">${A.label || `Act ${n}`}${c ? ', complete' : ''}</p><h3>${A.t}</h3><p>${A.d}</p>${A.soon ? '' : o ? `<div class="row"><button class="${c ? '' : 'main'}" data-cut="${n}">${c ? 'Play again' : `Begin Act ${n}`}</button>${!c ? `<span class="gain"><span>${coin('writ')}${ACTW}</span><span class="xpt">40 XP</span></span>` : n === actNow(s) ? '<button class="main" data-nav="battle">Go to battle</button>' : ''}</div>` : `<p class="need">${before ? '' : `Complete Act ${n - 1} first. `}Opens at account level ${A.need}.</p>${before ? `${accBar(s)}<div class="row"><button data-nav="battle">Earn XP in battle</button></div>` : ''}`}</div></div>`;
   };
   return `<div class="topline"><h2 class="ttl">Story</h2></div><p class="lead">Chapter I: The Errant Among Us</p><div class="cuts">${Object.keys(ACTS).map(n => row(+n)).join('')}</div>`;
 }
@@ -58,44 +58,76 @@ ${head('The Gloam Rift')}<div class="rift ${riftOpen(s) ? '' : 'far'}"><div clas
 }
 
 /* the character draw */
-const POOL4 = Object.keys(CHARS).filter(h => CHARS[h].star === 4), PEAK = 'ardan', POOL5 = s => Object.keys(CHARS).filter(h => CHARS[h].star === 5 && (!CHARS[h].after || s.st.includes(CHARS[h].after) || s.own.includes(h))), SOON5 = s => Object.keys(CHARS).filter(h => CHARS[h].star === 5 && !POOL5(s).includes(h)), HERO = POOL4.length ? DRAW.hero : 0; // the 4-star tier opens as soon as a character with star: 4 exists
+const POOL4 = Object.keys(CHARS).filter(h => CHARS[h].star === 4), PEAK = 'ardan', HERO = POOL4.length ? DRAW.hero : 0; // the 4-star tier opens as soon as a character with star: 4 exists
 const GOODS = [[['light', 60], 'Hourlight'], [['light', 90], 'Hourlight'], [['iron', 2], 'Star Iron'], [['iron', 3], 'Star Iron'], [['gold', 50], 'Gilt Crowns'], [['item', 'elixir'], ''], [['item', 'starwater'], ''], [['item', 'phial'], '']];
 function pull1(s) { // one draw. Changes the save and says what came out
   s.pity++; s.peak++; const x = Math.random(); let h = null;
-  if (s.peak >= DRAW.peak || x < DRAW.first) h = pick(POOL5(s).some(k => !s.own.includes(k)) ? POOL5(s).filter(k => !s.own.includes(k)) : POOL5(s)); else if (POOL4.length && (s.pity >= DRAW.pity || x < DRAW.first + HERO)) { const fresh1 = POOL4.filter(k => !s.own.includes(k)); h = fresh1.length && s.own.length < 3 ? pick(fresh1) : pick(POOL4); } // the first two companions are never repeats
-  if (h) {
-    s.pity = 0; const star = CHARS[h].star; if (star === 5) s.peak = 0;
-    if (!s.own.includes(h)) { s.own.push(h); s.lv[h] ||= 1; if (s.party.length < 3) s.party.push(h); return { k: 'char', id: h, star, n: CHARS[h].n, t: 'New character' }; }
-    if ((s.echo[h] || 0) < DRAW.echo) { s.echo[h] = (s.echo[h] || 0) + 1; return { k: 'char', id: h, star, n: CHARS[h].n, t: `Echo ${s.echo[h]}: stronger` }; }
-    s.iron += 15; return { k: 'char', id: h, star, n: CHARS[h].n, t: '+15 Star Iron' };
-  }
-  if (x < DRAW.first + HERO + DRAW.gear) {
-    const L = Object.keys(EQ).filter(k => k !== 'rust' && s.own.some(h => canUse(k, h))), id = pick(L), had = s.weapons.includes(id) || s.gear.includes(id); if (had) s.gold += 60; else (GEAR[id] ? s.gear : s.weapons).push(id);
-    return { k: 'item', id, star: 3, n: EQ[id].n, t: had ? 'Owned: +60 Gilt Crowns' : GEAR[id] ? WEAR[GEAR[id].t] : `${CLASSES[WEAPONS[id].c].n} weapon` };
-  }
-  const [[k, v], n] = pick(GOODS); if (k === 'item') { s.items[v]++; return { k: 'item', id: v, star: 2, n: ITEMS[v].n, t: 'Item' }; } s[k] += v; return { k: 'item', id: 'cur_' + k, star: 2, n, t: `+${v}` };
+  if (s.peak >= DRAW.peak || x < DRAW.first) h = PEAK; else if (POOL4.length && (s.pity >= DRAW.pity || x < DRAW.first + HERO)) { const fresh1 = POOL4.filter(k => !s.own.includes(k)); h = fresh1.length && s.own.length < 3 ? pick(fresh1) : pick(POOL4); } // the first two companions are never repeats
+  if (h) { s.pity = 0; if (h === PEAK) s.peak = 0; return joinUp(s, h); }
+  return x < DRAW.first + HERO + DRAW.gear ? gearPull(s) : goodPull(s);
 }
+function joinUp(s, h) { // a character: new, an Echo, or materials
+  const o = { k: 'char', id: h, star: CHARS[h].star, n: CHARS[h].n };
+  if (!s.own.includes(h)) { s.own.push(h); s.lv[h] ||= 1; if (s.party.length < 3) s.party.push(h); return { ...o, t: 'New character', new: 1 }; }
+  if ((s.echo[h] || 0) < DRAW.echo) { s.echo[h] = (s.echo[h] || 0) + 1; return { ...o, t: `Echo ${s.echo[h]}: stronger` }; }
+  s.iron += 15; return { ...o, t: '+15 Star Iron' };
+}
+function gearPull(s) {
+  const id = pick(Object.keys(EQ).filter(k => k !== 'rust' && !EQ[k].event && s.own.some(h => canUse(k, h)))), had = s.weapons.includes(id) || s.gear.includes(id); if (had) s.gold += 60; else (GEAR[id] ? s.gear : s.weapons).push(id);
+  return { k: 'item', id, star: 3, n: EQ[id].n, t: had ? 'Owned: +60 Gilt Crowns' : GEAR[id] ? WEAR[GEAR[id].t] : `${CLASSES[WEAPONS[id].c].n} weapon` };
+}
+function goodPull(s) { const [[k, v], n] = pick(GOODS); if (k === 'item') { s.items[v]++; return { k: 'item', id: v, star: 2, n: ITEMS[v].n, t: 'Item' }; } s[k] += v; return { k: 'item', id: 'cur_' + k, star: 2, n, t: `+${v}` }; }
 const WRIT = 120, writCard = () => `<div class="ware"><span class="glow">${artIcon('cur_writ')}</span><h3>Faded Writ</h3><p>Use it once in the Draw.<br><b>${S.writ} held</b></p><button data-writ ${S.gold >= WRIT ? '' : 'disabled'} aria-label="Buy a Faded Writ for ${WRIT} Gilt Crowns">${coin('gold')}${WRIT}</button></div>`;
 function drawPage(s) {
   const pc = v => `${+(v * 100).toFixed(1)}%`;
-  return `<div class="topline"><h2 class="ttl">Draw</h2>${purse()}</div><div class="bnr"><div class="fig">${RING()}<img src="${ART.ardan}" alt="Ardan Veyr"></div><div class="tx"><p class="goldt"><span class="stars">★★★★★</span> Knight</p><h2>Ardan Veyr</h2><p class="lead">Memory of the First Hero</p><p>${CHARS.ardan.bio}</p>${POOL4.length ? `<div class="duo">${[...POOL5(s).filter(h => h !== PEAK), ...POOL4].map(h => `<div>${dia(artChar(h, FACE))}<span><b>${first(h)}</b>${CHARS[h].star} stars, ${CLASSES[CLASS[h]].n}</span></div>`).join('')}${SOON5(s).map(h => `<div class="wait">${dia(artChar(h, FACE))}<span><b>${first(h)}</b>Joins after the secret battle</span></div>`).join('')}</div>` : `<p><b>Echo ${s.echo[PEAK] || 0} of ${DRAW.echo}.</b> Each Echo gives him 1 more damage and 4 more health.</p>`}
+  const open = banOpen(s), bar = open ? `<div class="tabs2"><button data-tab2="ban" aria-pressed="${tab2 === 'ban'}">Lioren's banner</button><button data-tab2="std" aria-pressed="${tab2 !== 'ban'}">Normal draw</button></div>` : ''; if (open && tab2 === 'ban') return `<div class="topline"><h2 class="ttl">Draw</h2>${purse()}</div>${bar}${banPage(s)}`;
+  return `<div class="topline"><h2 class="ttl">Draw</h2>${purse()}</div>${bar}<div class="bnr"><div class="fig">${RING()}<img src="${ART.ardan}" alt="Ardan Veyr"></div><div class="tx"><p class="goldt"><span class="stars">★★★★★</span> Knight</p><h2>Ardan Veyr</h2><p class="lead">Memory of the First Hero</p><p>${CHARS.ardan.bio}</p>${POOL4.length ? `<div class="duo">${POOL4.map(h => `<div>${dia(artChar(h, FACE))}<span><b>${first(h)}</b>${CHARS[h].star} stars, ${CLASSES[CLASS[h]].n}</span></div>`).join('')}</div>` : `<p><b>Echo ${s.echo[PEAK] || 0} of ${DRAW.echo}.</b> Each Echo gives him 1 more damage and 4 more health.</p>`}
 <div class="row big2"><button data-pull="1" ${s.writ >= 1 ? '' : 'disabled'}>Draw 1<small>${coin('writ')}1</small></button><button class="main" data-pull="10" ${s.writ >= 10 ? '' : 'disabled'}>Draw 10<small>${coin('writ')}10</small></button></div>
-<p>${POOL4.length ? `A character is certain within <b>${DRAW.pity - s.pity}</b>. ` : ''}${POOL5(s).length > 1 ? 'A 5-star character' : 'An Echo of Ardan'} is certain within <b>${DRAW.peak - s.peak}</b> ${DRAW.peak - s.peak === 1 ? 'draw' : 'draws'}.</p>${POOL4.length ? '' : '<p class="dim">New heroes will join the draw when their paintings are ready.</p>'}${s.writ < 10 ? `<p class="dim">Get Faded Writs from first clears, account levels, the Rift and the Shop.</p>` : ''}<button class="plain" data-odds>Chances</button></div></div>`;
+<p>${POOL4.length ? `A character is certain within <b>${DRAW.pity - s.pity}</b>. ` : ''}An Echo of Ardan is certain within <b>${DRAW.peak - s.peak}</b> ${DRAW.peak - s.peak === 1 ? 'draw' : 'draws'}.</p>${POOL4.length ? '' : '<p class="dim">New heroes will join the draw when their paintings are ready.</p>'}${s.writ < 10 ? `<p class="dim">Get Faded Writs from first clears, account levels, the Rift and the Shop.</p>` : ''}<button class="plain" data-odds>Chances</button></div></div>`;
 }
-function odds() {
-  const p = v => `${+(v * 100).toFixed(1)}%`, names = POOL4.map(first).join(', '); modal(`<h2>Chances</h2><p><b>Ardan Veyr, 5 stars:</b> ${p(DRAW.first)} for each draw, and certain by draw ${DRAW.peak}. Every account already has him, so drawing him gives an Echo, which makes him stronger, up to ${DRAW.echo} times. After that you get 15 Star Iron.</p>${POOL5(S).length > 1 ? `<p><b>${POOL5(S).filter(h => h !== PEAK).map(first).join(', ')}, 5 stars:</b> shares the 5-star chance with Ardan. Your first 5-star draw is always one you do not have yet.</p>` : ''}${names ? `<p><b>${names}, 4 stars:</b> ${p(HERO)} for each draw, shared equally. If ${DRAW.pity - 1} draws in a row give no character, the next one does.</p>` : ''}<p><b>Weapons and equipment:</b> ${p(DRAW.gear)}. Pieces you already own become 60 Gilt Crowns.</p><p><b>Items and materials:</b> ${p(1 - DRAW.first - HERO - DRAW.gear)}.</p><p>Faded Writs are earned in the game. Nothing here costs real money.</p><button class="main" data-x>Close</button>`);
+function odds(w) {
+  if (w === 'ban') { const p = v => `${+(v * 100).toFixed(1)}%`, W = EQ[BAN.gun]; return modal(`<h2>Chances</h2><p><b>${CHARS[BAN.hero].n} or ${W.n}, 5 stars:</b> ${p(BAN.base)} for each draw, half and half. From draw ${BAN.soft + 1} the chance rises by ${p(BAN.step)} each time, and draw ${BAN.hard} is certain. Then the count starts again.</p><p><b>Your second one:</b> if you have only one of the two, your next 5-star is always the other.</p><p><b>If you already have both:</b> ${first(BAN.hero)} gives an Echo, up to ${DRAW.echo} times, and then 15 Star Iron. ${W.n} gives 15 Star Iron.</p><p><b>Weapons and equipment, 3 stars:</b> ${p(BAN.gear)}, and at least one piece or a 5-star in every 10 draws. Pieces you already own become 60 Gilt Crowns.</p><p><b>Items and materials, 2 stars:</b> the rest.</p><p>${W.n} is only in this banner. Your count carries over to the next banner.</p><p>Faded Writs are earned in the game. Nothing here costs real money.</p><button class="main" data-x>Close</button>`); }
+  const p = v => `${+(v * 100).toFixed(1)}%`, names = POOL4.map(first).join(', '); modal(`<h2>Chances</h2><p><b>Ardan Veyr, 5 stars:</b> ${p(DRAW.first)} for each draw, and certain by draw ${DRAW.peak}. Every account already has him, so drawing him gives an Echo, which makes him stronger, up to ${DRAW.echo} times. After that you get 15 Star Iron.</p>${names ? `<p><b>${names}, 4 stars:</b> ${p(HERO)} for each draw, shared equally. If ${DRAW.pity - 1} draws in a row give no character, the next one does.</p>` : ''}<p><b>Weapons and equipment:</b> ${p(DRAW.gear)}. Pieces you already own become 60 Gilt Crowns.</p><p><b>Items and materials:</b> ${p(1 - DRAW.first - HERO - DRAW.gear)}.</p><p>Faded Writs are earned in the game. Nothing here costs real money.</p><button class="main" data-x>Close</button>`);
 }
-async function draws(n) {
-  if (S.writ < n) return; S.writ -= n; const out = Array.from({ length: n }, () => pull1(S)).sort((a, b) => b.star - a.star), top = out[0].star; save(); cloud(1);
+async function draws(n, ban) {
+  if (S.writ < n) return; S.writ -= n; const out = Array.from({ length: n }, () => (ban ? pullB : pull1)(S)).sort((a, b) => b.star - a.star), top = out[0].star; save(); cloud(1);
   const col = { 5: '#ffcf6a', 4: '#b98cff', 3: '#7fc4ff', 2: '#cfe0ff' }[top], sc = document.createElement('div'); sc.className = 'pull'; sc.innerHTML = `${artBg('sky')}<button class="plain" id="psk">Skip</button>`; app.append(sc); let skip = 0; $('#psk', sc).onclick = () => { skip = 1; show(); };
-  const show = () => { if (!sc.isConnected || sc.dataset.on) return; sc.dataset.on = 1; sc.innerHTML = `${artBg('sky')}<div class="res n${n}">${out.map((o, i) => `<div class="rc s${o.star} ${o.k}" style="--i:${i}"><div class="ph2 ${o.k === 'char' && FLIP.includes(o.id) && o.id !== 'ardan' ? 'flip' : ''}">${o.k === 'char' ? artChar(o.id) : artIcon(o.id)}</div><span class="stars">${'★'.repeat(o.star)}</span><b>${o.n}</b><small>${o.t}</small></div>`).join('')}</div><div class="row"><button class="main" id="pok">Continue</button>${S.writ >= n ? `<button id="pag">Draw ${n} again</button>` : ''}</div>`; snd(top >= 4 ? 'ult' : 'heal'); $('#pok', sc).onclick = () => hub('draw'); if ($('#pag', sc)) $('#pag', sc).onclick = () => { sc.remove(); draws(n); }; $('#pok', sc).focus({ preventScroll: true }); };
+  const show = async () => { if (!sc.isConnected || sc.dataset.on) return; sc.dataset.on = 1; if (ban) for (const o of out.filter(o => o.star === 5 && o.new)) await splash(o); if (!sc.isConnected) return; sc.innerHTML = `${artBg('sky')}<div class="res n${n}">${out.map((o, i) => `<div class="rc s${o.star} ${o.k}" style="--i:${i}"><div class="ph2 ${o.k === 'char' && FLIP.includes(o.id) && o.id !== 'ardan' ? 'flip' : ''}">${o.k === 'char' ? artChar(o.id) : artIcon(o.id)}</div><span class="stars">${'★'.repeat(o.star)}</span><b>${o.n}</b><small>${o.t}</small></div>`).join('')}</div><div class="row"><button class="main" id="pok">Continue</button>${S.writ >= n ? `<button id="pag">Draw ${n} again</button>` : ''}</div>`; snd(top >= 4 ? 'ult' : 'heal'); $('#pok', sc).onclick = () => hub('draw'); if ($('#pag', sc)) $('#pag', sc).onclick = () => { sc.remove(); draws(n, ban); }; $('#pok', sc).focus({ preventScroll: true }); };
   if (calm) return show(); snd('stars'); const X = innerWidth, Y = innerHeight;
   shape(1.5, (t, g) => { const e = t ** 1.6, x = X * (1.1 - .6 * e), y = Y * (-.1 + .58 * e), w = 5 + 10 * e, q = g.createLinearGradient(x, y, x + X * .34, y - Y * .34); q.addColorStop(0, '#fff'); q.addColorStop(.12, col); q.addColorStop(1, col + '00'); g.strokeStyle = q; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); g.moveTo(x, y); g.lineTo(x + X * .34, y - Y * .34); g.stroke(); const r = 40 + 130 * e, h = g.createRadialGradient(x, y, 0, x, y, r); h.addColorStop(0, '#fff'); h.addColorStop(.25, col); h.addColorStop(1, col + '00'); g.fillStyle = h; g.fillRect(x - r, y - r, r * 2, r * 2); if (Math.random() < .8) part(x, y, 3, { c: ['#fff', col], s: 130, k: 'star', m: 1, r: 3 }); }); go();
   await wait(1480); if (skip || !sc.isConnected) return; snd('pillar'); const cx1 = X / 2, cy1 = Y * .48; shape(.8, (t, g) => { g.globalAlpha = (1 - t) ** 1.5; g.fillStyle = '#fffaf0'; g.fillRect(0, 0, X, Y); }); for (let i = 0; i < 3; i++) ring(cx1, cy1, 260 + i * 190, col); part(cx1, cy1, 90, { c: ['#fff', col], s: 900, k: 'star', r: 6, m: 1.3 }); go(); await wait(160); show();
 }
 
+/* the event banner: Lioren and his sword */
+const BAN = { id: 'lioren', hero: 'lioren', gun: 'heirleaf', base: .02, soft: 30, step: .08, hard: 40, gear: .28, act: 2, show: ['starmail', 'starbrace', 'fallstar', 'starstep', 'rapier', 'plate'] };
+const banOpen = s => !!s && actOpen(s, BAN.act), banRate = n => n >= BAN.hard ? 1 : n > BAN.soft ? BAN.base + BAN.step * (n - BAN.soft) : BAN.base; // n: which draw this is since the last 5-star
+const banMiss = s => [!s.own.includes(BAN.hero) && BAN.hero, !s.weapons.includes(BAN.gun) && BAN.gun].filter(Boolean);
+function pullB(s) {
+  s.bp++; s.be++; const x = Math.random(), r = banRate(s.bp), miss = banMiss(s);
+  if (x < r) {
+    s.bp = s.be = 0; const id = pick(miss.length === 1 ? miss : [BAN.hero, BAN.gun]); if (id === BAN.hero) return joinUp(s, id);
+    const had = s.weapons.includes(id); if (had) s.iron += 15; else s.weapons.push(id); return { k: 'item', id, star: 5, n: EQ[id].n, t: had ? 'Owned: +15 Star Iron' : 'New weapon', new: !had };
+  }
+  if (s.be >= 10 || x < r + BAN.gear) { s.be = 0; return gearPull(s); } return goodPull(s);
+}
+let tab2 = 'ban';
+function banPage(s) {
+  const left = BAN.hard - s.bp, rate = banRate(s.bp + 1), miss = banMiss(s), W = EQ[BAN.gun], n = first(BAN.hero), leaves = Array.from({ length: 14 }, (_, i) => `<i style="--x:${(i * 37 + 11) % 100}%;--t:${9 + i * 5 % 8}s;--w:-${i * 2.3}s;--s:${.6 + (i * 7 % 10) / 12}"></i>`).join('');
+  return `<div class="ban"><div class="bbg"></div><div class="rays"></div><div class="lvs" aria-hidden="true">${leaves}</div><img class="bman" src="art/god/banner_lioren.webp" alt="Lioren Ashgrove holding his sword">
+<div class="bside"><div class="bgun"><span>${artIcon(BAN.gun)}</span><div><span class="stars">★★★★★</span><b>${W.n}</b><small>Knight sword. Only in this banner</small></div></div><p>Also in this banner</p><div class="bgs">${BAN.show.map(k => `<span title="${EQ[k].n}">${artIcon(k)}</span>`).join('')}</div></div>
+<div class="bname"><span class="stars">★★★★★</span><b>${CHARS[BAN.hero].n}</b><small>${CHARS[BAN.hero].role}</small></div>
+<div class="btx"><span class="bev">Character Event</span><h2>The Student's Answer</h2><p>Draw <b>${n}</b> and his sword <b>${W.n}</b>.${miss.length === 1 ? ` <b>Your next 5-star is certain to be ${miss[0] === BAN.hero ? n : W.n}.</b>` : ''}</p>
+<div class="pity"><div><span>5-star certain within</span><b>${left} ${left === 1 ? 'draw' : 'draws'}</b></div><div class="track2" role="img" aria-label="${s.bp} of ${BAN.hard} draws made"><u style="width:${s.bp / BAN.hard * 100}%"></u><i style="left:${BAN.soft / BAN.hard * 100}%"></i></div><small>Chance on your next draw: ${+(rate * 100).toFixed(1)}%${rate > BAN.base ? ', and rising' : ''}</small></div>
+<div class="row big2"><button data-pull="1" data-ban ${s.writ >= 1 ? '' : 'disabled'}>Draw 1<small>${coin('writ')}1</small></button><button class="main" data-pull="10" data-ban ${s.writ >= 10 ? '' : 'disabled'}>Draw 10<small>${coin('writ')}10</small></button></div>
+<p class="getw">${coin('writ')}<span><b>You have ${s.writ}. Need more Faded Writs?</b> Finish the secret battle (coming soon) to get ${SECRET}. Every new Act gives ${ACTW}.</span></p><button class="plain" data-odds="ban">Chances</button></div></div>`;
+}
+const splash = o => new Promise(ok => { // the first time a featured 5-star is drawn
+  const man = o.id === BAN.hero, d = document.createElement('div'); d.className = `spl ${man ? '' : 'gun'}`; d.innerHTML = `<div class="bbg"></div><div class="rays"></div><img src="${man ? 'art/god/banner_lioren.webp' : ART['item_' + o.id]}" alt=""><div class="sn"><span class="stars">★★★★★</span><h2>${o.n}</h2><p>${man ? CHARS[o.id].role : `${first(BAN.hero)}'s sword`}</p><small>${o.t}</small></div><button class="main">Continue</button>`;
+  app.append(d); snd('ult'); const b = d.querySelector('button'); b.onclick = () => { d.remove(); ok(); }; b.focus({ preventScroll: true });
+});
+
 function wireGod(page) {
   const on = (a, f) => app.querySelectorAll(`[data-${a}]`).forEach(b => b.onclick = () => f(b.dataset[a], b));
   on('cut', n => { snd('click'); playCut(+n); }); on('fight', k => { if (!S || (FIGHTS[k].rift ? !riftOpen(S) || FIGHTS[k].rift > S.rift + 1 : !stageOpen(S, k))) return; snd('shield'); battle(k, () => hub('battle')); });
-  on('pull', n => draws(+n)); on('odds', odds);
+  on('pull', (n, b) => draws(+n, 'ban' in b.dataset)); on('odds', odds); on('tab2', t => { snd('click'); tab2 = t; hub('draw'); });
 }

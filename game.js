@@ -11,7 +11,7 @@ const SET = { voice: 100, vol: 70, speed: 2, fx: 1, music: 60, mon: 1 }; try { c
 const applySet = () => { calm = still || !SET.fx; document.documentElement.classList.toggle('still', calm); }, keepSet = () => { applySet(); try { localStorage.setItem('greater-heavens-settings', JSON.stringify(SET)); } catch { } };
 let S = null, B = null, muted = false, P = { v: 4, save: null, user: null }, dirty = 0, lastCloud = 0;
 
-const fresh = name => ({ v: 4, sv: 4, name, named: 0, act: 1, gold: 0, light: 0, iron: 0, writ: 0, pity: 0, peak: 0, echo: {}, cs: [], st: [], rift: 0, party: [FIRST], own: [FIRST], lv: {}, tal: {}, wlv: {}, items: { elixir: 1, starwater: 0, phial: 1 }, weapons: ['rust'], equip: { [FIRST]: 'rust' }, learned: {}, gear: [], worn: {}, at: 0, got: [], xp: 0, al: 1 });
+const fresh = name => ({ v: 4, sv: 4, name, named: 0, act: 1, gold: 0, light: 0, iron: 0, writ: 0, pity: 0, peak: 0, bp: 0, be: 0, aw: 0, echo: {}, cs: [], st: [], rift: 0, party: [FIRST], own: [FIRST], lv: {}, tal: {}, wlv: {}, items: { elixir: 1, starwater: 0, phial: 1 }, weapons: ['rust'], equip: { [FIRST]: 'rust' }, learned: {}, gear: [], worn: {}, at: 0, got: [], xp: 0, al: 1 });
 const OLDXP = [[5,40],[13,65],[19,165],[21,185],[23,225],[41,250],[43,290],[50,310],[51,410],[64,450],[69,475],[70,500],[72,540],[88,640],[90,660],[97,700],[105,800],[108,825],[119,845],[122,885],[129,985],[142,1005],[145,1045],[159,1070],[162,1110],[166,1210],[173,1235],[175,1260],[177,1285],[188,1305],[192,1405],[194,1505],[204,1525],[218,1565]];
 const OLDXP2 = [[5,40],[17,60],[18,85],[24,185],[31,225],[68,250],[70,290],[77,310],[78,410],[91,450],[96,475],[97,500],[99,540],[116,640],[118,660],[125,700],[133,800],[136,825],[148,845],[151,885],[158,985],[181,1005],[184,1045],[207,1070],[210,1110],[214,1210],[221,1230],[223,1255],[225,1280],[227,1305],[239,1325],[246,1425],[248,1525],[259,1545],[277,1585]];
 const OLDROOM = { forge: [60, 110], infirmary: [50, 100], walls: [50, 100], observatory: [60, 110] }, OLDSIDE = { seeds: 'wool', wall: 'plate', nights: 'nightbook', toll: 'tollbrace' };
@@ -30,12 +30,12 @@ function tidy(o) { // saves come from storage, so check every field before use
   if (!o || typeof o !== 'object' || Array.isArray(o)) return null; o = single(retold(o));
   const f = fresh(cleanName(o.name)), int = (x, m, d = 0) => Number.isFinite(x) ? Math.max(0, Math.min(m, Math.floor(x))) : d, list = (a, ok) => Array.isArray(a) ? [...new Set(a.filter(x => typeof x === 'string' && ok(x)))] : [], map = (m, ok, v) => Object.fromEntries(Object.entries(m && typeof m === 'object' ? m : {}).filter(([k]) => ok(k)).map(([k, x]) => [k, v(x, k)]));
   const hero = h => Object.hasOwn(CHARS, h) && !!CHARS[h].play, wpn = w => Object.hasOwn(WEAPONS, w);
-  f.got = list(o.got, k => /^[\w-]{1,30}$/.test(k)).slice(-200); for (const k of ['gold', 'light', 'iron', 'writ']) f[k] = int(o[k], 99999); f.pity = int(o.pity, DRAW.pity); f.peak = int(o.peak, DRAW.peak); f.rift = int(o.rift, RIFT); f.st = list(o.st, k => Object.hasOwn(FIGHTS, k)); f.cs = list(o.cs, k => /^\d{1,2}$/.test(k)); f.echo = map(o.echo, hero, x => int(x, DRAW.echo)); f.at = int(o.at, 9e15);
+  f.got = list(o.got, k => /^[\w-]{1,30}$/.test(k)).slice(-200); for (const k of ['gold', 'light', 'iron', 'writ']) f[k] = int(o[k], 99999); f.pity = int(o.pity, DRAW.pity); f.peak = int(o.peak, DRAW.peak); f.bp = int(o.bp, BAN.hard - 1); f.be = int(o.be, 10); f.rift = int(o.rift, RIFT); f.st = list(o.st, k => Object.hasOwn(FIGHTS, k)); f.cs = list(o.cs, k => /^\d{1,2}$/.test(k)); f.echo = map(o.echo, hero, x => int(x, DRAW.echo)); f.at = int(o.at, 9e15);
   f.own = [FIRST, ...list(o.own, h => hero(h) && h !== FIRST)]; f.gear = list(o.gear, k => Object.hasOwn(GEAR, k)); f.party = list(o.party, h => f.own.includes(h)).slice(0, 3); if (!f.party.length) f.party = [FIRST]; f.named = o.named && f.name ? 1 : 0;
   f.lv = map(o.lv, hero, x => int(x, 15, 1) || 1); f.tal = map(o.tal, hero, t => map(t, k => TAL.includes(+k), x => x ? 1 : 0)); f.weapons = list(o.weapons, wpn); if (!f.weapons.length) f.weapons = ['rust']; f.wlv = map(o.wlv, k => Object.hasOwn(EQ, k), x => int(x, 5));
   f.equip = map(o.equip, hero, (w, h) => wpn(w) && f.weapons.includes(w) && WEAPONS[w].c === CLASS[h] ? w : null); f.learned = map(o.learned, hero, a => list(a, c => Object.hasOwn(CARDS, c)));
   f.items = { ...f.items, ...map(o.items, k => Object.hasOwn(ITEMS, k), x => int(x, 99)) };
-  f.xp = int(o.xp, 999999); f.al = int(o.al, 99) || acc(f).l; f.act = tier(f); return settle(f, o);
+  f.xp = int(o.xp, 999999); f.al = int(o.al, 99) || acc(f).l; f.act = tier(f); f.aw = int(o.aw, 99); const aw = f.cs.filter(n => ACTS[n]).length; if (aw > f.aw) { f.writ += 2 * (aw - f.aw); f.aw = aw; } return settle(f, o); // aw: acts whose reward already has the 2 extra writs
 }
 const cleanName = n => String(n ?? '').normalize('NFC').replace(/[^\p{L}\p{N} _.'-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 16).trim();
 const tidyAll = p => { const L = p?.saves && typeof p.saves === 'object' ? Object.values(p.saves).sort((a, b) => (b?.at || 0) - (a?.at || 0)) : []; return { v: 4, save: tidy(p?.save || p?.saves?.[p?.hero] || L[0]), user: typeof p?.user === 'string' ? p.user : null }; };
@@ -194,7 +194,7 @@ function modal(html, cls = '') { const d = document.createElement('div'); d.clas
 /* battle */
 const deckOf = h => [...DECKS[h], ...(S.learned[h] || [])];
 function value(e, h) { // numbers after weapons, rooms and might
-  if (e.k === 'dmg') return e.v + stat(h, 'dmg') + (B?.might || 0);
+  if (e.k === 'dmg') return e.v + stat(h, 'dmg') + (e.a ? stat(h, 'ans') : 0) + (B?.might || 0);
   if (e.k === 'heal') return e.v + stat(h, 'heal'); if (e.k === 'ward') return e.v + stat(h, 'wp'); if (e.k === 'burn') return e.v + stat(h, 'burn'); return e.v;
 }
 const describe = (id, h) => CARDS[id].e.map(e => { const v = value(e, h); return ({ dmg: `${v} damage${e.a ? `, or ${v + e.a - e.v} if the enemy attacked last turn` : ''}${e.h ? ` ${e.h} times` : ''}${e.all ? ' to all' : ''}`, ward: `${v} ward`, heal: e.all ? `Heal all ${v}` : `Heal the weakest ${v}`, burn: `${v} burn${e.all ? ' to all' : ''}`, mark: `Exposed ${v}${e.all ? ' to all' : ''}`, weak: `Weaken ${v}${e.all ? ' to all' : ''}`, draw: `Draw ${v}`, en: `+${v} resolve`, yr: `Light +${v}%`, might: `+${v} might` })[e.k]; }).join('. ') + '.';
