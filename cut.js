@@ -32,13 +32,28 @@ const CUT = (() => {
   })();
 
   /* state: every value eases toward its target */
-  const Z = { ardan: 0, ori: 0, fly: 0, spA: 0, spO: 0, dark: 0, shake: 0 }, G = { ...Z };
+  const Z = { vessa: 0, lioren: 0, mem: 0, spV: 0, spL: 0, spM: 0, ardan: 0, ori: 0, fly: 0, spA: 0, spO: 0, dark: 0, shake: 0 }, G = { ...Z };
   let place = 'title', was = null, pT = 0, wT = 0, fx = '', fT = 0, T = 0, started = false;
   const view = (x, y, z) => { const s = Math.max(W / IW, H / IH) * z, hw = W / 2 / s, hh = H / 2 / s; x = cl(x, hw, IW - hw); y = cl(y, hh, IH - hh); c.translate(W / 2, H / 2); c.scale(s, s); c.translate(-x, -y); return s; };
   const tall = () => W / H < .95;
 
   function person(im, dim, x, top, s, a, speak, flip, t) {
     const b = calm ? 0 : Math.sin(t * 1.15 + x) * .0035; c.save(); c.translate(x, top + im.height * s); c.scale(flip ? -1 : 1, 1 + b); c.globalAlpha = a; c.drawImage(im, -im.width * s / 2, -im.height * s, im.width * s, im.height * s); c.globalAlpha = a * (1 - speak); if (speak < .99) c.drawImage(dim, -im.width * s / 2, -im.height * s, im.width * s, im.height * s); c.restore(); c.globalAlpha = 1;
+  }
+  const shade = (a, edge = 0, px = .5) => { c.setTransform(K, 0, 0, K, 0, 0); if (a > .01) { c.fillStyle = `rgba(8,6,30,${a})`; c.fillRect(0, 0, W, H); } if (edge > .01) { const g = c.createRadialGradient(W * px, H * .45, H * .14, W * px, H * .45, Math.max(W, H) * .68); g.addColorStop(0, 'rgba(8,4,28,0)'); g.addColorStop(1, `rgba(8,4,28,${edge * .92})`); c.fillStyle = g; c.fillRect(0, 0, W, H); } };
+  const dust = () => { if (Z.shake > .05) for (let i = 0; i < 26; i++) { const k = (T * (.5 + rnd(i) * .5) + rnd(i + 2)) % 1; glow(rnd(i + 30) * IW, k * 720, 5 + 7 * rnd(i + 6), Z.shake * Math.sin(k * Math.PI) * .7, '214,200,180'); } over(); };
+  const rumble = () => { c.setTransform(K, 0, 0, K, 0, 0); add(); glow(W / 2, H * 1.02, W * .6, .22 + .12 * Math.sin(T * 5), VIOLET, H * .22); over(); };
+  const WHO = { vessa: ['vessa', 'spV', '255,120,50'], lioren: ['lioren', 'spL', '200,240,190'], mem: ['ardan', 'spM', '255,206,110'] };
+  function cast(list, t) { // painted people side by side. On a phone, only the one who speaks
+    const one = tall(), many = list.length > 2, s = one ? Math.min(H * 1.1 / 1536, W * 1.7 / 1024) : Math.max(H * 1.24 / 1536, Math.min(.5, W / 2300)), top = one ? H * .1 : H * .045, gap = Math.min(W * .25, 1024 * s * .62), quiet = !(G.spV || G.spL || G.spM);
+    for (const [id, at] of list) {
+      const [im, sp, col] = WHO[id], mem = id === 'mem', on = Z[sp], a = cl(Z[id] * (one ? quiet ? +(id === (many ? 'mem' : 'lioren')) : on : 1)); if (a < .01) continue;
+      const x = one ? W / 2 : W / 2 + at * gap, k = mem && !one ? .94 : 1, y = top + (mem && !one ? H * .015 : 0) + (1 - Z[id]) * 20;
+      add(); glow(x, y + 520 * s, 560 * s, (mem ? .34 + .08 * Math.sin(t * 1.6) : .13 * on + .05) * a, col, 800 * s); if (mem && Z.mem < 1) { glow(x, y + 600 * s, 420 * s, Math.sin(Z.mem * Math.PI) * 1.1, '255,236,180', 1100 * s); for (let i = 0; i < 70; i++) { const q = cl(Z.mem * 1.5 - rnd(i) * .5), an = i * 2.4; glow(x + Math.cos(an) * (1 - q) * 620 * s, y + (200 + rnd(i + 5) * 900) * s + Math.sin(an) * (1 - q) * 300 * s, 13 * s + 5, Math.sin(q * Math.PI), GOLD); } } over();
+      person(IMG[im], IMG[im + 'D'], x, y, s * k, a * (mem ? .95 : 1), one ? 1 : quiet ? .62 : on, false, t + at); add();
+      if (mem) { c.globalAlpha = a * (.07 + .05 * Math.sin(t * 2)); c.drawImage(IMG.ardan, x - 512 * s * k, y, 1024 * s * k, 1536 * s * k); for (let i = 0; i < 24; i++) { const q = (t * (.06 + rnd(i) * .06) + rnd(i + 7)) % 1; glow(x + (rnd(i + 2) - .5) * 720 * s + Math.sin(t + i) * 10, y + (1200 - q * 1150) * s, 5 + 6 * rnd(i + 4), Math.sin(q * Math.PI) * .85 * a, GOLD); } }
+      if (id === 'vessa') for (let i = 0; i < 14; i++) { const q = (t * (.1 + rnd(i) * .1) + rnd(i + 7)) % 1; glow(x + (330 + (rnd(i + 2) - .5) * 150) * s + Math.sin(t * 2 + i) * 8, y + (1150 - q * 620) * s, 3.5 + 3 * rnd(i), Math.sin(q * Math.PI) * .9 * a, '255,130,50'); } over();
+    }
   }
   const HAIR = [[245, 598], [235, 718], [277, 518], [375, 1122], [448, 1135], [298, 1358], [826, 755], [845, 805], [794, 742], [204, 1417], [549, 752], [497, 712]];
   const PL = {
@@ -93,6 +108,41 @@ const CUT = (() => {
       for (let i = 0; i < 46; i++) { const s = .5 + rnd(i), k = (t * .05 * s + rnd(i + 4)) % 1, x = ((rnd(i + 30) * 1900 + t * 22 * s) % 1900) - 100 + Math.sin(t * s + i) * 24, y = k * 1000 - 40; c.save(); c.translate(x, y); c.rotate(t * s + i); c.scale(1, .35 + .6 * Math.abs(Math.sin(t * 1.4 * s + i))); c.globalAlpha = .92; c.fillStyle = ['#f7c948', '#ffe08a', '#e9a92e'][i % 3]; c.beginPath(); c.ellipse(0, 0, 8 * s, 4.4 * s, 0, 0, TAU); c.fill(); c.restore(); }
       if (z) { const b = .5 + .5 * Math.sin(t * 2.2); glow(834, 600, 46 + 8 * b, .5 * z, BLACK); add(); glow(834, 584, 12, .9 * z * b, VIOLET); over(); c.setTransform(K, 0, 0, K, 0, 0); const g = c.createRadialGradient(W / 2, H * .47, H * .12, W / 2, H * .47, Math.max(W, H) * .62); g.addColorStop(0, 'rgba(8,4,28,0)'); g.addColorStop(1, `rgba(8,4,28,${.86 * z})`); c.fillStyle = g; c.fillRect(0, 0, W, H); }
     },
+    study(t, e) {
+      const sh = Z.shake * Math.sin(T * 41) * 6, fl = Z.shake > .05 ? .55 + .45 * Math.sin(T * 23) * Math.sin(T * 9) : 1; c.save(); tall() ? view(lerp(620, 900, ss(0, 14, e)), 440 + sh, 1.02) : view(IW / 2 + Math.sin(t * .1) * 16, 430 + sh, lerp(1.1, 1.04, ss(0, 12, e))); c.drawImage(IMG.study, 0, 0); add();
+      for (const [x, y, r, o] of [[281, 188, 210, .6], [585, 408, 250, .75], [1215, 382, 170, .6]]) glow(x, y, r, (o + .1 * Math.sin(t * 8 + x) + .07 * Math.sin(t * 13 + x * 2)) * fl * (1 - Z.dark * .25), GOLD);
+      glow(1385, 120, 230, .26 + .07 * Math.sin(t * .8), GOLD); for (let i = 0; i < 26; i++) glow(1000 + rnd(i) * 570, 20 + rnd(i + 40) * 190, 2.5 + 3 * rnd(i + 8), Math.max(0, Math.sin(t * (.7 + rnd(i + 3)) + i)) ** 2, PALE);
+      for (let i = 0; i < 34; i++) { const k = (t * (.016 + .02 * rnd(i)) + rnd(i + 5)) % 1; glow(250 + rnd(i + 12) * 900 + Math.sin(t * .5 + i) * 26, 620 - k * 480, 3 + 4 * rnd(i + 7), Math.sin(k * Math.PI) * .42, GOLD); } over();
+      dust(); c.restore(); shade(.16 + .34 * Z.dark); cast([['vessa', -1], ['lioren', 1]], t); if (fx === 'shake') rumble();
+    },
+
+    map(t, e) {
+      const S13 = [[850, 105], [562, 188], [1037, 235], [1233, 290], [420, 316], [563, 407], [835, 400], [362, 480], [1275, 480], [453, 620], [1170, 610], [797, 677], [1017, 741]], MK = [[717, 131], [645, 169], [859, 228], [921, 167], [982, 202], [507, 242], [459, 279], [506, 341], [633, 365], [725, 390], [410, 438], [512, 472], [455, 523], [492, 580], [558, 603], [688, 597], [490, 670], [780, 341], [1021, 384], [1080, 357], [1119, 290], [1008, 440], [943, 488], [878, 542], [957, 549], [782, 582], [1174, 257], [1192, 404], [1238, 434], [1197, 489], [850, 722], [957, 765], [668, 752], [811, 784], [1095, 731], [991, 821], [1200, 689]];
+      const D = [[3.5, S13[10]], [6.2, S13[2]], [9, S13[9]]]; let X = 836, Y = 400, z = tall() ? 1 : 1.04; // the three dates: a wedding, a treaty, a funeral
+      if (fx === 'dates') { const q = D.map(d => ss(d[0] - .7, d[0] + .5, fT)); let x = 836, y = 400; D.forEach((d, i) => { x = lerp(x, d[1][0], q[i]); y = lerp(y, d[1][1] + 70, q[i]); }); X = x; Y = y; z = lerp(z, tall() ? 1.25 : 1.7, q[0]); } else { X += Math.sin(t * .13) * (tall() ? 190 : 30); z += .05 * ss(0, 10, e); }
+      view(X, Y, z); c.drawImage(IMG.map, 0, 0); add(); glow(78, 60, 330, .62 + .1 * Math.sin(t * 8) + .06 * Math.sin(t * 13.7), '255,178,90'); S13.forEach(([x, y], i) => { const a = Math.max(0, Math.sin(t * .9 + i * 1.7)) ** 4; glow(x, y, 46, .16 + a * .5, GOLD); spark(x, y - 2, 30, a * .8); }); over();
+      const stain = (x, y, a, r = 30) => { glow(x, y, r, a, BLACK); add(); glow(x, y, r * .8, a * .9, VIOLET); over(); };
+      if (fx === 'marks') MK.forEach(([x, y], i) => { const k = fT - .1 - i * .07; if (k > 0) stain(x, y, .35 + .5 * Math.exp(-k * 1.4) + .12 * Math.sin(t * 2 + i), 30 + 46 * Math.exp(-k * 3)); });
+      if (fx === 'wander') { MK.forEach(([x, y]) => stain(x, y, .22)); for (const [at, L] of [[2.3, MK.filter(m => m[1] < 260)], [3.9, MK.filter(m => m[1] > 660)]]) { const k = fT - at; if (k > 0) L.forEach(([x, y]) => stain(x, y, .95 * Math.exp(-Math.max(0, k - 1) * 1.3), 58)); } }
+      if (fx === 'dates') D.forEach(([at, [x, y]]) => { const k = fT - at; if (k < 0) return; add(); for (const o of [0, .5]) { const q = cl((k - o) / 1.2); if (q > 0 && q < 1) { c.globalAlpha = 1 - q; c.strokeStyle = '#ffe3a0'; c.lineWidth = 4; c.beginPath(); c.arc(x, y, 16 + 90 * q, 0, TAU); c.stroke(); } } glow(x, y, 90, .7, GOLD); over(); stain(x + 34, y + 26, cl((k - 1) * .9) * .95, 46); });
+      if (fx === 'gather') { const C = [S13[6], S13[10], S13[3]], n = Math.min(2, Math.floor(fT / 2.7)), [X1, Y1] = C[n], k = fT - n * 2.7; add(); S13.forEach(([x, y], i) => { if (x === X1 && y === Y1) return; for (let j = 0; j < 5; j++) { const q = cl(k * .8 - j * .035); if (q > 0 && q < 1) glow(lerp(x, X1, q), lerp(y, Y1, q) - Math.sin(q * Math.PI) * 40, 20 - j * 3, .9 - j * .15, GOLD); } }); glow(X1, Y1, 120, ss(.8, 1.3, k) * .7, GOLD); over(); const q = ss(1.4, 2.2, k); stain(X1, Y1, q, 60 + 130 * q); }
+      shade(0, .5);
+    },
+
+    heart(t, e) {
+      const sh = Z.shake * Math.sin(T * 41) * 6, p = t * .75 % 1, b = Math.exp(-p * 4) + .6 * Math.exp(-((p + .72) % 1) * 5), lit = 1 - Z.dark * .35 + (fx === 'glow' ? .25 : 0); c.save(); view(IW / 2 + Math.sin(t * .1) * 14, 400 + sh, lerp(1.14, 1.05, ss(0, 9, e))); c.drawImage(IMG.heart, 0, 0); add();
+      glow(800, 250, 420, (.28 + .22 * b) * lit, '255,190,90'); glow(860, 560, 420, (.2 + .16 * b) * lit, GOLD, 80);
+      for (let i = 0; i < 44; i++) { const k = (t * (.03 + .04 * rnd(i)) + rnd(i + 3)) % 1; glow(560 + rnd(i + 9) * 620 + Math.sin(t * .7 + i * 2) * 34, 640 - k * 560, 4 + 6 * rnd(i + 6), Math.sin(k * Math.PI) * .75 * lit, GOLD); } over();
+      for (const [x0, y0, x1, y1, o] of [[40, 170, 440, 360, 0], [1620, 330, 1150, 265, .5], [1640, 480, 1240, 510, .25]]) for (let i = 0; i < 13; i++) { const k = (t * .045 + i / 13 + o) % 1, w = Math.sin(k * Math.PI), x = lerp(x0, x1, k), y = lerp(y0, y1, k) + Math.sin(t * .8 + k * 9) * 22; glow(x, y, 60 + 50 * w, w * (.3 + .25 * Z.dark), BLACK); if (i % 3 === 0) { add(); glow(x, y - 8, 42, w * (.2 + .3 * Z.dark), VIOLET); over(); } }
+      dust(); c.restore(); shade(.12 + .36 * Z.dark); cast(i < 19 ? [['vessa', -1], ['lioren', 1]] : [['mem', 0], ['vessa', -1.28], ['lioren', 1.28]], t); if (fx === 'shake') rumble();
+    },
+
+    feast(t, e) {
+      const k = fx === 'errant' ? ss(0, 6, fT) : 0, sh = Z.shake * Math.sin(T * 41) * 4, p = ss(0, 7, e); tall() ? view(lerp(lerp(420, 1100, p), 1522, k), lerp(430, 455, k), lerp(1.02, 1.5, k)) : view(lerp(836 + Math.sin(t * .1) * 14, 1500, k), lerp(lerp(330, 440, p), 440, k) + sh, lerp(lerp(1.12, 1.05, p), 2.2, k)); c.drawImage(IMG.feast, 0, 0); add();
+      for (const [x, y, r] of [[793, 205, 100], [867, 150, 170], [1200, 215, 110], [1342, 260, 100], [1475, 298, 80], [1612, 292, 60]]) glow(x, y, r * 1.35, (.5 + .08 * Math.sin(t * 3 + x)) * (1 - k * .5), GOLD); for (const [x, y] of [[267, 480], [493, 478], [972, 452], [1108, 440], [1287, 432], [1425, 428]]) glow(x, y, 44, .5 + .2 * Math.sin(t * 8 + x) + .1 * Math.sin(t * 15 + x), GOLD);
+      for (let i = 0; i < 24; i++) { const q = (t * (.03 + .03 * rnd(i)) + rnd(i + 5)) % 1; glow(170 + rnd(i + 4) * 500 + t * 6 % 60, 60 + q * 380, 4 + 4 * rnd(i + 8), Math.sin(q * Math.PI) * .6, GOLD); } over();
+      if (k) { const b = .5 + .5 * Math.sin(t * 2.2); glow(1520, 470, 70 + 8 * b, .42 * k, BLACK); add(); glow(1521, 452, 22, .8 * k * b, VIOLET); over(); } shade(.1 * k, .9 * k, tall() ? .5 : .8);
+    },
     title(t) { PL.chamber(t, t); }
   };
 
@@ -100,8 +150,8 @@ const CUT = (() => {
   function frame(now, me = run) {
     if (me !== run || !cv?.isConnected) return;
     const dt = cl((now - last) / 1000 || 0, 0, .05); last = now; T += dt; fT += dt; pT += dt; wT += dt;
-    for (const k in Z) { const sp = k === 'fly' ? .55 : k === 'ardan' || k === 'ori' ? .9 : k === 'shake' ? .8 : 2.6; Z[k] += cl(G[k] - Z[k], -sp * dt, sp * dt); }
-    if (tick++ % 2 === 0) ball.turn(T * .16); // the sphere is redrawn every second frame
+    for (const k in Z) { const sp = k === 'fly' ? .55 : ['ardan', 'ori', 'vessa', 'lioren'].includes(k) ? .9 : k === 'mem' ? .4 : k === 'shake' ? .8 : 2.6; Z[k] += cl(G[k] - Z[k], -sp * dt, sp * dt); }
+    if (tick++ % 2 === 0) (place === 'chamber' || place === 'title') && IMG.ball && ball.turn(T * .16); // the sphere is redrawn every second frame
     const show = (p, e, a) => { c.setTransform(K, 0, 0, K, 0, 0); c.save(); c.globalAlpha = 1; PL[p](T, e); c.restore(); c.setTransform(K, 0, 0, K, 0, 0); over(); };
     show(was && pT < .45 ? was : place, was && pT < .45 ? wT : pT); if (was && pT < 1.1) { c.globalAlpha = pT < .45 ? ss(0, .45, pT) : 1 - ss(.45, 1.1, pT); c.fillStyle = place === 'city' ? '#fff8e0' : '#070b2a'; c.fillRect(0, 0, W, H); over(); } else if (pT >= 1.1) was = null;
     if (!window.STILL) requestAnimationFrame(n => frame(n, me));
@@ -124,11 +174,15 @@ const CUT = (() => {
   }
 
   /* dialogue */
-  let i = -1, typed = 0, timer = 0, wait = 0, auto = false, text = '', LINES = [], done = () => { };
+  let i = -1, typed = 0, timer = 0, wait = 0, act = 1, auto = false, text = '', LINES = [], done = () => { };
   const DARK = ['rot', 'gloam', 'drink', 'dark'];
-  function scene() { const [s, , p, f = ''] = LINES[i]; if (p !== place) { if (place === 'title' && p === 'chamber') place = p; else { was = place; wT = pT; place = p; pT = 0; } } if (f !== fx || !['vigil', 'gloam', 'thirteen', 'drink', 'dark'].includes(f)) fT = 0; fx = f; G.ardan = i >= 1 ? 1 : 0; G.ori = G.fly = i >= 2 ? 1 : 0; if (s) { G.spA = s === 'A' ? 1 : 0; G.spO = s === 'O' ? 1 : 0; } else G.spO = 0, G.spA = i === 15 || i === 1 ? 1 : 0; G.dark = DARK.includes(f) ? 1 : 0; G.shake = 0; if (f === 'tremble') { Z.shake = 1; low(); } if (f === 'birth' || f === 'arrive') low(); music.play(p === 'city' ? 'dawn' : i >= 6 && i < 23 || f === 'drink' ? 'crypt' : 'theme'); }
+  function scene() { const [s, , p, f = ''] = LINES[i]; if (p !== place) { if (place === 'title' && p === 'chamber' || i === 0) place = p; else { was = place; wT = pT; place = p; pT = 0; } } if (f !== fx || !['vigil', 'gloam', 'thirteen', 'drink', 'dark', 'marks'].includes(f)) fT = 0; fx = f; if (act === 2) return scene2(s, p, f); G.ardan = i >= 1 ? 1 : 0; G.ori = G.fly = i >= 2 ? 1 : 0; if (s) { G.spA = s === 'A' ? 1 : 0; G.spO = s === 'O' ? 1 : 0; } else G.spO = 0, G.spA = i === 15 || i === 1 ? 1 : 0; G.dark = DARK.includes(f) ? 1 : 0; G.shake = 0; if (f === 'tremble') { Z.shake = 1; low(); } if (f === 'birth' || f === 'arrive') low(); music.play(p === 'city' ? 'dawn' : i >= 6 && i < 23 || f === 'drink' ? 'crypt' : 'theme'); }
+  function scene2(s, p, f) { // who stands where in Act 2, and the music
+    G.lioren = 1; G.vessa = i >= 1 ? 1 : 0; G.mem = i >= 19 ? 1 : 0; G.spV = +(s === 'V'); G.spL = +(s === 'L'); G.spM = +(s === 'M'); G.dark = f === 'dark' ? 1 : f === 'shake' ? .6 : 0; G.shake = 0; if (f === 'shake') { Z.shake = 1; G.shake = .28; low(); } if (f === 'rise') low(); if (f === 'alarm') { Z.shake = .8; low(); }
+    music.play(p === 'feast' ? (f === 'errant' ? 'crypt' : 'court') : p === 'heart' ? (i < 19 || i > 25 ? 'crypt' : 'sorrow') : i >= 13 ? 'crypt' : 'manor');
+  }
   function full() { clearInterval(timer); typed = text.length; $('line').textContent = text; $('talk').classList.add('done'); rest(); }
-  function rest() { clearTimeout(wait); if (!auto || i < 0 || now || typed < text.length || !$('list').hidden) return; const spoken = span(i); wait = setTimeout(next, spoken ? 450 : 1300 + text.length * 38); } // Auto waits for the voice to finish
+  function rest() { clearTimeout(wait); if (!auto || i < 0 || now || typed < text.length || !$('list').hidden) return; const spoken = span(i); wait = setTimeout(next, spoken ? 450 : i === LINES.length - 1 ? 6500 : 1300 + text.length * 38); } // Auto waits for the voice to finish
   function say(n) { i = n; const [s, x] = LINES[n]; text = x; typed = 0; clearInterval(timer); clearTimeout(wait); $('talk').classList.remove('done'); $('talk').classList.toggle('tell', !s); $('who').hidden = !s; $('who').replaceChildren(); if (s) { const m = document.createElement('small'); m.textContent = NAMES[s][1]; $('who').append(NAMES[s][0], m); } scene(); const len = speak(n); if (calm || SET.speed > 99) return full(); const pace = len ? Math.min(SET.speed, text.length / (len * .93) * .024) : SET.speed; const t0 = performance.now(); $('line').textContent = ''; timer = setInterval(() => { typed = Math.min(text.length, Math.floor((performance.now() - t0) / 24 * pace)); $('line').textContent = text.slice(0, typed); if (typed >= text.length) full(); }, 24); }
   function next() { if (i < 0) return; if (typed < text.length) return full(); i + 1 < LINES.length ? say(i + 1) : end(); }
   function end() { if (i < 0) return; clearInterval(timer); clearTimeout(wait); hush(); i = -1; run++; done(); }
@@ -138,18 +192,18 @@ const CUT = (() => {
 
   const load = (n, ext = 'webp') => IMG['_' + n] ||= new Promise((ok, no) => { const im = new Image(); im.onload = () => { IMG[n] = im; ok(); }; im.onerror = () => { delete IMG['_' + n]; no(n); }; im.src = `art/god/${n}.${ext}`; });
   const globe = () => load('globe', 'jpg').then(() => { if (!IMG.ball) { ball.make(IMG.globe); IMG.ball = 1; } });
-  const names = ['chamber', 'sky', 'world', 'sylvarenne', 'ardan', 'orivane', 'halo', 'shards', 'bell0', 'bell1'];
-  const all = step => { let got = 0; return Promise.all([...names.map(n => load(n)), globe()].map(p => p.then(() => step?.(++got / 11)))).then(() => { for (const n of ['ardan', 'orivane']) IMG[n + 'D'] ||= tiny(IMG[n].width, IMG[n].height, (x, e) => { x.drawImage(IMG[n], 0, 0); x.globalCompositeOperation = 'source-atop'; x.fillStyle = 'rgba(14,16,62,.5)'; x.fillRect(0, 0, e.width, e.height); }); }); };
-  function mount(el, p) { root = el; cv = document.createElement('canvas'); cv.className = 'scene'; cv.setAttribute('aria-hidden', 'true'); c = cv.getContext('2d'); size(); place = p; was = null; pT = 0; fx = ''; Object.assign(Z, { ardan: 0, ori: 0, fly: 0, spA: 0, spO: 0, dark: 0, shake: 0 }); Object.assign(G, Z); last = performance.now(); return ++run; }
+  const names = { 1: ['chamber', 'sky', 'world', 'sylvarenne', 'ardan', 'orivane', 'halo', 'shards', 'bell0', 'bell1'], 2: ['study', 'map', 'heart', 'feast', 'ardan', 'vessa', 'lioren'] };
+  const all = (no, step) => { let got = 0; const L = [...names[no].map(n => load(n)), ...(no === 1 ? [globe()] : [])]; return Promise.all(L.map(p => p.then(() => step?.(++got / L.length)))).then(() => { for (const n of ['ardan', 'orivane', 'vessa', 'lioren']) if (IMG[n]) IMG[n + 'D'] ||= tiny(IMG[n].width, IMG[n].height, (x, e) => { x.drawImage(IMG[n], 0, 0); x.globalCompositeOperation = 'source-atop'; x.fillStyle = 'rgba(14,16,62,.5)'; x.fillRect(0, 0, e.width, e.height); }); }); };
+  function mount(el, p) { root = el; cv = document.createElement('canvas'); cv.className = 'scene'; cv.setAttribute('aria-hidden', 'true'); c = cv.getContext('2d'); size(); place = p; was = null; pT = 0; fx = ''; for (const k in Z) Z[k] = 0; Object.assign(G, Z); last = performance.now(); return ++run; }
   return {
-    title(el) { const me = mount(el, 'title'); Promise.all([load('chamber'), globe()]).then(() => { if (me !== run || !el.isConnected) return; el.querySelector('.bg').after(cv); frame(performance.now(), me); all().catch(() => { }); }).catch(() => { }); },
-    play(act, cb) {
+    title(el) { const me = mount(el, 'title'); Promise.all([load('chamber'), globe()]).then(() => { if (me !== run || !el.isConnected) return; el.querySelector('.bg').after(cv); frame(performance.now(), me); all(1).catch(() => { }); }).catch(() => { }); },
+    play(no, cb) {
       app.innerHTML = `<section class="screen csx"><p id="ld" role="status">Loading the scene</p><div id="bar" hidden><button id="log">Log</button><button id="auto" aria-pressed="true">Auto</button><button id="skip">Skip</button>${music.btn()}</div><button id="talk" hidden><span class="cwho" id="who"></span><span id="line" aria-live="polite"></span><i id="more"></i></button><div id="list" role="dialog" aria-label="Dialogue so far" hidden><button id="shut">Close</button><div id="past"></div></div></section>`;
-      LINES = SCENES[act]; done = cb; const V = VOICE[act]; tape = null; at = V?.at; auto = true; const me = mount(app.firstElementChild, 'title');
+      act = no; LINES = SCENES[no]; done = cb; const V = VOICE[no]; tape = null; at = V?.at; auto = true; const me = mount(app.firstElementChild, no === 1 ? 'title' : LINES[0][2]);
       $('talk').onclick = next; cv.onclick = next; $('skip').onclick = end; $('log').onclick = () => log(true); $('shut').onclick = () => log(false);
       $('auto').onclick = () => { auto = !auto; $('auto').setAttribute('aria-pressed', auto); rest(); };
       const sound = V ? Promise.race([loadVoice(V), new Promise(r => setTimeout(r, 15000, null))]).then(b => { tape = b; }) : 0;
-      all(k => { if (me === run && $('ld')) $('ld').textContent = `Loading the scene ${Math.round(k * 100)}%`; }).then(() => { if (me === run && $('ld') && V) $('ld').textContent = 'Loading the voices'; return sound; }).then(() => { if (me !== run || !root.isConnected) return; $('ld').remove(); root.prepend(cv); $('talk').hidden = $('bar').hidden = false; ring2(me); frame(performance.now(), me); say(0); $('talk').focus({ preventScroll: true }); }, () => { if (me !== run) return; $('ld').innerHTML = 'A picture did not load. Check your connection. <button id="rl">Try again</button> <button id="lv">Main menu</button>'; $('rl').onclick = () => this.play(act, cb); $('lv').onclick = home; });
+      all(no, k => { if (me === run && $('ld')) $('ld').textContent = `Loading the scene ${Math.round(k * 100)}%`; }).then(() => { if (me === run && $('ld') && V) $('ld').textContent = 'Loading the voices'; return sound; }).then(() => { if (me !== run || !root.isConnected) return; $('ld').remove(); root.prepend(cv); $('talk').hidden = $('bar').hidden = false; ring2(me); frame(performance.now(), me); say(0); $('talk').focus({ preventScroll: true }); }, () => { if (me !== run) return; $('ld').innerHTML = 'A picture did not load. Check your connection. <button id="rl">Try again</button> <button id="lv">Main menu</button>'; $('rl').onclick = () => this.play(no, cb); $('lv').onclick = home; });
     },
     next, end, jump: n => { say(n); full(); Object.assign(Z, G); }, frame, get at() { return i; }
   };

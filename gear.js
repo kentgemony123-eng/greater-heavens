@@ -1,5 +1,5 @@
 // Classes, equipment and the characters a player owns.
-const CLASS = { ardan: 'knight' };
+const CLASS = { ardan: 'knight', vessa: 'fighter' };
 const CLASSES = {
   fighter: { n: 'Fighter', w: 'Blades', t: 'Strong attacks against one enemy.', i: 'damage' },
   mage: { n: 'Mage', w: 'Staves and books', t: 'Attacks every enemy, or heals the party.', i: 'light' },
@@ -7,7 +7,7 @@ const CLASSES = {
 };
 const WEAR = { armor: 'Armor', braces: 'Braces', charm: 'Charm', shoes: 'Shoes' };
 Object.assign(WEAPONS, { rapier: { n: 'Wintermere Rapier', c: 'fighter', s: { dmg: 2, ward: 4 }, g: 85, p: 'a slender silver rapier with a swept gilt guard and a pale blue ribbon' } });
-for (const [k, c] of Object.entries({ oathshield: 'knight', halberd: 'knight', grimoire: 'mage', moonstaff: 'mage', cinders: 'fighter', ashmaker: 'fighter' })) WEAPONS[k].c = c;
+for (const [k, c] of Object.entries({ oathshield: 'knight', halberd: 'knight', grimoire: 'mage', moonstaff: 'mage', cinders: 'fighter', kharos: 'fighter', ashmaker: 'fighter' })) WEAPONS[k].c = c;
 WEAPONS.cinders.g = 60; for (const k of ['rust', 'dawnfall']) WEAPONS[k].c = 'knight'; // no price: the first sword, and one that only the draw gives
 const { signet: SIGNET } = WEAPONS; delete WEAPONS.signet; // the ring is a charm now
 const GEAR = { // t: slot, act: when the shop sells it, no price: only from the draw

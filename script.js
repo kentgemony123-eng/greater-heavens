@@ -1,9 +1,10 @@
 // The story, act by act. Each line: speaker, text, place, what the picture does.
-// Places: chamber, world, city. Speakers: O Orivane, A Ardan, '' narration.
-const NAMES = { O: ['Orivane', 'the Creator'], A: ['Ardan Veyr', 'the First Hero'] };
+// Places: chamber, world, city, study, map, heart, feast. Speakers: see NAMES (M is the memory of Ardan); '' is narration.
+const NAMES = { O: ['Orivane', 'the Creator'], A: ['Ardan Veyr', 'the First Hero'], M: ['Ardan Veyr', 'a memory'], L: ['Lioren Ashgrove', 'Ruler of Sylvarenne'], V: ['Vessa Korr', 'Ruler of Pyrrhane'] };
 const SCENES = {}; // one list of lines for each act
 // The recorded voices: one file for each act, and where each line starts and ends in it, in seconds. Narration has no voice.
-const VOICE = { 1: { src: 'voice/act1.mp3', at: {2:[0, 7.85], 3:[7.85, 16.02], 4:[16.02, 29.13], 5:[29.13, 30.77], 6:[30.77, 40.86], 7:[40.86, 42.04], 8:[42.04, 53.73], 9:[53.73, 55.0], 10:[55.0, 68.56], 11:[68.56, 70.29], 12:[70.29, 83.04], 13:[83.04, 84.04], 14:[84.04, 96.9], 16:[96.9, 101.64], 17:[101.64, 109.57], 18:[109.57, 112.93], 19:[112.93, 123.0], 20:[123.0, 132.05], 21:[132.05, 140.45], 22:[140.45, 147.4], 23:[147.4, 149.98], 24:[149.98, 161.79], 25:[161.79, 173.74], 26:[173.74, 177.25], 27:[177.25, 181.63], 28:[181.63, 192.62], 29:[192.62, 202.51], 30:[202.51, 207.1]} } };
+const VOICE = { 1: { src: 'voice/act1.mp3', at: {2:[0, 7.85], 3:[7.85, 16.02], 4:[16.02, 29.13], 5:[29.13, 30.77], 6:[30.77, 40.86], 7:[40.86, 42.04], 8:[42.04, 53.73], 9:[53.73, 55.0], 10:[55.0, 68.56], 11:[68.56, 70.29], 12:[70.29, 83.04], 13:[83.04, 84.04], 14:[84.04, 96.9], 16:[96.9, 101.64], 17:[101.64, 109.57], 18:[109.57, 112.93], 19:[112.93, 123.0], 20:[123.0, 132.05], 21:[132.05, 140.45], 22:[140.45, 147.4], 23:[147.4, 149.98], 24:[149.98, 161.79], 25:[161.79, 173.74], 26:[173.74, 177.25], 27:[177.25, 181.63], 28:[181.63, 192.62], 29:[192.62, 202.51], 30:[202.51, 207.1]} },
+  2: { src: 'voice/act2.mp3', at: {1:[0, 5.83], 2:[5.83, 11.44], 3:[11.44, 17.74], 4:[17.74, 25.5], 6:[25.5, 28.94], 7:[28.94, 34.97], 8:[34.97, 43.6], 9:[43.6, 54.99], 10:[54.99, 61.48], 11:[61.48, 69.64], 12:[69.64, 71.44], 13:[71.44, 73.76], 15:[73.76, 78.7], 18:[78.7, 83.13], 19:[83.13, 86.8], 20:[86.8, 87.72], 21:[87.72, 92.66], 22:[92.66, 104.55], 23:[104.55, 108.19], 24:[108.19, 117.07], 25:[117.07, 124.05], 27:[124.05, 130.14], 28:[130.14, 133.96], 29:[133.96, 139.1], 30:[139.1, 144.56], 31:[144.56, 147.29], 32:[147.29, 151.84], 33:[151.84, 155.68], 34:[155.68, 166.85], 35:[166.85, 169.61], 36:[169.61, 172.42], 37:[172.42, 181.78]} } };
 SCENES[1] = [
   ['', 'The Creator\'s Chamber, beyond the last of the stars.', 'chamber', 'empty'],
   ['', 'Ardan Veyr, the first hero of Aurevia, has died after a life of nearly a thousand years. The Creator has been expecting him.', 'chamber', 'ardan'],
@@ -38,4 +39,46 @@ SCENES[1] = [
   ['A', 'Then strength will not be enough. Someone down there must learn to look.', 'chamber'],
   ['', 'Far below, the bells of Sylvarenne are ringing for its new ruler.', 'city', 'bells'],
   ['', 'Somewhere in the crowd, the Errant is listening to them too.', 'city', 'errant'],
+];
+SCENES[2] = [
+  ['', 'The third night of the feast in Sylvarenne. Lioren Ashgrove, the new ruler, has left his guests and gone to his teacher\'s study.', 'study', 'lioren'],
+  ['V', 'You left your own feast, Lioren. The rulers of twelve nations are asking where you are.', 'study'],
+  ['L', 'I will go back soon. Ardan left me a letter, and I could not read it in front of them.', 'study'],
+  ['V', 'I knew him all my life. He never wrote a letter when a sentence was enough. What does it say?', 'study'],
+  ['L', 'One sentence. "I could not find the answer, so I leave you the question." And he left me this map.', 'study'],
+  ['', 'The map covers the whole desk. Three hundred years of small black marks are spread across the thirteen nations.', 'map', 'marks'],
+  ['V', 'Those are the places where the Gloam has appeared.', 'map', 'marks'],
+  ['L', 'All of them, with a date beside each one. He spent three hundred years asking where it comes from.', 'map', 'marks'],
+  ['V', 'We have all studied those places. It rises in the north, then in the south, then nowhere for ten years. There is no pattern.', 'map', 'wander'],
+  ['L', 'Not in the places. Look at the dates. Here is a royal wedding in Thalmyra. Here is the peace treaty in Gravenholt. And here is your mother\'s funeral.', 'map', 'dates'],
+  ['V', 'I remember. The Gloam came two nights later. We believed that grief had made us weak.', 'study'],
+  ['L', 'Each time, the rulers had gathered in one city. And each time, the Gloam rose in that city within three nights.', 'map', 'gather'],
+  ['V', 'Then it follows us.', 'study'],
+  ['L', 'Or it travels with us.', 'study', 'dark'],
+  ['', 'Neither of them speaks. Music from the feast comes softly through the floor.', 'study', 'dark'],
+  ['V', 'All thirteen of us are in your city tonight. And this is the third night.', 'study', 'dark'],
+  ['', 'The floor trembles. Something is moving under the roots.', 'study', 'shake'],
+  ['', 'Below the palace, in the Heart of the Ancient Tree, the golden light has turned gray at its edges. Broken stone covers the ground.', 'heart', 'enter'],
+  ['V', 'These were guardians. Someone has already been fighting here.', 'heart'],
+  ['M', 'For three nights. They keep coming.', 'heart', 'rise'],
+  ['L', 'Master?', 'heart'],
+  ['V', 'Stay behind me. The dead do not come back. What are you?', 'heart'],
+  ['M', 'A memory, Vessa. Ysmera watched over me for a thousand years. When the Gloam came, she remembered how I fought, and she put a sword in my hand.', 'heart', 'glow'],
+  ['L', 'Then you know what came after. You know where you went.', 'heart'],
+  ['M', 'No. I remember my last breath, and nothing beyond it. If I learned something after that, I cannot bring it to you.', 'heart'],
+  ['L', 'Then let me tell you what I have learned. The Gloam rises where the rulers gather. It always has.', 'heart'],
+  ['', 'Ardan looks at the gray light for a long time.', 'heart', 'dark'],
+  ['M', 'For three hundred years, I asked where it came from. I should have asked who brought it.', 'heart', 'dark'],
+  ['V', 'You are saying that our enemy is sitting at that table.', 'heart', 'dark'],
+  ['M', 'I am saying that he may have sat beside me, and raised a cup to my health.', 'heart', 'dark'],
+  ['L', 'Then we cannot warn the others. If one of them is guilty, he will hear the warning too.', 'heart'],
+  ['V', 'You told me. Why do you trust me?', 'heart'],
+  ['L', 'This began three hundred years ago. You are thirty-eight.', 'heart'],
+  ['V', 'That is the least flattering reason anyone has ever given me.', 'heart'],
+  ['M', 'It is a good reason, but not a perfect one. In three hundred years, a man could wear more than one face. Trust her, Lioren, and keep looking.', 'heart', 'dark'],
+  ['L', 'The roots are still shaking. Can you hold them?', 'heart', 'shake'],
+  ['M', 'With help, yes. What will you do?', 'heart', 'glow'],
+  ['L', 'I will go back to the feast and smile at my guests. Everyone in that hall felt the floor move. I want to see who is not surprised.', 'heart'],
+  ['', 'In the great hall, the guests have stopped eating. They look at the walls, at the windows, and at each other.', 'feast', 'alarm'],
+  ['', 'Only one of them is looking down, at the roots.', 'feast', 'errant'],
 ];

@@ -5,37 +5,46 @@ const TIER = { 1: 4, 2: 8, 3: 99 }, tier = s => { const l = acc(s).l; return l >
 const needFor = l => 80 + 20 * l, accAt = xp => { let l = 1; while (l < 99 && xp >= needFor(l)) xp -= needFor(l++); return { l, have: xp, need: needFor(l) }; };
 const acc = s => accAt(s?.xp || 0);
 function grow(s) { // called on every save: pays out for new account levels
-  const l = acc(s).l, n = l - (s.al || 1), t = s.act; s.act = tier(s); if (n <= 0) return; s.al = l; s.gold += 40 * n; s.light += 40 * n; s.writ += n; if (!SPEED) return;
-  document.querySelector('.lvup')?.remove(); const d = document.createElement('div'); d.className = 'lvup'; d.setAttribute('role', 'status'); d.innerHTML = `<b>Account level ${l}</b><span>+${40 * n} Gilt Crowns, +${40 * n} Hourlight, +${n} Faded ${n > 1 ? 'Writs' : 'Writ'}</span>${s.act > t ? '<span>New equipment is in the Shop, and characters can reach a higher level</span>' : ''}`; document.body.append(d); setTimeout(() => d.remove(), 4200);
+  const l = acc(s).l, n = l - (s.al || 1), t = s.act, open = Object.keys(ACTS).filter(k => ACTS[k].need > (s.al || 1) && ACTS[k].need <= l && !seenCut(s, k) && seenCut(s, k - 1)); s.act = tier(s); if (n <= 0) return; s.al = l; s.gold += 40 * n; s.light += 40 * n; s.writ += n; if (!SPEED) return;
+  document.querySelector('.lvup')?.remove(); const d = document.createElement('div'); d.className = 'lvup'; d.setAttribute('role', 'status'); d.innerHTML = `<b>Account level ${l}</b><span>+${40 * n} Gilt Crowns, +${40 * n} Hourlight, +${n} Faded ${n > 1 ? 'Writs' : 'Writ'}</span>${s.act > t ? '<span>New equipment is in the Shop, and characters can reach a higher level</span>' : ''}${open.map(k => `<span><b>Act ${k} is now open</b></span>`).join('')}`; document.body.append(d); setTimeout(() => d.remove(), 4200);
 }
 const accBar = s => { const a = acc(s), p = a.have / a.need * 100; return `<div class="accb"><b>Account level ${a.l}</b><span>${a.have} of ${a.need} XP</span><div class="track" role="img" aria-label="${a.have} of ${a.need} account XP"><i style="left:${Math.max(2, Math.min(98, p))}%"></i><u style="width:${p}%"></u></div></div>`; };
 
 /* what comes next */
 const STAGES = Object.keys(FIGHTS).filter(k => FIGHTS[k].st), seenCut = (s, n) => !!s?.cs.includes(String(n));
-const stageOpen = (s, k) => seenCut(s, 1) && (k === STAGES[0] || s.st.includes(STAGES[STAGES.indexOf(k) - 1]) || s.st.includes(k));
-const nextStage = s => STAGES.find(k => !s.st.includes(k)), riftOpen = s => s.st.includes('s3');
-const goalOf = s => !s || !seenCut(s, 1) ? 'The first hero has died, and the Creator is waiting for him.' : nextStage(s) ? `Next battle: stage ${FIGHTS[nextStage(s)].st}, ${FIGHTS[nextStage(s)].n}.` : s.rift < RIFT ? `The Gloam Rift is open. Next: floor ${s.rift + 1}.` : 'You have cleared every battle. Act 2 is coming next.';
+const actOf = k => FIGHTS[k].act || 1, inAct = n => STAGES.filter(k => actOf(k) === n), LIVE = Object.keys(ACTS).map(Number).filter(n => !ACTS[n].soon);
+const stageOpen = (s, k) => { const L = inAct(actOf(k)), i = L.indexOf(k); return seenCut(s, actOf(k)) && (!i || s.st.includes(L[i - 1]) || s.st.includes(k)); };
+const nextStage = s => STAGES.find(k => !s.st.includes(k) && stageOpen(s, k)), riftOpen = s => s.st.includes('s3');
+const actOpen = (s, n) => LIVE.includes(n) && (seenCut(s, n) || (n === 1 || seenCut(s, n - 1)) && acc(s).l >= ACTS[n].need);
+const newAct = s => LIVE.find(n => !seenCut(s, n) && actOpen(s, n)), lockedAct = s => LIVE.find(n => !seenCut(s, n) && !actOpen(s, n)), actNow = s => newAct(s) || Math.max(1, ...LIVE.filter(n => seenCut(s, n)));
+function goalOf(s) {
+  const n = s ? newAct(s) : 1; if (n === 1) return 'The first hero has died, and the Creator is waiting for him.'; if (n) return `Act ${n} is open.`;
+  const k = nextStage(s), q = lockedAct(s); if (k) return `Next battle: stage ${FIGHTS[k].st}, ${FIGHTS[k].n}.`;
+  return q ? `Act ${q} opens at account level ${ACTS[q].need}. Battles give XP.` : s.rift < RIFT ? `Next battle: floor ${s.rift + 1} of the Gloam Rift.` : 'You have cleared every battle. Act 3 is coming next.';
+}
 const GICON = { story: '<path d="M12 6c-2-2-5-2.500-9-2.500v15c4 0 7 .5 9 2.500 2-2 5-2.500 9-2.500v-15c-4 0-7 .5-9 2.500zM12 6v15"/>', battle: '<path d="M4 3l11 11M20 3L9 14M3 17l4 4M21 17l-4 4M6 15l3 3M18 15l-3 3"/>', draw: '<path d="M12 2l2.600 6.400L21 11l-6.400 2.600L12 20l-2.600-6.400L3 11l6.400-2.600z"/><path d="M19 17v4M17 19h4"/>', shop: '<path d="M4 9h16v12H4zM3 9l2-6h14l2 6M10 21v-6h4v6"/>' };
 const gicon = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${GICON[k]}</svg>`;
 function homeGrid(s) {
-  const c = seenCut(s, 1), lead = c ? 'battle' : 'story', b = (k, t, d, n) => `<button class="qb ${k === lead ? 'lead1' : ''}" data-nav="${k}">${gicon(k)}<span><b>${t}</b><small>${d}</small></span>${n ? `<span class="bdg">${n}</span>` : ''}</button>`;
-  return `<div class="qgrid">${b('story', 'Story', c ? 'Act 1 complete' : 'Begin Act 1')}${b('battle', 'Battle', !c ? 'Opens after Act 1' : nextStage(s) ? `Stage ${FIGHTS[nextStage(s)].st}` : `Rift floor ${Math.min(RIFT, s.rift + 1)}`)}${b('draw', 'Draw', s ? `${s.writ} Faded ${s.writ === 1 ? 'Writ' : 'Writs'}` : 'New characters', s?.writ >= 10 ? Math.floor(s.writ / 10) * 10 : 0)}${b('shop', 'Shop', 'Weapons and items')}</div>`;
+  const n = s ? newAct(s) : 1, q = s && lockedAct(s), k = s && nextStage(s), c = seenCut(s, 1), lead = n ? 'story' : 'battle', b = (k, t, d, n) => `<button class="qb ${k === lead ? 'lead1' : ''}" data-nav="${k}">${gicon(k)}<span><b>${t}</b><small>${d}</small></span>${n ? `<span class="bdg">${n}</span>` : ''}</button>`;
+  return `<div class="qgrid">${b('story', 'Story', n ? `Begin Act ${n}` : q ? `Act ${q} at level ${ACTS[q].need}` : `Act ${actNow(s)} complete`)}${b('battle', 'Battle', !c ? 'Opens after Act 1' : k ? `Stage ${FIGHTS[k].st}` : `Rift floor ${Math.min(RIFT, s.rift + 1)}`)}${b('draw', 'Draw', s ? `${s.writ} Faded ${s.writ === 1 ? 'Writ' : 'Writs'}` : 'New characters', s?.writ >= 10 ? Math.floor(s.writ / 10) * 10 : 0)}${b('shop', 'Shop', 'Weapons and items')}</div>`;
 }
 
 /* story */
 function playCut(n) {
-  S = heir(); const firstTime = !seenCut(S, n);
+  S = heir(); if (!actOpen(S, n)) return; document.querySelector('.lvup')?.remove(); const firstTime = !seenCut(S, n);
   CUT.play(n, () => { if (firstTime) { S.cs.push(String(n)); S.writ += 10; S.xp += 40; save(); cloud(1); } afterCut(n, firstTime); });
 }
 function afterCut(n, fresh1) {
   hub('home'); snd('heal');
-  const d = modal(`<h2>Act ${n} complete</h2>${fresh1 ? `<p class="gain big5"><span>${coin('writ')}10</span><span class="xpt">40 XP</span></p><p>The Ancient Tree has given you her memory of Ardan Veyr. He will fight for you. You also received 10 Faded Writs to use in the Draw.</p>` : '<p>What would you like to do next?</p>'}<div class="row after">${[['battle', 'Battle'], ['draw', 'Draw'], ['shop', 'Shop']].map(([k, t], i) => `<button class="${i ? '' : 'main'}" data-to="${k}">${t}</button>`).join('')}</div>`);
+  const d = modal(`<h2>Act ${n} complete</h2>${fresh1 ? `<p class="gain big5"><span>${coin('writ')}10</span><span class="xpt">40 XP</span></p><p>${ACTS[n].after} You also received 10 Faded Writs.</p>` : '<p>What would you like to do next?</p>'}<div class="row after">${[['battle', 'Battle'], ['draw', 'Draw'], ['shop', 'Shop']].map(([k, t], i) => `<button class="${i ? '' : 'main'}" data-to="${k}">${t}</button>`).join('')}</div>`);
   d.querySelectorAll('[data-to]').forEach(b => b.onclick = () => hub(b.dataset.to));
 }
 function storyPage(s) {
-  const c = seenCut(s, 1);
-  return `<div class="topline"><h2 class="ttl">Story</h2></div><p class="lead">Chapter I: The Errant Among Us</p><div class="cuts"><div class="ctc"><div class="pic">${artBg('chamber')}<img class="who1" src="${ART.ardan}" alt=""><img class="who2" src="art/god/orivane.webp" alt=""></div><div class="tx"><p class="goldt">Act 1</p><h3>The Creator and the First Hero</h3><p>Ardan Veyr has died after a thousand years. The Creator tells him what has been hiding in his world.</p><div class="row"><button class="main" data-cut="1">${c ? 'Play again' : 'Begin Act 1'}</button>${c ? '<button data-nav="battle">Go to battle</button>' : `<span class="gain"><span>${coin('writ')}10</span></span>`}</div></div></div>
-<div class="ctc far"><div class="pic">${artBg('sylvarenne')}</div><div class="tx"><p class="goldt">Act 2</p><h3>The Memory of the Tree</h3><p>Coming soon.</p></div></div></div>`;
+  const row = n => {
+    const A = ACTS[n], c = seenCut(s, n), o = n === 1 || !!s && actOpen(s, n), before = seenCut(s, n - 1);
+    return `<div class="ctc ${o ? '' : 'far'} ${A.soon ? 'soon' : ''}"><div class="pic">${artBg(A.bg)}${A.who ? `<img class="who2" src="${A.who[0]}" alt=""><img class="who1 ${A.flip ? 'fl' : ''}" src="${A.who[1]}" alt="">` : ''}${o || A.soon ? '' : '<span class="lck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4M12 15v2.500"/></svg></span>'}</div><div class="tx"><p class="goldt">Act ${n}${c ? ', complete' : ''}</p><h3>${A.t}</h3><p>${A.d}</p>${A.soon ? '' : o ? `<div class="row"><button class="${c ? '' : 'main'}" data-cut="${n}">${c ? 'Play again' : `Begin Act ${n}`}</button>${!c ? `<span class="gain"><span>${coin('writ')}10</span><span class="xpt">40 XP</span></span>` : n === actNow(s) ? '<button class="main" data-nav="battle">Go to battle</button>' : ''}</div>` : `<p class="need">${before ? '' : `Complete Act ${n - 1} first. `}Opens at account level ${A.need}.</p>${before ? `${accBar(s)}<div class="row"><button data-nav="battle">Earn XP in battle</button></div>` : ''}`}</div></div>`;
+  };
+  return `<div class="topline"><h2 class="ttl">Story</h2></div><p class="lead">Chapter I: The Errant Among Us</p><div class="cuts">${Object.keys(ACTS).map(n => row(+n)).join('')}</div>`;
 }
 
 /* battles */
@@ -44,7 +53,7 @@ function battlePage(s) {
   const foe = F => { const f = F.f[F.f.length - 1], id = FOES[f].c || f; return `<span class="foeart f-${id} ${FLIP.includes(id) ? 'flip' : ''}">${artChar(id)}</span>`; };
   const f = Math.min(RIFT, s.rift + 1), R = FIGHTS['r' + f], top = s.rift >= RIFT;
   return `<div class="topline"><h2 class="ttl">Battle</h2>${purse()}</div><div class="row pty"><span class="goldt">Your party</span>${s.party.map(h => `<button class="pt" data-nav="characters" aria-label="${esc(first(h))}, level ${level(h)}">${dia(artChar(h, FACE))}<span>${esc(first(h))}<small>Level ${level(h)}</small></span></button>`).join('')}${s.party.length < 3 && POOL4.some(h => !s.own.includes(h)) ? `<button data-nav="draw">Draw a companion</button>` : ''}</div>
-${head('Chapter I stages')}<div class="wares pat">${STAGES.map(k => { const F = FIGHTS[k], o = stageOpen(s, k), done = s.st.includes(k); return `<div class="ware stg ${o ? '' : 'far'}"><div class="stbg">${artBg(F.bg)}${foe(F)}</div><p class="goldt">Stage ${F.st}${done ? ', cleared' : ''}</p><h3>${F.n}</h3><p>${o ? F.d : seenCut(s, 1) ? `Clear stage ${FIGHTS[STAGES[STAGES.indexOf(k) - 1]].st} first.` : 'Complete Act 1 first.'}</p>${o ? pay(F, !done) + `<button class="${done ? '' : 'main'}" data-fight="${k}">${done ? 'Fight again' : 'Fight'}</button>` : ''}</div>`; }).join('')}</div>
+${LIVE.slice().sort((a, b) => seenCut(s, b) - seenCut(s, a) || (seenCut(s, a) ? b - a : a - b)).map(n => `${head(`Act ${n} stages`)}<div class="wares pat">${inAct(n).map((k, i, L) => { const F = FIGHTS[k], o = stageOpen(s, k), done = s.st.includes(k); return `<div class="ware stg ${o ? '' : 'far'}"><div class="stbg">${artBg(F.bg)}${foe(F)}</div><p class="goldt">Stage ${F.st}${done ? ', cleared' : ''}</p><h3>${F.n}</h3><p>${o ? F.d : seenCut(s, n) ? `Clear stage ${FIGHTS[L[i - 1]].st} first.` : `Complete Act ${n} first.`}</p>${o ? pay(F, !done) + `<button class="${done ? '' : 'main'}" data-fight="${k}">${done ? 'Fight again' : 'Fight'}</button>` : ''}</div>`; }).join('')}</div>`).join('')}
 ${head('The Gloam Rift')}<div class="rift ${riftOpen(s) ? '' : 'far'}"><div class="stbg">${artBg('gloam')}${foe(R)}</div><div class="tx"><h3>${top ? 'Every floor is cleared' : `Floor ${f} of ${RIFT}`}</h3><p>A wound in the air below Sylvarenne. The enemies are stronger on every floor, and every fifth floor has a boss.</p>${riftOpen(s) ? pay(R, !top) + `<div class="row"><button class="main" data-fight="r${f}">${top ? 'Fight floor 20 again' : `Enter floor ${f}`}</button>${s.rift ? `<button data-fight="r${s.rift}">Repeat floor ${s.rift}</button>` : ''}</div>` : '<p class="goldt">Opens after stage 1-3</p>'}</div></div>`;
 }
 
