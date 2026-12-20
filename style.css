@@ -318,3 +318,4 @@ textarea{font:18px/1.5 Alegreya,Georgia,serif;color:var(--pearl);background:var(
 .bnr .fig>img{z-index:2}.screen:has(>.bt)>.bg::after{content:'';position:absolute;inset:0;background:linear-gradient(#070b2473,#070b2426 30%,#070b2459 46%,#070b24e6 72%)}
 @media(min-width:861px) and (max-width:1439px){.hub nav button{font-size:17px;padding:8px 13px;gap:7px}.hub nav svg{width:19px;height:19px}}
 @media(max-width:860px){.bnr .fig{height:33vh}.bnr .tx>p:not(.goldt,.lead):first-of-type{display:none}.bnr .tx>.lead+p{display:none}.bnr h2{font-size:38px}.bnr{min-height:0}.duo .dia{width:56px;height:56px}.p-draw .topline{margin:0}}
+@media(max-width:860px){.p-profile .l .row{justify-content:center}}

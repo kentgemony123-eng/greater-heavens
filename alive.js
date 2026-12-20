@@ -2,10 +2,8 @@
 // Positions are fractions of each painting; eyes are in pixels of the 820 x 1230 character art.
 const menuLife = (() => {
   const FIG = {
-    sera: { head: [.18, .26, .64, .74], hair: [[.07, .62, .16, .4, 1], [.15, .36, .11, .16, .7], [.25, .22, .07, .12, .35], [.685, .24, .05, .09, .5], [.62, .14, .05, .07, .25]], cloth: [[.84, .94, .16, .2, .8], [.12, 1, .12, .1, .5], [.55, 1, .25, .12, .35]],
-      stars: [[.811, .106, .075], [.749, .176, .06], [.884, .156, .05], [.931, .197, .04]], eyes: [[401, 144, 21, -.06, 5, 10], [470, 137, 18, -.16, 5, 9]], from: [.8, .12, .16, .12] },
-    caelum: { head: [.3, .36, .7, .78], hair: [[.39, .13, .06, .08, .5], [.665, .13, .06, .09, .55], [.47, .03, .1, .03, .2]], cloth: [[.95, .72, .17, .34, 1], [.84, .9, .1, .16, .6], [.2, .97, .2, .14, .8]],
-      stars: [], eyes: [[427, 124, 15.5, .22, 4, 6], [490, 135, 16, .2, 4, 6]], blade: [.02, .085, .275, .47], from: [.12, .25, .14, .3] }
+    ardan: { head: [.34, .42, .56, .64], hair: [[.28, .17, .11, .08, .9], [.22, .2, .07, .06, 1], [.58, .1, .03, .06, .35]], cloth: [[.1, .58, .16, .16, 1], [.16, .84, .16, .14, .9], [.82, .84, .12, .14, .8], [.44, .62, .06, .16, .35]],
+      stars: [], eyes: [[0, 0, 1, 0, 0, 0], [0, 0, 1, 0, 0, 0]], still: 1, from: [.5, .45, .34, .4] }
   };
   const WARM = '255,176,92', SKYC = '120,214,255', LILAC = '196,120,255', SUN = '255,214,168', MOON = '190,214,255';
   const AIR = {
@@ -69,7 +67,7 @@ gl_FragColor=c;}`;
     });
     function drawFig(f, t, dt) {
       const w = f.cv.width, h = f.cv.height, F = f.F; if (gc.width !== w || gc.height !== h) { gc.width = w; gc.height = h; } gl.viewport(0, 0, w, h);
-      if (t > f.nb && f.b < 0) f.b = 0; let bl = 0; if (f.b >= 0) { f.b += dt; const k = f.b / .24; bl = k < .35 ? k / .35 : k < .5 ? 1 : Math.max(0, 1 - (k - .5) / .5); if (k >= 1) { f.b = -1; f.nb = t + (R() < .18 ? .12 : 2.4 + R() * 4); bl = 0; } } if (f.shut != null) bl = f.shut;
+      if (t > f.nb && f.b < 0 && !F.still) f.b = 0; let bl = 0; if (f.b >= 0) { f.b += dt; const k = f.b / .24; bl = k < .35 ? k / .35 : k < .5 ? 1 : Math.max(0, 1 - (k - .5) / .5); if (k >= 1) { f.b = -1; f.nb = t + (R() < .18 ? .12 : 2.4 + R() * 4); bl = 0; } } if (f.shut != null) bl = f.shut;
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, texs[f.id][0]); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, texs[f.id][1]); gl.activeTexture(gl.TEXTURE0);
       gl.uniform1f(loc.t, t + f.o + 20); gl.uniform1f(loc.blink, bl); gl.uniform4fv(loc.H, F.head); const [a, b] = F.eyes; gl.uniform4f(loc.E0, a[0], a[1], a[2], a[3]); gl.uniform4f(loc.E1, b[0], b[1], b[2], b[3]); gl.uniform4f(loc.L, a[4], a[5], b[4], b[5]); gl.uniform4fv(loc.B, F.blade || [0, 0, 0, 0]);
       const s = new Float32Array(12); F.stars.forEach((v, i) => s.set(v, i * 3)); gl.uniform3fv(loc.S, s); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLES, 0, 3);

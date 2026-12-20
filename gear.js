@@ -1,14 +1,14 @@
 // Classes, equipment and the characters a player owns.
-const CLASS = { caelum: 'fighter', sera: 'mage', rowan: 'knight', lyra: 'mage', wren: 'fighter', ardan: 'knight' };
+const CLASS = { ardan: 'knight' };
 const CLASSES = {
   fighter: { n: 'Fighter', w: 'Blades', t: 'Strong attacks against one enemy.', i: 'damage' },
   mage: { n: 'Mage', w: 'Staves and books', t: 'Attacks every enemy, or heals the party.', i: 'light' },
-  knight: { n: 'Knight', w: 'Shields and polearms', t: 'Protects the party. Enemies attack Knights more often.', i: 'ward' }
+  knight: { n: 'Knight', w: 'Swords, shields and polearms', t: 'Protects the party. Enemies attack Knights more often.', i: 'ward' }
 };
 const WEAR = { armor: 'Armor', braces: 'Braces', charm: 'Charm', shoes: 'Shoes' };
 Object.assign(WEAPONS, { rapier: { n: 'Wintermere Rapier', c: 'fighter', s: { dmg: 2, ward: 4 }, g: 85, p: 'a slender silver rapier with a swept gilt guard and a pale blue ribbon' } });
 for (const [k, c] of Object.entries({ oathshield: 'knight', halberd: 'knight', grimoire: 'mage', moonstaff: 'mage', cinders: 'fighter', ashmaker: 'fighter' })) WEAPONS[k].c = c;
-WEAPONS.cinders.g = 60; for (const k of ['rust', 'dawnfall']) WEAPONS[k].heir = 1; // family swords that answer to either twin, whatever their class
+WEAPONS.cinders.g = 60; for (const k of ['rust', 'dawnfall']) WEAPONS[k].c = 'knight'; // no price: the first sword, and one that only the draw gives
 const { signet: SIGNET } = WEAPONS; delete WEAPONS.signet; // the ring is a charm now
 const GEAR = { // t: slot, act: when the shop sells it, no price: only from the draw
   quilt: { t: 'armor', n: 'Quilted Riding Coat', s: { hp: 6 }, g: 50, act: 1, p: 'a quilted oxblood riding coat with gilt buttons' },
@@ -45,7 +45,7 @@ Object.assign(ICON, {
 
 /* who can use what, and the numbers behind it */
 const owned = h => S.own.includes(h);
-const canUse = (x, h) => GEAR[x] ? true : WEAPONS[x].heir ? h === S.hero : WEAPONS[x].c === CLASS[h];
+const canUse = (x, h) => GEAR[x] ? true : WEAPONS[x].c === CLASS[h];
 const slotOf = x => GEAR[x] ? GEAR[x].t : 'weapon', slotName = k => k === 'weapon' ? 'Weapon' : WEAR[k];
 function kit(h) { // the five things a character has equipped, with the strength of each
   return Object.fromEntries([['weapon', S.equip[h]], ...Object.keys(WEAR).map(k => [k, S.worn[h]?.[k]])].map(([k, x]) => [k, x ? [x, S.wlv[x] || 0] : null]));
@@ -63,16 +63,13 @@ function wear(x, h) { // puts something on a character, taking it off whoever ha
 }
 const find = x => { const L = GEAR[x] ? S.gear : S.weapons; if (!L.includes(x)) L.push(x); };
 const wearer = x => S.own.find(h => S.equip[h] === x || Object.values(S.worn[h] || {}).includes(x));
-function recruit(h) { // the character draw will call this
-  if (!CHARS[h]?.play || HEIRS.includes(h) || owned(h)) return false; S.own.push(h); S.lv[h] ||= 1; if (S.party.length < 3) S.party.push(h); save(); return true;
-}
 function settle(f, o) { // brings saves from before classes and equipment up to date
   const isHero = h => f.own.includes(h), tidyWorn = w => Object.fromEntries(Object.keys(WEAR).map(k => [k, Object.hasOwn(GEAR, w?.[k] || '') && GEAR[w[k]].t === k && f.gear.includes(w[k]) ? w[k] : null]));
   if (Array.isArray(o.weapons) && o.weapons.includes('signet') && !f.gear.includes('signet')) f.gear.push('signet');
   if (!f.weapons.includes('rust')) f.weapons.unshift('rust');
   for (const m of ['lv', 'tal', 'learned', 'equip']) f[m] = Object.fromEntries(Object.entries(f[m]).filter(([h]) => isHero(h)));
-  f.worn = Object.fromEntries(f.own.map(h => [h, tidyWorn(o.worn?.[h])])); if (o.equip?.[f.hero] === 'signet') f.worn[f.hero].charm = 'signet';
-  if (!f.equip[f.hero]) f.equip[f.hero] = f.weapons.includes('dawnfall') ? 'dawnfall' : 'rust'; return f;
+  f.worn = Object.fromEntries(f.own.map(h => [h, tidyWorn(o.worn?.[h])])); 
+  if (!f.equip[FIRST]) f.equip[FIRST] = f.weapons.includes('dawnfall') ? 'dawnfall' : 'rust'; return f;
 }
 
 /* characters, shop and inventory */
@@ -80,20 +77,20 @@ const STATN = { dmg: v => `+${v} damage`, yr: v => `Light starts ${v}% higher`, 
 const sText = s => Object.entries(s).map(([k, v]) => STATN[k](v)).join('. ');
 const wText = (x, l = S.wlv[x] || 0) => Object.keys(EQ[x].s).map(k => STATN[k](grown(x, k, l))).join('. ');
 const grows = x => Object.keys(EQ[x].s).some(k => grown(x, k, 5) > grown(x, k, 0));
-const kindOf = x => GEAR[x] ? `${WEAR[GEAR[x].t]}, for any class` : WEAPONS[x].heir ? 'Your own sword' : `${CLASSES[WEAPONS[x].c].n} weapon`;
+const kindOf = x => GEAR[x] ? `${WEAR[GEAR[x].t]}, for any class` : `${CLASSES[WEAPONS[x].c].n} weapon`;
 const forgeBtn = x => { const l = S.wlv[x] || 0, c = forgeCost(l); return !grows(x) ? '' : l < 5 ? `<button data-forge="${x}" ${S.gold >= c.gold && S.iron >= c.iron ? '' : 'disabled'}>Strengthen<small>${c.gold} Gilt Crowns, ${c.iron} Star Iron</small></button>` : '<b>Fully strengthened</b>'; };
 let picked = null, slot5 = 'weapon', seen = null; // who and what the pages are showing
 const badge = h => { const c = CLASSES[CLASS[h]]; return `<span class="cls">${gi(c.i)}${c.n}</span>`; };
 function buildTab() {
-  const h = S.own.includes(picked) ? picked : S.hero, l = level(h), cap = CAP[S.act], cost = levelCost(l), inP = S.party.includes(h), K = kit(h), C = CLASSES[CLASS[h]], cur = K[slot5], e = S.echo[h] || 0;
+  const h = S.own.includes(picked) ? picked : S.party[0], l = level(h), cap = CAP[S.act], cost = levelCost(l), inP = S.party.includes(h), K = kit(h), C = CLASSES[CLASS[h]], cur = K[slot5], e = S.echo[h] || 0;
   const who = r => `<button data-who="${r}" aria-pressed="${r === h}">${dia(artChar(r, FACE))}<span><b>${esc(first(r))}</b>Level ${level(r)}${S.party.includes(r) ? '<br>In party' : ''}</span></button>`;
   const name = e => `${EQ[e[0]].n}${e[1] ? ` +${e[1]}` : ''}`, row = (x, btn, lv) => `<div class="wp"><span class="slot">${artIcon(x)}</span><div><b>${EQ[x].n}${lv ?? S.wlv[x] ? ` +${lv ?? S.wlv[x]}` : ''}</b><p class="dim">${wText(x, lv)}</p></div>${btn}</div>`;
   const others = (slot5 === 'weapon' ? S.weapons.filter(x => canUse(x, h)) : S.gear.filter(x => GEAR[x].t === slot5)).filter(x => x !== cur?.[0]);
-  return `<div class="tri chars"><div class="l" data-keep><p class="lh">Your characters</p>${S.own.map(who).join('')}<button class="more1" data-nav="draw">Draw more</button></div>
-<div class="c">${RING()}${artChar(h)}<div class="plate">${big(h === S.hero ? S.name : first(h))}<p class="goldt">${CHARS[h].star ? `<span class="stars">${'★'.repeat(CHARS[h].star)}</span> ` : ''}${CHARS[h].role}</p></div></div>
+  return `<div class="tri chars"><div class="l" data-keep><p class="lh">Your characters</p>${S.own.map(who).join('')}</div>
+<div class="c">${RING()}${artChar(h)}<div class="plate">${big(first(h))}<p class="goldt">${CHARS[h].star ? `<span class="stars">${'★'.repeat(CHARS[h].star)}</span> ` : ''}${CHARS[h].role}</p></div></div>
 <div class="r" data-keep>${purse()}<div class="lvl"><div><b class="lv">Level ${l}</b><span class="dim">Highest for now: ${cap}</span></div>${l < cap ? `<button class="main" data-lv="${h}" ${S.light >= cost ? '' : 'disabled'}>Level up<small>${cost} Hourlight</small></button>` : '<span class="goldt">Raise your account level to go higher</span>'}</div>
 <p class="clsl">${badge(h)} ${C.t}</p>${CHARS[h].star ? `<p class="note">${CHARS[h].bio} <b>Echo ${e} of ${DRAW.echo}</b>${e ? `: +${e} damage, +${e * 4} health` : ': draw this character again to make them stronger'}.</p>` : ''}
-<div class="quad four">${[['health', maxHp(h), 'Health'], ['damage', '+' + (stat(h, 'dmg')), 'Damage'], ['ward', '+' + stat(h, 'wp'), 'Ward'], ['heal', '+' + stat(h, 'heal'), 'Healing']].map(x => `<div>${gi(x[0])}<b>${x[1]}</b><span>${x[2]}</span></div>`).join('')}</div>${h === S.hero ? '' : `<button data-p="${h}" ${inP || S.party.length < 3 ? '' : 'disabled'}>${inP ? 'Remove from the party' : S.party.length < 3 ? 'Bring into the party' : 'The party is full'}</button>`}
+<div class="quad four">${[['health', maxHp(h), 'Health'], ['damage', '+' + (stat(h, 'dmg')), 'Damage'], ['ward', '+' + stat(h, 'wp'), 'Ward'], ['heal', '+' + stat(h, 'heal'), 'Healing']].map(x => `<div>${gi(x[0])}<b>${x[1]}</b><span>${x[2]}</span></div>`).join('')}</div>${S.own.length < 2 || (inP && S.party.length < 2) ? '' : `<button data-p="${h}" ${inP || S.party.length < 3 ? '' : 'disabled'}>${inP ? 'Remove from the party' : S.party.length < 3 ? 'Bring into the party' : 'The party is full'}</button>`}
 ${head('Equipment')}<div class="five">${['weapon', ...Object.keys(WEAR)].map(k => `<button class="cell ${K[k] ? '' : 'bare'}" data-slot5="${k}" aria-pressed="${k === slot5}" aria-label="${slotName(k)}: ${K[k] ? name(K[k]) : 'empty'}">${K[k] ? artIcon(K[k][0]) : '<i>+</i>'}${K[k]?.[1] ? `<b>+${K[k][1]}</b>` : ''}<small>${slotName(k)}</small></button>`).join('')}</div>
 ${cur ? row(cur[0], `<div class="two">${forgeBtn(cur[0])}${slot5 === 'weapon' ? '' : `<button data-off5="${h}">Take off</button>`}</div>`, cur[1]) : `<p class="dim e5">No ${slotName(slot5).toLowerCase()} equipped.</p>`}${others.map(x => { const o = wearer(x); return row(x, `<button data-eq="${x}" data-h="${h}">Equip${o ? `<small>From ${esc(first(o))}</small>` : ''}</button>`); }).join('')}${!others.length ? `<p class="dim e5">${slot5 === 'weapon' ? `${C.n}s use ${C.w.toLowerCase()}. Find` : 'Find'} more in the Shop or by drawing.</p>` : ''}
 ${head('Talents')}${TALENTS[h].map((p, i) => `<div class="tal"><span>Level ${TAL[i]}</span>${p.map((t, j) => `<button data-tal="${TAL[i]}" data-j="${j}" aria-pressed="${l >= TAL[i] && talent(h, i) === j}" ${l >= TAL[i] ? '' : 'disabled'}><b>${t[0]}</b>${sText(t[1])}</button>`).join('')}</div>`).join('')}
@@ -101,11 +98,11 @@ ${head('Skills')}<div class="skl">${[...new Set(deckOf(h))].map(c => `<div><span
 }
 const shopTab = () => {
   const card = (k, n, d, c, btn) => `<div class="ware ${c}"><span class="glow">${artIcon(k)}</span><h3>${n}</h3><p>${d}</p>${btn}</div>`, buy = (k, g, ok) => `<button data-buy="${k}" ${ok && S.gold >= g ? '' : 'disabled'} aria-label="Buy ${EQ[k].n} for ${g} Gilt Crowns">${coin('gold')}${g}</button>`;
-  const guns = Object.entries(WEAPONS).filter(([k, w]) => w.g && !S.weapons.includes(k)).sort((a, b) => S.own.some(h => canUse(b[0], h)) - S.own.some(h => canUse(a[0], h))), gear = Object.entries(GEAR).filter(([k, g]) => g.g && !S.gear.includes(k));
+  const guns = Object.entries(WEAPONS).filter(([k, w]) => w.g && !S.weapons.includes(k) && S.own.some(h => canUse(k, h))).sort((a, b) => S.own.some(h => canUse(b[0], h)) - S.own.some(h => canUse(a[0], h))), gear = Object.entries(GEAR).filter(([k, g]) => g.g && !S.gear.includes(k));
   return `${head('Weapons')}<div class="wares">${guns.map(([k, w]) => { const ok = S.own.some(h => canUse(k, h)); return card(k, w.n, `<b>${kindOf(k)}</b><br>${ok ? sText(w.s) : `You do not have a ${CLASSES[w.c].n} yet`}`, ok ? '' : 'far', buy(k, w.g, ok)); }).join('') || '<p>You own every weapon here.</p>'}</div>${head('Equipment')}<div class="wares">${gear.filter(([, g]) => g.act <= S.act).map(([k, g]) => card(k, g.n, `<b>${WEAR[g.t]}</b><br>${sText(g.s)}`, '', buy(k, g.g, 1))).join('') || '<p>You own every piece here.</p>'}</div>${gear.some(([, g]) => g.act > S.act) ? `<p class="dim e5">More equipment arrives at account level ${TIER[S.act]}.</p>` : ''}${head('Items')}<div class="wares">${writCard()}${Object.entries(ITEMS).map(([k, t]) => card(k, t.n, `${t.t}<br><b>${S.items[k]} held</b>`, '', `<button data-it="${k}" ${S.gold >= t.g ? '' : 'disabled'} aria-label="Buy ${t.n} for ${t.g} Gilt Crowns">${coin('gold')}${t.g}</button>`)).join('')}</div>`;
 };
 const bagTab = () => {
-  const has = k => S.weapons.includes(k) || S.gear.includes(k) || Object.hasOwn(ITEMS, k); if (!has(seen)) seen = S.equip[S.hero] || S.weapons[0]; const k = seen, W = EQ[k], T = ITEMS[k], on = W && wearer(k), can = W ? S.own.filter(h => canUse(k, h) && h !== on) : [];
+  const has = k => S.weapons.includes(k) || S.gear.includes(k) || Object.hasOwn(ITEMS, k); if (!has(seen)) seen = S.equip[S.party[0]] || S.weapons[0]; const k = seen, W = EQ[k], T = ITEMS[k], on = W && wearer(k), can = W ? S.own.filter(h => canUse(k, h) && h !== on) : [];
   const cell = (x, n, off) => `<button class="cell ${off ? 'none' : ''}" data-see="${x}" aria-pressed="${x === k}" aria-label="${(EQ[x] || ITEMS[x]).n}">${artIcon(x)}${n ? `<b>${n}</b>` : ''}${EQ[x] && wearer(x) ? '<i class="worn" title="Equipped"></i>' : ''}</button>`, cells = L => `<div class="cells">${L.map(x => cell(x, S.wlv[x] ? '+' + S.wlv[x] : '')).join('')}</div>`;
   return `<div class="topline"><h2 class="ttl">Inventory</h2>${purse()}</div><div class="bag"><div>${head('Weapons')}${cells(S.weapons)}${head('Equipment')}${S.gear.length ? cells(Object.keys(GEAR).filter(x => S.gear.includes(x))) : '<p class="dim">Armor, braces, charms and shoes are sold in the Shop and found in the draw.</p>'}${head('Items')}<div class="cells">${Object.keys(ITEMS).map(x => cell(x, S.items[x], !S.items[x])).join('')}</div></div><div class="show"><div class="stand">${RING()}${artIcon(k)}</div><div><h2>${(W || T).n}${S.wlv[k] ? ` +${S.wlv[k]}` : ''}</h2><p class="goldt">${W ? `${kindOf(k)}${on ? `<br>Equipped by ${esc(first(on))}` : ''}` : `${S.items[k]} held`}</p>${rule()}<p>${W ? wText(k) : T.t + ' Used in battle.'}</p><div class="row">${W ? forgeBtn(k) + can.map(h => `<button data-eq="${k}" data-h="${h}">Equip on ${esc(first(h))}</button>`).join('') : ''}</div></div></div></div>`;
 };

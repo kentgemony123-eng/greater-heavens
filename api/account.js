@@ -11,8 +11,9 @@ async function read(n) { const r = await get(file(n), { access: 'private', useCa
 const write = (rec, opt = { allowOverwrite: true }) => put(file(rec.name), JSON.stringify(rec), { access: 'private', contentType: 'application/json', cacheControlMaxAge: 60, ...opt });
 const cookie = (rec, gone) => { const b = Buffer.from(JSON.stringify({ n: rec?.name, v: rec?.sv, e: Date.now() + 60 * DAY })).toString('base64url'); return `gh=${gone ? '' : b + '.' + sign(b)}; Path=/api; HttpOnly; Secure; SameSite=Strict; Max-Age=${gone ? 0 : 60 * 86400}`; };
 function session(req) { const m = /(?:^|;\s*)gh=([\w-]+)\.([\w-]+)/.exec(req.headers.cookie || ''); if (!m || !same(sign(m[1]), m[2])) return null; const s = JSON.parse(Buffer.from(m[1], 'base64url')); return s.e > Date.now() ? s : null; }
+const shown = rec => { const s = rec.save?.v >= 4 ? rec.save.save : null, n = s?.named ? String(s.name || '').normalize('NFC').replace(/[^\p{L}\p{N} _.'-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 16).trim() : ''; return [...n].length >= 2 ? n : rec.name; }; // the name other players see
 class Say extends Error { constructor(code, msg) { super(msg); this.code = code; } }
-const goodName = n => { if (typeof n !== 'string' || !/^[A-Za-z0-9_]{3,16}$/.test(n)) throw new Say(400, 'Use 3 to 16 letters, numbers or underscores for the player name.'); return n; };
+const goodName = n => { if (typeof n !== 'string' || !/^[A-Za-z0-9_]{3,16}$/.test(n)) throw new Say(400, 'Use 3 to 16 letters, numbers or underscores for the sign-in name.'); return n; };
 const goodPass = p => { if (typeof p !== 'string' || p.length < 8 || p.length > 100) throw new Say(400, 'The password needs at least 8 characters.'); return p; };
 const setPass = (rec, p) => { rec.salt = randomBytes(16).toString('hex'); rec.hash = hash(p, rec.salt); rec.sv = (rec.sv || 0) + 1; };
 const newCode = rec => { const c = randomBytes(8).toString('hex').toUpperCase().match(/.{4}/g).join('-'); rec.rsalt = randomBytes(16).toString('hex'); rec.rhash = hash(c, rec.rsalt); return c; };
@@ -45,28 +46,28 @@ async function withId(rec) { // gives every profile a permanent ID the first tim
 }
 const soft = new Map(), limit = (k, n, ms) => { const t = Date.now(), a = (soft.get(k) || []).filter(x => t - x < ms); if (a.length >= n) throw new Say(429, 'That is a lot at once. Please wait a few minutes.'); a.push(t); soft.set(k, a); };
 const cards = new Map();
-async function card(f) { // what friends may see: name, heir, level and act. Nothing else leaves the account file
+async function card(f) { // what friends may see: account name, account level and first character. Nothing else leaves the account file
   const c = cards.get(f.id); if (c && Date.now() - c.t < 3e5) return c.v; const a = await read(f.n); let v = null;
-  if (a && a.rec.id === f.id) { const s = a.rec.save, h = ['caelum', 'sera'].includes(s?.hero) ? s.hero : null, p = h && s.saves?.[h], int = (x, m) => Math.max(1, Math.min(m, Number(x) | 0)); v = { id: f.id, name: a.rec.name, hero: h, heir: p ? String(p.name || '').slice(0, 16) : '', level: p ? int(p.lv?.[h], 15) : 0, act: p ? int(p.act, 3) : 0, done: p?.done ? 1 : 0, last: a.rec.savedAt || a.rec.made || 0 }; }
+  if (a && a.rec.id === f.id) { const s = a.rec.save?.v >= 4 ? a.rec.save.save : null, lead = String(s?.party?.[0] || ''); v = { id: f.id, name: shown(a.rec), lead: /^[a-z]{2,20}$/.test(lead) ? lead : '', level: s ? Math.max(1, Math.min(99, Number(s.al) | 0)) : 0, last: a.rec.savedAt || a.rec.made || 0 }; }
   cards.set(f.id, { t: Date.now(), v }); return v;
 }
 const has = (a, id) => a.some(x => x.id === id), drop = (o, k, id) => { o[k] = o[k].filter(x => x.id !== id); }, push = (o, m) => { o.mail = [{ m: randomBytes(6).toString('hex'), t: Date.now(), ...m }, ...o.mail].slice(0, 60); };
 const MAX = 30;
 async function social(b, me) {
-  const id = me.id, my = socFile(id), self = { id, n: me.name, t: Date.now() }, to = String(b.id || '').replace(/\D/g, '');
-  const find = async () => { if (!/^[1-9]\d{8}$/.test(to)) throw new Say(400, 'An Account ID has 9 digits.'); if (to === id) throw new Say(400, 'That is your own Account ID.'); const a = await load(idFile(to)); if (!a) throw new Say(404, 'No player has that Account ID.'); return { id: to, n: a.v.n, t: Date.now() }; };
+  const id = me.id, my = socFile(id), my1 = shown(me), self = { id, n: me.name, s: my1, t: Date.now() }, to = String(b.id || '').replace(/\D/g, '');
+  const find = async () => { if (!/^[1-9]\d{8}$/.test(to)) throw new Say(400, 'An Account ID has 9 digits.'); if (to === id) throw new Say(400, 'That is your own Account ID.'); const a = await load(idFile(to)); if (!a) throw new Say(404, 'No player has that Account ID.'); const o = await read(a.v.n); return { id: to, n: a.v.n, s: o ? shown(o.rec) : a.v.n, t: Date.now() }; }, nm = p => p.s || p.n;
   const pair = (mine, other) => { for (const [o, p] of [[mine, other]]) { drop(o, 'in', p.id); drop(o, 'out', p.id); if (!has(o.friends, p.id)) o.friends.push(p); } };
   let note = {};
   if (b.act === 'add') {
-    limit(id + 'add', 12, 6e5); const p = await find(), a = (await load(my))?.v || BLANK; if (has(a.friends, to)) throw new Say(409, `${p.n} is already your friend.`); if (a.friends.length >= MAX) throw new Say(409, `You can have up to ${MAX} friends.`);
+    limit(id + 'add', 12, 6e5); const p = await find(), a = (await load(my))?.v || BLANK; if (has(a.friends, to)) throw new Say(409, `${nm(p)} is already your friend.`); if (a.friends.length >= MAX) throw new Say(409, `You can have up to ${MAX} friends.`);
     if (has(a.in, to)) { b.act = 'answer'; b.yes = 1; } else {
-      if (has(a.out, to)) throw new Say(409, `You have already asked ${p.n}.`); if (a.out.length >= 20) throw new Say(409, 'You have 20 requests waiting. Cancel one first.');
-      await change(my, o => { drop(o, 'blocked', to); o.out.push(p); }, BLANK); await change(socFile(to), o => { if (has(o.blocked, id) || has(o.in, id) || has(o.friends, id) || o.in.length >= 40) return false; o.in.push(self); }, BLANK); note = { said: `Request sent to ${p.n}.` };
+      if (has(a.out, to)) throw new Say(409, `You have already asked ${nm(p)}.`); if (a.out.length >= 20) throw new Say(409, 'You have 20 requests waiting. Cancel one first.');
+      await change(my, o => { drop(o, 'blocked', to); o.out.push(p); }, BLANK); await change(socFile(to), o => { if (has(o.blocked, id) || has(o.in, id) || has(o.friends, id) || o.in.length >= 40) return false; o.in.push(self); }, BLANK); note = { said: `Request sent to ${nm(p)}.` };
     }
   }
   if (b.act === 'answer') {
     const a = (await load(my))?.v || BLANK, p = a.in.find(x => x.id === to); if (!p) throw new Say(404, 'That request is no longer there.'); if (b.yes && a.friends.length >= MAX) throw new Say(409, `You can have up to ${MAX} friends.`);
-    if (b.yes) { await change(socFile(to), o => { if (has(o.friends, id)) return false; if (!has(o.out, id)) throw new Say(410, 'That request was cancelled.'); if (o.friends.length >= MAX) throw new Say(409, `${p.n}'s friend list is full.`); pair(o, self); push(o, { k: 'sys', title: 'A new friend', text: `${me.name} accepted your friend request. You can now write to each other.` }); }); await change(my, o => pair(o, { ...p, t: Date.now() })); note = { said: `You and ${p.n} are now friends.` }; }
+    if (b.yes) { await change(socFile(to), o => { if (has(o.friends, id)) return false; if (!has(o.out, id)) throw new Say(410, 'That request was cancelled.'); if (o.friends.length >= MAX) throw new Say(409, `${nm(p)}'s friend list is full.`); pair(o, self); push(o, { k: 'sys', title: 'A new friend', text: `${my1} accepted your friend request. You can now write to each other.` }); }); await change(my, o => pair(o, { ...p, t: Date.now() })); note = { said: `You and ${nm(p)} are now friends.` }; }
     else { await change(my, o => drop(o, 'in', to)); await change(socFile(to), o => { if (!has(o.out, id)) return false; drop(o, 'out', id); }); }
   }
   if (b.act === 'cancel' || b.act === 'remove' || b.act === 'block') {
@@ -80,12 +81,12 @@ async function social(b, me) {
     limit(id + 'w', 6, 6e4); const day = Math.floor(Date.now() / DAY); let p = null;
     await change(my, o => { p = o.friends.find(x => x.id === to); if (!p) throw new Say(403, 'You can only write to friends.'); if (o.day !== day) { o.day = day; o.sent = 0; } if (o.sent >= 30) throw new Say(429, 'You have sent 30 letters today. Try again tomorrow.'); o.sent++; });
     if (!p) throw new Say(403, 'You can only write to friends.');
-    const done = await change(socFile(to), o => { if (!has(o.friends, id)) throw new Say(403, `${p.n} is not on your friend list any more.`); push(o, { k: 'pal', f: id, n: me.name, text: t }); }); if (!done) throw new Say(404, 'That profile no longer exists.'); note = { said: `Your letter is on its way to ${p.n}.` };
+    const done = await change(socFile(to), o => { if (!has(o.friends, id)) throw new Say(403, `${nm(p)} is not on your friend list any more.`); push(o, { k: 'pal', f: id, n: my1, text: t }); }); if (!done) throw new Say(404, 'That profile no longer exists.'); note = { said: `Your letter is on its way to ${nm(p)}.` };
   }
   if (b.act === 'seen') await change(my, o => { if (!o.mail.some(m => m.t > o.seen)) return false; o.seen = Date.now(); });
   if (b.act === 'burn') await change(my, o => { o.mail = o.mail.filter(m => m.m !== b.m); });
-  const o = (await load(my))?.v || BLANK, thin = a => a.map(x => ({ id: x.id, name: x.n, t: x.t }));
-  return { id, friends: b.full ? (await Promise.all(o.friends.map(async f => (await card(f)) || { id: f.id, name: f.n, gone: 1 }))) : thin(o.friends), in: thin(o.in), out: thin(o.out), blocked: thin(o.blocked), mail: o.mail, seen: o.seen, full: b.full ? 1 : 0, ...note };
+  const o = (await load(my))?.v || BLANK, thin = a => a.map(x => ({ id: x.id, name: x.s || x.n, t: x.t }));
+  return { id, friends: b.full ? (await Promise.all(o.friends.map(async f => (await card(f)) || { id: f.id, name: f.s || f.n, gone: 1 }))) : thin(o.friends), in: thin(o.in), out: thin(o.out), blocked: thin(o.blocked), mail: o.mail, seen: o.seen, full: b.full ? 1 : 0, ...note };
 }
 
 export default async function handler(req, res) {
@@ -96,8 +97,8 @@ export default async function handler(req, res) {
     const b = req.body || {}, out = async (r, more = {}) => { await withId(r); return res.status(200).json({ name: r.name, id: r.id, save: r.save || null, ...more }); };
     if (b.do === 'signup') {
       const rec = { name: goodName(b.name), made: Date.now(), save: null }; setPass(rec, goodPass(b.password)); const code = newCode(rec);
-      if (await read(rec.name)) throw new Say(409, 'That player name is taken.');
-      try { await write(rec, { allowOverwrite: false }); } catch (e) { if (/exist/i.test(e?.message)) throw new Say(409, 'That player name is taken.'); throw e; }
+      if (await read(rec.name)) throw new Say(409, 'That sign-in name is taken.');
+      try { await write(rec, { allowOverwrite: false }); } catch (e) { if (/exist/i.test(e?.message)) throw new Say(409, 'That sign-in name is taken.'); throw e; }
       res.setHeader('Set-Cookie', cookie(rec)); return await out(rec, { code });
     }
     if (b.do === 'signin') { const r = await prove(b.name, b.password); res.setHeader('Set-Cookie', cookie(r)); return await out(r); }
@@ -107,7 +108,7 @@ export default async function handler(req, res) {
     if (b.do === 'signout') { res.setHeader('Set-Cookie', cookie(null, 1)); return res.status(200).json({ name: null }); }
     if (b.do === 'save') {
       const t = JSON.stringify(b.save ?? null); if (!b.save || typeof b.save !== 'object' || Array.isArray(b.save) || t.length > 60000) throw new Say(400, 'That save could not be stored.');
-      const r = await mine(req), h = ['caelum', 'sera'].includes(b.save.hero) ? b.save.hero : null; if (r.hero && h !== r.hero) throw new Say(409, 'This profile already has its heir.'); const v = await change(file(r.name), x => { if (x.hero && h !== x.hero) throw new Say(409, 'This profile already has its heir.'); if (h) x.hero = h; x.save = b.save; x.savedAt = Date.now(); }); return res.status(200).json({ name: v.name, savedAt: v.savedAt });
+      const r = await mine(req), old = () => new Say(409, 'The game has been updated. Refresh the page to keep saving.'), v = await change(file(r.name), x => { if (x.save?.v >= 4 && !(b.save.v >= 4)) throw old(); x.save = b.save; x.savedAt = Date.now(); delete x.hero; }); return res.status(200).json({ name: v.name, savedAt: v.savedAt });
     }
     if (b.do === 'password') { goodPass(b.password); const s = await mine(req), r = await prove(s.name, b.old); setPass(r, b.password); await write(r); res.setHeader('Set-Cookie', cookie(r)); return res.status(200).json({ name: r.name }); }
     if (b.do === 'delete') { const s = await mine(req), r = await prove(s.name, b.password); if (r.id) { await del(socFile(r.id)); await del(idFile(r.id)); } await del(file(r.name)); res.setHeader('Set-Cookie', cookie(null, 1)); return res.status(200).json({ name: null }); }
