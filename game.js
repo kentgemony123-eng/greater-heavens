@@ -1,4 +1,4 @@
-// Engine: saves, story player, battles, house, art workshop.
+// Engine: saves, effects, menus and battles. Story, stages and the character draw are in god.js.
 const $ = (s, r = document) => r.querySelector(s), app = $('#app');
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const pick = a => a[Math.random() * a.length | 0];
@@ -9,39 +9,36 @@ const still = matchMedia('(prefers-reduced-motion:reduce)').matches; let calm = 
 const KEY = 'greater-heavens-2', HEIRS = ['caelum', 'sera'];
 const SET = { vol: 70, speed: 2, fx: 1, music: 60, mon: 1 }; try { const o = JSON.parse(localStorage.getItem('greater-heavens-settings')); for (const k in SET) if (Number.isFinite(o?.[k])) SET[k] = o[k]; } catch { }
 const applySet = () => { calm = still || !SET.fx; document.documentElement.classList.toggle('still', calm); }, keepSet = () => { applySet(); try { localStorage.setItem('greater-heavens-settings', JSON.stringify(SET)); } catch { } };
-let S = null, B = null, muted = false, hist = [], P = { v: 3, saves: {}, hero: null, user: null }, dirty = 0, lastCloud = 0;
+let S = null, B = null, muted = false, P = { v: 3, saves: {}, hero: null, user: null }, dirty = 0, lastCloud = 0;
 
-const fresh = (hero, name) => ({ v: 3, hero, name, i: 0, act: 1, gold: 0, light: 0, iron: 0, ren: 0, might: 0, roster: [hero], party: [hero], lv: {}, tal: {}, wlv: {}, items: { elixir: 1, starwater: 0, phial: 1 }, weapons: ['rust'], equip: { [hero]: 'rust' }, learned: {}, rooms: { forge: 0, infirmary: 0, walls: 0, observatory: 0 }, flags: {}, asked: {}, goal: '', bg: 'heavens', right: null, done: 0, at: 0, got: [], xp: 0, far: 0, al: 1, side: [], own: [hero], gear: [], worn: {}, sv: 2 });
-const OLDXP = [[5,40],[13,65],[19,165],[21,185],[23,225],[41,250],[43,290],[50,310],[51,410],[64,450],[69,475],[70,500],[72,540],[88,640],[90,660],[97,700],[105,800],[108,825],[119,845],[122,885],[129,985],[142,1005],[145,1045],[159,1070],[162,1110],[166,1210],[173,1235],[175,1260],[177,1285],[188,1305],[192,1405],[194,1505],[204,1525],[218,1565]]; // account XP the first version of Chapter I gave by story position
-function retold(o) { // Chapter I was rewritten: older saves start the story again and keep everything they earned
-  if (!o || typeof o !== 'object' || o.sv >= 2) return o; const at = Math.max(+o.far || 0, o.done ? 225 : +o.i || 0, Array.isArray(o.weapons) && o.weapons.includes('dawnfall') ? 140 : 0), was = OLDXP.filter(x => x[0] <= at).pop();
-  const gear = [...(Array.isArray(o.gear) ? o.gear : []), ...(Array.isArray(o.side) ? o.side : []).map(q => Object.keys(GEAR).find(k => GEAR[k].q === q)).filter(Boolean)];
-  return { ...o, sv: 2, xp: (+o.xp || 0) + (was ? was[1] : 0), i: 0, act: 1, far: 0, done: 0, might: 0, flags: {}, asked: {}, goal: '', bg: 'heavens', right: null, side: [], gear };
+const fresh = (hero, name) => ({ v: 3, sv: 3, hero, name, act: 1, gold: 0, light: 0, iron: 0, writ: 0, pity: 0, peak: 0, echo: {}, cs: [], st: [], rift: 0, party: [hero], own: [hero], lv: {}, tal: {}, wlv: {}, items: { elixir: 1, starwater: 0, phial: 1 }, weapons: ['rust'], equip: { [hero]: 'rust' }, learned: {}, gear: [], worn: {}, at: 0, got: [], xp: 0, al: 1 });
+const OLDXP = [[5,40],[13,65],[19,165],[21,185],[23,225],[41,250],[43,290],[50,310],[51,410],[64,450],[69,475],[70,500],[72,540],[88,640],[90,660],[97,700],[105,800],[108,825],[119,845],[122,885],[129,985],[142,1005],[145,1045],[159,1070],[162,1110],[166,1210],[173,1235],[175,1260],[177,1285],[188,1305],[192,1405],[194,1505],[204,1525],[218,1565]];
+const OLDXP2 = [[5,40],[17,60],[18,85],[24,185],[31,225],[68,250],[70,290],[77,310],[78,410],[91,450],[96,475],[97,500],[99,540],[116,640],[118,660],[125,700],[133,800],[136,825],[148,845],[151,885],[158,985],[181,1005],[184,1045],[207,1070],[210,1110],[214,1210],[221,1230],[223,1255],[225,1280],[227,1305],[239,1325],[246,1425],[248,1525],[259,1545],[277,1585]];
+const OLDROOM = { forge: [60, 110], infirmary: [50, 100], walls: [50, 100], observatory: [60, 110] }, OLDSIDE = { seeds: 'wool', wall: 'plate', nights: 'nightbook', toll: 'tollbrace' };
+function retold(o) { // the two earlier versions of the game: account XP from the story is kept, and repairs are paid back
+  if (!o || typeof o !== 'object' || o.sv >= 3) return o; const two = o.sv >= 2, at = Math.max(+o.far || 0, o.done ? 999 : +o.i || 0, !two && Array.isArray(o.weapons) && o.weapons.includes('dawnfall') ? 140 : 0), was = (two ? OLDXP2 : OLDXP).filter(x => x[0] <= at).pop();
+  const back = Object.entries(OLDROOM).reduce((a, [k, c]) => a + c.slice(0, Math.max(0, Math.min(2, o.rooms?.[k] | 0))).reduce((x, y) => x + y, 0), 0), gear = [...(Array.isArray(o.gear) ? o.gear : []), ...(Array.isArray(o.side) ? o.side : []).map(q => OLDSIDE[q]).filter(Boolean)];
+  return { ...o, sv: 3, xp: (+o.xp || 0) + (was ? was[1] : 0), gold: (+o.gold || 0) + back, gear, act: 1, cs: [], st: [], rift: 0, writ: 0, echo: {} };
 }
 function tidy(o) { // saves come from storage, so check every field before use
-  const first = o && !(o.sv >= 2); o = retold(o);
+  o = retold(o);
   if (!o || typeof o !== 'object' || !HEIRS.includes(o.hero)) return null;
   const f = fresh(o.hero, String(o.name || '').slice(0, 16) || CHARS[o.hero].n.split(' ')[0]), int = (x, m, d = 0) => Number.isFinite(x) ? Math.max(0, Math.min(m, Math.floor(x))) : d, list = (a, ok) => Array.isArray(a) ? [...new Set(a.filter(x => typeof x === 'string' && ok(x)))] : [], map = (m, ok, v) => Object.fromEntries(Object.entries(m && typeof m === 'object' ? m : {}).filter(([k]) => ok(k)).map(([k, x]) => [k, v(x, k)]));
   const hero = h => Object.hasOwn(CHARS, h) && CHARS[h].play && (h === o.hero || !HEIRS.includes(h)), wpn = w => Object.hasOwn(WEAPONS, w);
-  f.i = int(o.i, STORY.length - 1); f.act = int(o.act, 3, 1) || 1; f.got = list(o.got, k => /^[\w-]{1,30}$/.test(k)).slice(-200); for (const k of ['gold', 'light', 'iron']) f[k] = int(o[k], 99999); f.ren = Number.isFinite(o.ren) ? Math.max(-9, Math.min(99, o.ren | 0)) : 0; f.might = int(o.might, 9); f.done = o.done ? 1 : 0; f.at = int(o.at, 9e15);
-  f.roster = [o.hero, ...list(o.roster, h => hero(h) && h !== o.hero)]; f.own = [o.hero, ...list(o.own, h => hero(h) && h !== o.hero)]; f.gear = list(o.gear, k => Object.hasOwn(GEAR, k)); f.party = [o.hero, ...list(o.party, h => f.own.includes(h) && h !== o.hero)].slice(0, 3);
+  f.got = list(o.got, k => /^[\w-]{1,30}$/.test(k)).slice(-200); for (const k of ['gold', 'light', 'iron', 'writ']) f[k] = int(o[k], 99999); f.pity = int(o.pity, DRAW.pity); f.peak = int(o.peak, DRAW.peak); f.rift = int(o.rift, RIFT); f.st = list(o.st, k => Object.hasOwn(FIGHTS, k)); f.cs = list(o.cs, k => /^\d{1,2}$/.test(k)); f.echo = map(o.echo, hero, x => int(x, DRAW.echo)); f.at = int(o.at, 9e15);
+  f.own = [o.hero, ...list(o.own, h => hero(h) && h !== o.hero)]; f.gear = list(o.gear, k => Object.hasOwn(GEAR, k)); f.party = [o.hero, ...list(o.party, h => f.own.includes(h) && h !== o.hero)].slice(0, 3);
   f.lv = map(o.lv, hero, x => int(x, 15, 1) || 1); f.tal = map(o.tal, hero, t => map(t, k => TAL.includes(+k), x => x ? 1 : 0)); f.weapons = list(o.weapons, wpn); if (!f.weapons.length) f.weapons = ['rust']; f.wlv = map(o.wlv, k => Object.hasOwn(EQ, k), x => int(x, 5));
   f.equip = map(o.equip, hero, (w, h) => wpn(w) && f.weapons.includes(w) && (WEAPONS[w].heir ? h === o.hero : WEAPONS[w].c === CLASS[h]) ? w : null); f.learned = map(o.learned, hero, a => list(a, c => Object.hasOwn(CARDS, c)));
-  f.items = { ...f.items, ...map(o.items, k => Object.hasOwn(ITEMS, k), x => int(x, 99)) }; f.rooms = { ...f.rooms, ...map(o.rooms, k => Object.hasOwn(ROOMS, k), x => int(x, 2)) }; f.flags = map(o.flags, k => /^\w{1,20}$/.test(k), x => x ? 1 : 0);
-  f.asked = map(o.asked, k => /^\w{1,20}$/.test(k), a => Array.isArray(a) ? a.filter(Number.isInteger).slice(0, 9) : []); f.goal = String(o.goal || '').slice(0, 90); f.bg = Object.hasOwn(PLACES, o.bg) ? o.bg : 'heavens'; f.right = typeof o.right === 'string' && Object.hasOwn(CHARS, o.right) ? o.right : null;
-  f.xp = int(o.xp, 999999); f.side = list(o.side, k => Object.hasOwn(SIDE, k)); f.far = int(o.far, STORY.length - 1); f.far = farOf(f); f.al = int(o.al, 99) || acc(f).l; settle(f, o); if (first) f.roster = [f.hero]; return f;
+  f.items = { ...f.items, ...map(o.items, k => Object.hasOwn(ITEMS, k), x => int(x, 99)) };
+  f.xp = int(o.xp, 999999); f.al = int(o.al, 99) || acc(f).l; f.act = tier(f); return settle(f, o);
 }
 const tidyAll = p => { const o = { v: 3, saves: {}, hero: null, user: typeof p?.user === 'string' ? p.user : null }; for (const h of HEIRS) { const t = tidy(p?.saves?.[h]); if (t && t.hero === h) o.saves[h] = t; } const k = Object.keys(o.saves); o.hero = k.length === 1 ? k[0] : o.saves[p?.hero] ? p.hero : null; if (o.hero) o.saves = { [o.hero]: o.saves[o.hero] }; return o; };
 const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch { } };
 const save = () => { grow(S); S.at = Date.now(); P.saves[S.hero] = S; P.hero = S.hero; dirty = 1; if (SPEED) persist(); if (Date.now() - lastCloud > 24e4) cloud(); };
 function loadLocal() {
   try { P = tidyAll(JSON.parse(localStorage.getItem(KEY))); } catch { }
-  try { const o = JSON.parse(localStorage.getItem('greater-heavens-1')); if (o && !Object.keys(P.saves).length) { const t = tidy({ ...o, i: 0, act: 1, roster: [], party: [], flags: {}, right: null, done: 0, light: 120, bg: 'heavens' }); if (t) { P.saves[t.hero] = t; P.hero = t.hero; persist(); setTimeout(() => toast('Chapter I has a new story. You keep your weapons and skills.'), 800); } } localStorage.removeItem('greater-heavens-1'); } catch { }
 }
-const other = () => S.hero === 'caelum' ? 'sera' : 'caelum', twin = () => CHARS[other()].n.split(' ')[0];
-const fill = t => { const f = other() === 'sera', m = { N: S.name, T: twin(), the: f ? 'she' : 'he', The: f ? 'She' : 'He', thim: f ? 'her' : 'him', this: f ? 'her' : 'his' }; return t.replace(/\{(\w+)\}/g, (a, k) => m[k] ?? a); };
-const who = id => id === 'mc' ? S.hero : id === 'twin' ? other() : id;
-const nameOf = id => id[0] === '@' ? id.slice(1) : id === S?.hero ? S.name : CHARS[id].n, first = id => nameOf(id).split(' ')[0];
+const nameOf = id => id === S?.hero ? S.name : CHARS[id].n, first = id => nameOf(id).split(' ')[0];
 const owns = (card, h) => CARDS[card].o === h || (CARDS[card].o === 'mc' && HEIRS.includes(h));
 const toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2400); };
 
@@ -71,14 +68,12 @@ function tick(t) {
   cx.globalAlpha = 1; if (PT.length || Q.length) requestAnimationFrame(tick); else { run = 0; cx.clearRect(0, 0, innerWidth, innerHeight); }
 }
 const go = () => { if (!run) { run = 1; last = performance.now(); requestAnimationFrame(tick); } };
-function pillar(g, x, top, bot, w) { // smooth white stone with gilt bands
-  if (bot - top < 4) return; g.globalCompositeOperation = 'source-over'; g.shadowColor = '#bfeaff'; g.shadowBlur = 26; const gr = g.createLinearGradient(x - w / 2, 0, x + w / 2, 0); [[0, '#7f9aa9'], [.22, '#eef7fb'], [.45, '#ffffff'], [.78, '#bcd0da'], [1, '#6d8796']].forEach(s => gr.addColorStop(...s)); g.fillStyle = gr; g.fillRect(x - w / 2, top, w, bot - top); g.shadowBlur = 0;
-  g.fillStyle = '#ffffff55'; for (const k of [-.28, 0, .26]) g.fillRect(x + w * k, top, Math.max(1, w * .03), bot - top);
-  const cap = w * .16; g.fillStyle = gr; g.fillRect(x - w * .62, top, w * 1.24, cap * 1.6); g.fillRect(x - w * .62, bot - cap * 1.6, w * 1.24, cap * 1.6); g.fillStyle = '#dcb76e'; g.fillRect(x - w * .62, top + cap * 1.6, w * 1.24, Math.max(2, cap * .4)); g.fillRect(x - w * .62, bot - cap * 2, w * 1.24, Math.max(2, cap * .4));
+function pillar(g, x, top, bot, w) { // a column of light from the Waypoint
+  if (bot - top < 4) return; g.globalCompositeOperation = 'lighter'; const a = g.globalAlpha; for (const [k, c, o] of [[1.9, '#ffcf6a', .28], [1.1, '#ffe7a8', .5], [.46, '#ffffff', .95]]) { const q = w * k / 2, gr = g.createLinearGradient(x - q, 0, x + q, 0); gr.addColorStop(0, c + '00'); gr.addColorStop(.5, c); gr.addColorStop(1, c + '00'); g.globalAlpha = a * o; g.fillStyle = gr; g.fillRect(x - q, top, q * 2, bot - top); }
 }
 const SKY = ['#e6faff', '#8fd8ee', '#5fc3e6'], FIRE = ['#ffd98a', '#ff8a35', '#e0442a'], GOLD = ['#fff0c8', '#dcb76e', '#8fd8ee'], LEAF = ['#e4ffee', '#7fcf9d', '#dcb76e'], DARK = ['#b06cff', '#6a2fb0', '#e0c2ff'];
 async function fx(k, tgt, src) { // tgt: elements
-  if (!SPEED) return; snd(k === 'spire' ? 'pillar' : k);
+  if (!SPEED) return; snd(k);
   if (calm) return wait(150);
   const els = tgt.filter(Boolean);
   for (const el of els) {
@@ -94,20 +89,16 @@ async function fx(k, tgt, src) { // tgt: elements
     if (k === 'shield') part(x, y, 18, { c: GOLD, s: 160, k: 'star' });
     if (k === 'heal') { part(x, y + h * .35, 36, { c: LEAF, s: 170, a: -1.57, w, m: 1.2, k: 'star' }); shape(.9, (t, g) => { g.globalAlpha = (1 - t) * .5; const gr = g.createLinearGradient(0, y - h / 2, 0, y + h / 2); gr.addColorStop(0, '#7fcf9d00'); gr.addColorStop(1, '#bfffd8'); g.fillStyle = gr; g.fillRect(x - w / 2, y - h / 2, w, h); }); }
     if (k === 'clock') dial(x, y, 100, .9);
-    if (k === 'ult') { // a pillar of heaven comes down on each target
+    if (k === 'ult') { // the Waypoint's Light comes down on each target
       const pw = Math.max(64, Math.min(150, w * .46)), base = y + h * .46, d = els.indexOf(el) * 130; setTimeout(() => { shape(1.5, (t, g) => { const e = Math.min(1, t * 1.5 / .24) ** 2; g.globalAlpha = t > .72 ? (1 - t) / .28 : 1; pillar(g, x, -60 - (1 - e) * innerHeight, base - (1 - e) * (base + 80), pw); }); go(); }, d);
-      setTimeout(() => { ring(x, base, pw * 2.2, '#e6faff'); part(x, base, 46, { c: ['#fff', '#d9e6ee', '#8fd8ee'], s: 620, a: -1.57, g: 900, w: pw, r: 5 }); shake(app); snd('pillar'); go(); }, d + 240);
-    }
-    if (k === 'spire') { const px = x + Math.min(w * .3, 330), bot = y + h * .24, up = h * .34, pw = 17; shape(3.4, (t, g) => { const e = 1 - (1 - Math.min(1, t * 6)) ** 3; g.globalAlpha = t > .75 ? (1 - t) * 4 : 1; pillar(g, px, bot - up * e, bot, pw); }); ring(px, bot, 70, '#dcb76e'); part(px, bot, 30, { c: ['#fff', '#d9e6ee', '#dcb76e'], s: 340, a: -1.57, g: 700 }); shake(app); }
-    if (k === 'pillar') { // pillars rise out of the ground: many across a wide scene, one under a single target
-      const many = w > 520 || w > innerWidth * .8, N = many ? Math.max(5, Math.min(11, Math.round(w / 150))) : 1; for (let i = 0; i < N; i++) { const px = many ? x - w / 2 + w * (i + .5) / N + (i % 2 ? 14 : -10) : x, up = many ? h * (.28 + .34 * Math.abs(Math.sin(i * 2.3 + 1))) : h * .9, words = many && $('.cap')?.getBoundingClientRect().top, bot = words > h * .4 ? words - 12 : y + h / 2 + 10, pw = many ? 26 + 20 * Math.abs(Math.cos(i * 1.7)) : w * .3; setTimeout(() => { shape(2.6, (t, g) => { const e = 1 - (1 - Math.min(1, t * 4)) ** 3; g.globalAlpha = t > .75 ? (1 - t) * 4 : 1; pillar(g, px, bot - up * e, bot, pw); }); part(px, bot - 20, 12, { c: ['#fff', '#d9e6ee', '#dcb76e'], s: 260, a: -1.57, g: 500 }); go(); }, i * 90 % 520); }
+      setTimeout(() => { ring(x, base, pw * 2.2, '#e6faff'); part(x, base, 46, { c: ['#fff', '#ffe7a8', '#f7c948'], s: 620, a: -1.57, g: 900, w: pw, r: 5 }); shake(app); snd('pillar'); go(); }, d + 240);
     }
     if (k === 'needle') for (let i = 0; i < 4; i++) setTimeout(() => { const o = (i - 1.5) * 26; shape(.26, (t, g) => { const px = sx + (x - sx) * t, py = sy + (y + o - sy) * t, a = Math.atan2(y + o - sy, x - sx); g.strokeStyle = '#f4fbff'; g.lineWidth = 5; g.lineCap = 'round'; g.beginPath(); g.moveTo(px, py); g.lineTo(px - Math.cos(a) * 85, py - Math.sin(a) * 85); g.stroke(); }); setTimeout(() => { part(x, y + o, 10, { c: ['#fff', '#b9e6c9'], s: 260 }); go(); }, 250); go(); }, i * 60);
     if (k === 'fire') { shape(.3, (t, g) => { const px = sx + (x - sx) * t, py = sy + (y - sy) * t - Math.sin(t * 3.14) * 90; g.fillStyle = '#ffd98a'; g.beginPath(); g.arc(px, py, 17, 0, 7); g.fill(); part(px, py, 3, { c: FIRE, s: 60, m: .5, r: 7 }); }); setTimeout(() => { part(x, y, 46, { c: FIRE, s: 330, r: 10, m: .8 }); part(x, y + h * .25, 40, { c: FIRE, s: 260, a: -1.57, w, r: 11, m: 1 }); ring(x, y, 130, '#ff8a35'); go(); }, 290); }
     if (k === 'shadow') { shape(.8, (t, g) => { g.translate(x, y); g.globalAlpha = 1 - t; g.strokeStyle = '#b06cff'; for (let i = 0; i < 7; i++) { g.rotate(.9); g.lineWidth = 8 * (1 - t); g.beginPath(); g.arc(50 * (1 - t), 0, 110 * (1 - t) + 14, t * 4, t * 4 + 1.9); g.stroke(); } }); part(x, y, 40, { c: DARK, s: 280, m: 1 }); }
   }
   go();
-  if (k === 'ult') { const [x, y] = mid(els[0]); await wait(330 + els.length * 130); shape(.5, (t, g) => { g.globalAlpha = (1 - t) * .7; g.fillStyle = '#d4f5ff'; g.fillRect(0, 0, innerWidth, innerHeight); }); part(x, y, 90, { c: SKY, s: 900, k: 'star', r: 8, m: 1.2 }); go(); }
+  if (k === 'ult') { const [x, y] = mid(els[0]); await wait(330 + els.length * 130); shape(.5, (t, g) => { g.globalAlpha = (1 - t) * .7; g.fillStyle = '#fff3cf'; g.fillRect(0, 0, innerWidth, innerHeight); }); part(x, y, 90, { c: GOLD, s: 900, k: 'star', r: 8, m: 1.2 }); go(); }
   return wait(({ stars: 640, lances: 480, needle: 430, fire: 400, ult: 400, heal: 380, shadow: 420 })[k] || 260);
 }
 const ring = (x, y, R, c) => shape(.45, (t, g) => { g.globalAlpha = 1 - t; g.strokeStyle = c; g.lineWidth = 9 * (1 - t); g.beginPath(); g.ellipse(x, y, R * t, R * t * .7, 0, 0, 7); g.stroke(); });
@@ -116,48 +107,25 @@ const shake = el => { if (!el || calm || !SPEED) return; el.classList.remove('sh
 const num = (el, t, c) => { if (!SPEED || !el) return; const [x, y] = mid(el), n = document.createElement('div'); n.className = 'num'; n.textContent = t; n.style.cssText = `left:${x + (Math.random() - .5) * 50}px;top:${y - 30}px;color:${c}`; document.body.append(n); setTimeout(() => n.remove(), 1000); };
 
 /* art: uploaded (this browser) > ART map > built-in drawing */
-const MINE = {}; let db;
-const idb = () => new Promise((ok, no) => { if (db) return ok(db); const r = indexedDB.open('greater-heavens-art', 1); r.onupgradeneeded = () => r.result.createObjectStore('a'); r.onsuccess = () => ok(db = r.result); r.onerror = no; });
-async function loadArt() { try { const st = (await idb()).transaction('a').objectStore('a'); await new Promise(ok => { const r = st.openCursor(); r.onsuccess = () => { const c = r.result; if (!c) return ok(); if (BAKED[c.key] === c.value.b.size) return c.continue(); MINE[c.key] = { url: URL.createObjectURL(c.value.b), cut: c.value.cut, b: c.value.b }; c.continue(); }; r.onerror = ok; }); } catch { } }
-async function putArt(id, file) {
-  const im = await createImageBitmap(file), k = Math.min(1, 1600 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = im.width * k; c.height = im.height * k;
-  const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0, c.width, c.height); const cut = g.getImageData(1, 1, 1, 1).data[3] < 40 && g.getImageData(c.width - 2, 1, 1, 1).data[3] < 40;
-  const b = await new Promise(r => c.toBlob(r, 'image/webp', .9)); MINE[id] = { url: URL.createObjectURL(b), cut, b };
-  try { const d = await idb(); await new Promise((ok, no) => { const t = d.transaction('a', 'readwrite'); t.objectStore('a').put({ b, cut }, id); t.oncomplete = ok; t.onerror = no; }); toast('Image placed in the game'); } catch { toast('Placed for now, but this browser would not save it'); }
-}
-async function dropArt(id) { delete MINE[id]; try { (await idb()).transaction('a', 'readwrite').objectStore('a').delete(id); } catch { } }
-const sendBtn = () => { const n = Object.keys(MINE).length; return STUDIO && n ? `<button class="main" data-send>Send my ${n} ${n === 1 ? 'image' : 'images'} to Claude</button>` : ''; };
-async function sendArt(btn) { // hands placed images to the artifact's owner storage, with a list of which slot each belongs to
-  const ids = Object.keys(MINE); btn.disabled = true; btn.textContent = 'Getting ready';
-  try {
-    const store = await window.claude?.use?.('assets'); if (!store) throw new Error('This only works in the copy open beside your Claude chat.');
-    const map = {}; for (const [i, id] of ids.entries()) { btn.textContent = `Sending ${i + 1} of ${ids.length}`; const r = await store.upload(MINE[id].b); map[id] = { asset: r.id, cut: MINE[id].cut }; }
-    await store.upload(new Blob([JSON.stringify({ greaterHeavensArt: map, at: Date.now() })], { type: 'application/json' }));
-    btn.textContent = `Sent all ${ids.length}`; toast('All sent. Now tell Claude "sent" in the chat.');
-  } catch (e) { btn.disabled = false; btn.textContent = 'Try sending again'; modal(`<h3>The images were not sent</h3><p>${esc(e?.message || 'Something went wrong.')}</p><button class="main" data-x>Close</button>`); }
-}
-app.addEventListener('click', e => { const b = e.target.closest('[data-send]'); if (b) sendArt(b); });
+const MINE = {};
 const own = id => MINE[id] || (ART[id] && { url: ART[id], cut: /\.(png|webp)$/.test(ART[id]) });
 const im = (a, alt = '') => `<img src="${esc(a.url)}" alt="${esc(alt)}" class="${a.cut ? 'cut' : ''}">`;
 const artChar = (id, box, fit) => box === FACE && FACES[id] && !MINE[id] ? `<img class="face" src="${FACES[id]}" alt="${esc(CHARS[id].n)}">` : own(id) ? im(own(id), CHARS[id].n) : charSvg(id, box, fit);
 const artBg = id => `<div class="bg">${own('bg_' + id) ? im(own('bg_' + id)) : bgSvg(id)}</div>`;
 const artCard = id => own('card_' + id) ? im(own('card_' + id)) : glyph(CARDS[id].fx);
 const artIcon = id => own('item_' + id) ? im(own('item_' + id)) : icon(id);
-const menuBg = () => own('ui_menu') ? `<div class="bg menubg" style="border-image-source:url('${esc(own('ui_menu').url)}')"></div>` : '';
-const crest = '<img class="crest" src="' + ART.ui_crest + '" alt="Crest of House Ermandor">';
-const STUDIO = !location.hostname.endsWith('vercel.app'); // the art workshop stays off the public site
+const crest = '<img class="crest" src="' + ART.ui_crest + '" alt="">';
 const FACE = '70 40 260 330';
 
 /* title, main menu and its pages */
-const ACTS = ['', ...STORY.filter(n => n[0] === 'act').map(n => n[2])];
-const where = s => s.done ? 'Chapter I complete' : `Act ${s.act}: ${ACTS[s.act]}`;
+const where = s => s.st.length ? `Stage ${FIGHTS[s.st.filter(k => FIGHTS[k].st).pop()]?.st || '1-1'} cleared` : s.cs.length ? 'Chapter I, cutscene 1 watched' : 'Chapter I, not started';
 const heir = () => P.hero ? P.saves[P.hero] : null;
 const home = () => { B = null; if (S && heir()) persist(); U.name ? hub('home') : title(); };
 function title(wait) {
-  SCENE = null; S = null; B = null; music.play('theme');
-  app.innerHTML = `<section class="screen">${artBg('heavens')}<div class="home"><h1><img src="${ART.ui_logo}" alt="Greater Heavens"></h1><p class="sub t">Chapter I: The Fallen House of Ermandor</p><p class="sub">You slept for a hundred years. Your house has three nights left.</p><div class="row">${wait ? '<button class="main" disabled>Opening your profile</button>' : API ? '<button class="main" id="in">Sign in to play</button><button id="up">Create a profile</button>' : '<button class="main" id="pv">Open the preview</button>'}${STUDIO ? '<button id="shop">Art workshop</button>' : ''}${sendBtn()}</div>${API ? '' : '<p class="dim">Sign-in is on the live site. This copy keeps progress in this browser.</p>'}</div>${music.btn()}</section>`;
+  S = null; B = null; music.play('theme');
+  app.innerHTML = `<section class="screen">${artBg('chamber')}<div class="home"><h1><img src="${ART.ui_logo}" alt="Greater Heavens"></h1><p class="sub t">Chapter I: The Creator and the First Hero</p><p class="sub">One of them does not belong to this world. Find him before it ends.</p><div class="row">${wait ? '<button class="main" disabled>Opening your profile</button>' : API ? '<button class="main" id="in">Sign in to play</button><button id="up">Create a profile</button>' : '<button class="main" id="pv">Open the preview</button>'}</div>${API ? '' : '<p class="dim">Sign-in is on the live site. This copy keeps progress in this browser.</p>'}</div>${music.btn()}</section>`;
+  CUT.title($('.screen'));
   if ($('#in')) { $('#in').onclick = () => signin('signin'); $('#up').onclick = () => signin('signup'); } if ($('#pv')) $('#pv').onclick = () => { U.name = 'Preview'; hub('home'); };
-  if (STUDIO) $('#shop').onclick = () => workshop('chars');
 }
 const NAV = [['profile', 'Profile', '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 4-7 8-7s8 2 8 7"/>'], ['characters', 'Characters', '<path d="M14 3l7 0 0 7L9 18l-4-4zM3 21l4-4M5 12l7 7"/>'], ['inventory', 'Inventory', '<path d="M5 8h14l1 13H4zM9 8V6a3 3 0 0 1 6 0v2"/>'], ['shop', 'Shop', '<path d="M4 9h16v12H4zM3 9l2-6h14l2 6M10 21v-6h4v6"/>'], ['mail', 'Mail', '<path d="M3 5h18v14H3zM3 6l9 8 9-8"/>'], ['friends', 'Friends', '<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-4.500 3-6.500 7-6.500s7 2 7 6.500M15.500 4.800a3.500 3.500 0 0 1 0 6.400M18 14c2.600.8 4 2.800 4 6"/>'], ['settings', 'Settings', '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>']];
 /* ornaments shared by every panel */
@@ -180,35 +148,31 @@ const dia = (inner, cls = '') => `<span class="dia ${cls}"><span class="cut">${i
 const SICON = { level: '<path d="M4 20h4v4H4zM11 16h4v8h-4zM18 11h4v13h-4zM25 5h4v19h-4z"/>', renown: '<path d="M14 27C6 24 3 17 5 9c3 1 4 3 4 5-1-4 0-7 2-9 2 3 2 5 1 7 0 0-3 7 4 13zM18 27c8-3 11-10 9-18-3 1-4 3-4 5 1-4 0-7-2-9-2 3-2 5-1 7 0 0 3 7-4 13z"/>', people: '<circle cx="16" cy="10" r="5"/><circle cx="6" cy="13" r="3.4"/><circle cx="26" cy="13" r="3.4"/><path d="M7 26c0-6 4-9 9-9s9 3 9 9zM0 25c0-5 3-7 6-7l1 .3C5.600 20 5 22 5 25zM32 25c0-5-3-7-6-7l-1 .3c1.400 1.700 2 3.700 2 6.700z"/>', hammer: '<path d="M5 4l7-2 4 4-3 3 14 15-3 3L10 12l-3 3-4-5zM27 4l-5-2-4 4 1 3 2 2 2 1 5-4zM13 17L5 25l3 3 9-8z"/>', health: '<path d="M16 28C2 18 3 8 9 6c4-1 6 2 7 4 1-2 3-5 7-4 6 2 7 12-7 22z"/>', damage: '<path d="M27 3l2 0 0 2L14 21l-4-4zM8 17l7 7-2 2-3-3-5 5-2-2 5-5-2-2z"/>', ward: '<path d="M16 2l12 4v9c0 8-6 12-12 15C10 27 4 23 4 15V6z"/>', heal: '<path d="M12 4h8v8h8v8h-8v8h-8v-8H4v-8h8z"/>',
   light: '<path d="M16 2c5 8 9 12 9 18a9 9 0 0 1-18 0c0-6 4-10 9-18z"/>', iron: '<path d="M9 4l12-1 8 9-3 13-13 4L3 20l1-10z"/>', gold: '<path d="M4 9l6 5 6-9 6 9 6-5-3 16H7z"/>' };
 const gi = k => `<svg class="gi" viewBox="0 0 32 32" aria-hidden="true"><defs>${GILT}</defs><g fill="url(#gd)">${SICON[k]}</g></svg>`;
-const CUR = { gold: 'Gilt Crowns', light: 'Hourlight', iron: 'Star Iron', ren: 'House Renown' };
-const coin = k => own('item_cur_' + k) ? `<span class="gi cur">${im(own('item_cur_' + k))}</span>` : gi(k === 'ren' ? 'renown' : k);
-const purse = () => `<div class="coins">${['gold', 'light', 'iron', 'ren'].map(k => `<span title="${CUR[k]}">${coin(k)}<b>${S[k]}</b><small>${CUR[k]}</small></span>`).join('')}</div>`;
+const CUR = { gold: 'Gilt Crowns', light: 'Hourlight', iron: 'Star Iron', writ: 'Faded Writs' };
+const coin = k => own('item_cur_' + k) ? `<span class="gi cur">${im(own('item_cur_' + k))}</span>` : gi(SICON[k] ? k : 'renown');
+const purse = () => `<div class="coins">${['gold', 'light', 'iron', 'writ'].map(k => `<span title="${CUR[k]}">${coin(k)}<b>${S[k]}</b><small>${CUR[k]}</small></span>`).join('')}</div>`;
 const quad = a => `<div class="quad">${a.map(([i, v, t]) => `<div>${gi(i)}<b>${v}</b><span>${t}</span></div>`).join('')}</div>`;
-const bar = pct => `<div class="track" role="img" aria-label="Chapter I, ${pct}% read"><i style="left:${Math.max(1, Math.min(99, pct))}%"></i><u style="width:${pct}%"></u></div>`;
 const big = t => { const s = String(t); return `<h2 class="big-name" style="--n:${Math.max(6, s.length)}">${esc(s)}</h2>`; };
-const noHeir = t => `<div class="box one"><h3>No heir yet</h3><p>${t}</p><div class="row"><button class="main" data-start>Start story</button></div></div>`;
+const noHeir = t => `<div class="box one"><h3>Choose your character first</h3><p>${t}</p><div class="row"><button class="main" data-nav="story">Start the story</button></div></div>`;
 const ff = id => `<div class="ff" data-c="${id}">${artChar(id)}</div>`;
+const PAGEBG = { home: 'sylvarenne', story: 'chamber', battle: 'palace', draw: 'chamber', profile: 'palace', characters: 'starwell', inventory: 'chapel', shop: 'palace', mail: 'sky', friends: 'sky', settings: 'sky' };
 function hub(page) {
-  SCENE = null; if (page !== 'manor') spot = null;
-  music.play(['characters', 'inventory', 'shop'].includes(page) ? 'manor' : 'theme'); B = null; S = heir(); const s = S, pct = s ? (s.done ? 100 : Math.round(s.i / (STORY.length - 1) * 100)) : 0, h = s?.hero;
+  music.play(['characters', 'inventory', 'shop'].includes(page) ? 'manor' : page === 'battle' ? 'road' : 'theme'); B = null; S = heir(); const s = S, h = s?.hero;
   const V = {
-    home: () => `<div class="hero-fig">${RING()}${s ? ff(h) : `<div class="pair">${ff('sera')}${ff('caelum')}</div>`}</div><div class="start"><h1><img src="${ART.ui_logo}" alt="Greater Heavens"><i class="shine" style="--l:url('${new URL(ART.ui_logo, document.baseURI)}')"></i></h1>${s ? `<h2>${s.done ? 'Chapter I complete' : `Act ${s.act}: ${ACTS[s.act]}`}</h2>${s.goal && !s.done && !shut(s) ? `<p>${esc(s.goal)}</p>` : ''}${accBar(s)}` : '<h2>Chapter I: The Fallen House of Ermandor</h2><p>Two twins sleep beneath the manor. Tonight, one of them wakes.</p>'}${homeQuests(s)}</div>`,
-    quest: () => questPage(s), side: () => s ? sidePage(s) : qhead('side', 'Side Quests') + noHeir('Side quests appear once your heir is awake.'), manor: () => s ? manorPage(s) : qhead('manor', 'Manor') + noHeir('The manor opens once your heir is awake.'), places: () => s ? placesPage(s) : qhead('places', 'Places') + noHeir('Patrols and repairs open once your heir is awake.'),
-    profile: () => `<div class="tri"><div class="l"><p class="kick">Profile</p>${big(U.name)}<p class="goldt">${s ? `${esc(s.name)} Ermandor` : 'No heir yet'}</p>${idTag()}${rule()}${s ? accBar(s) + quad([['level', level(h), 'Heir level'], ['renown', s.ren, 'Renown'], ['people', s.roster.length - 1, 'Allies'], ['hammer', Object.values(s.rooms).reduce((a, b) => a + b, 0) + '<small> of 8</small>', 'Repairs']]) + rule() : '<p>You choose your heir once, at the start of the story.</p><div class="row"><button class="main" data-start>Start story</button></div>'}</div><div class="c">${RING()}${s ? artChar(h) : ''}</div><div class="r">${s ? `${head('Story')}<p class="lead">${where(s)}</p>${bar(pct)}${s.goal && !s.done ? `<p class="dim">${esc(s.goal)}</p>` : ''}${rule()}${head('Party')}<div class="plist">${s.party.map(r => `<div>${dia(artChar(r, FACE))}<span><b>${esc(first(r))}</b>Level ${level(r)}</span></div>`).join('')}</div>` : ''}</div></div>`,
+    home: () => `<div class="hero-fig">${RING()}${s ? ff(h) : `<div class="pair">${ff('sera')}${ff('caelum')}</div>`}</div><div class="start"><h1><img src="${ART.ui_logo}" alt="Greater Heavens"><i class="shine" style="--l:url('${new URL(ART.ui_logo, document.baseURI)}')"></i></h1><h2>Chapter I: The Creator and the First Hero</h2><p>${goalOf(s)}</p>${s ? accBar(s) : ''}${homeGrid(s)}</div>`,
+    story: () => storyPage(s), battle: () => s ? battlePage(s) : `<h2 class="ttl">Battle</h2>${noHeir('Battles open after the first cutscene.')}`, draw: () => s ? drawPage(s) : `<h2 class="ttl">Draw</h2>${noHeir('You can draw characters after the first cutscene.')}`,
+    profile: () => `<div class="tri"><div class="l"><p class="kick">Profile</p>${big(U.name)}<p class="goldt">${s ? esc(s.name) : 'No character yet'}</p>${idTag()}${rule()}${s ? accBar(s) + quad([['level', level(h), 'Level'], ['people', s.own.length, 'Characters'], ['damage', s.st.filter(k => FIGHTS[k].st).length + '<small> of 3</small>', 'Stages'], ['renown', s.rift, 'Rift floor']]) : '<p>You choose your own character once, at the start of the story.</p><div class="row"><button class="main" data-nav="story">Start the story</button></div>'}</div><div class="c">${RING()}${s ? artChar(h) : ''}</div><div class="r">${s ? `${head('Story')}<p class="lead">${where(s)}</p><p class="dim">${goalOf(s)}</p>${rule()}${head('Party')}<div class="plist">${s.party.map(r => `<div>${dia(artChar(r, FACE))}<span><b>${esc(first(r))}</b>Level ${level(r)}</span></div>`).join('')}</div>` : ''}</div></div>`,
     characters: () => s ? buildTab() : `<h2 class="ttl">Characters</h2>${noHeir('Your characters appear here once the story begins.')}`,
     inventory: () => s ? bagTab() : `<h2 class="ttl">Inventory</h2>${noHeir('Weapons and items you find are kept here.')}`,
-    shop: () => s ? `<div class="topline"><h2 class="ttl">Shop</h2>${purse()}</div>${shopTab()}` : `<h2 class="ttl">Shop</h2>${noHeir('The shop opens once your heir is awake.')}`,
+    shop: () => s ? `<div class="topline"><h2 class="ttl">Shop</h2>${purse()}</div>${shopTab()}` : `<h2 class="ttl">Shop</h2>${noHeir('The shop opens after the first cutscene.')}`,
     mail: mailPage, friends: friendsPage,
-    settings: () => `<h2 class="ttl">Settings</h2><div class="cols"><div class="box one">${head('Sound and text')}<label for="mvol">Music volume</label><input type="range" id="mvol" min="0" max="100" step="5" value="${SET.mon ? SET.music : 0}"><label for="vol">Effects volume</label><input type="range" id="vol" min="0" max="100" step="5" value="${SET.vol}"><span class="lab">Text speed</span><div class="row seg" id="spd">${[[1, 'Slow'], [2, 'Normal'], [5, 'Fast'], [999, 'Instant']].map(x => `<button data-v="${x[0]}" aria-pressed="${SET.speed === x[0]}">${x[1]}</button>`).join('')}</div><span class="lab">Battle effects and movement</span><div class="row seg" id="mot">${[[1, 'On'], [0, 'Reduced']].map(x => `<button data-v="${x[0]}" aria-pressed="${SET.fx === x[0]}">${x[1]}</button>`).join('')}</div>${heir() ? '<span class="lab">Cutscenes</span><div class="row"><button id="rw">Watch the opening</button></div>' : ''}</div>${API ? `<div class="box one">${head('Saving')}<p>Progress saves to your profile as you play.</p><div class="row"><button class="main" id="sv">Save now</button><button id="out">Sign out</button></div></div><form class="box one" id="cp" novalidate>${head('Change password')}<input type="text" name="username" autocomplete="username" value="${esc(U.name)}" hidden><label for="p0">Current password</label><input type="password" id="p0" autocomplete="current-password" maxlength="100"><label for="p1">New password, at least 8 characters</label><input type="password" id="p1" autocomplete="new-password" maxlength="100"><p id="ce" role="alert"></p><div class="row"><button>Change password</button></div></form><div class="box one">${head('Delete profile')}<p>Removes your profile, heir and progress for good.</p><div class="row"><button class="plain" id="del">Delete profile</button></div></div>` : `<div class="box one">${head('Profile')}<p>Saving to a profile, passwords and sign-out are on the live site.</p><div class="row"><button id="lv">Back to title</button></div></div>`}</div>`
+    settings: () => `<h2 class="ttl">Settings</h2><div class="cols"><div class="box one">${head('Sound and text')}<label for="mvol">Music volume</label><input type="range" id="mvol" min="0" max="100" step="5" value="${SET.mon ? SET.music : 0}"><label for="vol">Effects volume</label><input type="range" id="vol" min="0" max="100" step="5" value="${SET.vol}"><span class="lab">Text speed</span><div class="row seg" id="spd">${[[1, 'Slow'], [2, 'Normal'], [5, 'Fast'], [999, 'Instant']].map(x => `<button data-v="${x[0]}" aria-pressed="${SET.speed === x[0]}">${x[1]}</button>`).join('')}</div><span class="lab">Battle effects and movement</span><div class="row seg" id="mot">${[[1, 'On'], [0, 'Reduced']].map(x => `<button data-v="${x[0]}" aria-pressed="${SET.fx === x[0]}">${x[1]}</button>`).join('')}</div></div>${API ? `<div class="box one">${head('Saving')}<p>Progress saves to your profile as you play.</p><div class="row"><button class="main" id="sv">Save now</button><button id="out">Sign out</button></div></div><form class="box one" id="cp" novalidate>${head('Change password')}<input type="text" name="username" autocomplete="username" value="${esc(U.name)}" hidden><label for="p0">Current password</label><input type="password" id="p0" autocomplete="current-password" maxlength="100"><label for="p1">New password, at least 8 characters</label><input type="password" id="p1" autocomplete="new-password" maxlength="100"><p id="ce" role="alert"></p><div class="row"><button>Change password</button></div></form><div class="box one">${head('Delete profile')}<p>Removes your profile, characters and progress for good.</p><div class="row"><button class="plain" id="del">Delete profile</button></div></div>` : `<div class="box one">${head('Profile')}<p>Saving to a profile, passwords and sign-out are on the live site.</p><div class="row"><button id="lv">Back to title</button></div></div>`}</div>`
   };
-  app.innerHTML = `<section class="screen hub p-${page}">${page === 'home' ? artBg(s && s.bg !== 'heavens' ? s.bg : 'hall') : artBg({ profile: 'hall', characters: 'court', inventory: 'crypt', shop: 'hall', mail: 'chapel', friends: 'gate', settings: 'starwell', quest: 'heavens', side: 'chapel', manor: 'gate', places: 'lowmere' }[page])}<div class="velvet"></div><header><button class="brand" data-nav="home" aria-label="Main menu">${crest}</button><nav aria-label="Main menu">${NAV.map(([k, n, d]) => `<button data-nav="${k}" ${k === page ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${d}</svg>${n}</button>`).join('')}</nav><div class="who">${music.btn()}<span class="me"><i class="alv" title="Account level">${acc(s).l}</i><span>${esc(U.name)}</span></span></div></header><div class="pg" data-keep>${V[page]()}</div></section>`;
-  app.querySelectorAll('[data-nav]').forEach(b => b.onclick = () => { snd('click'); hub(b.dataset.nav); }); app.querySelectorAll('[data-start]').forEach(b => b.onclick = startStory);
-  if (s) wire(() => hub(page)); wireQuests(page);
-  wireSocial(page); if (page === 'settings') wireSettings(); if (page === 'home') menuLife(h, s && s.bg !== 'heavens' ? s.bg : 'hall');
+  app.innerHTML = `<section class="screen hub p-${page}">${artBg(PAGEBG[page])}<div class="velvet"></div><header><button class="brand" data-nav="home" aria-label="Main menu">${crest}</button><nav aria-label="Main menu">${NAV.map(([k, n, d]) => `<button data-nav="${k}" ${k === page ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${d}</svg>${n}</button>`).join('')}</nav><div class="who">${music.btn()}<span class="me"><i class="alv" title="Account level">${acc(s).l}</i><span>${esc(U.name)}</span></span></div></header><div class="pg" data-keep>${V[page]()}</div></section>`;
+  app.querySelectorAll('[data-nav]').forEach(b => b.onclick = () => { snd('click'); hub(b.dataset.nav); }); if (s) wire(() => hub(page)); wireGod(page);
+  wireSocial(page); if (page === 'settings') wireSettings(); if (page === 'home') menuLife(h, 'sylvarenne');
 }
-const startStory = () => { if (!U.name) return title(); const s = heir(); if (!s) return choose(); S = s; hist = []; snd('shield'); if (S.done) return ending(); step(); };
 function wireSettings() {
-  if ($('#rw')) $('#rw').onclick = () => { S = heir(); music.play('crypt'); const [a, b] = ['cup', 'awake'].map(k => STORY.find(n => n[0] === 'cut' && n[1] === k)), back = () => hub('settings'); cutscene('cup', a[2], () => cutscene('awake', b[2], back)); };
   $('#mvol').oninput = e => { SET.music = +e.target.value; SET.mon = SET.music ? 1 : 0; music.set(); };
   $('#vol').oninput = e => { SET.vol = +e.target.value; keepSet(); }; $('#vol').onchange = () => snd('heal');
   app.querySelectorAll('#spd button').forEach(b => b.onclick = () => { SET.speed = +b.dataset.v; keepSet(); hub('settings'); }); app.querySelectorAll('#mot button').forEach(b => b.onclick = () => { SET.fx = +b.dataset.v; keepSet(); hub('settings'); });
@@ -216,129 +180,41 @@ function wireSettings() {
   $('#sv').onclick = async () => { dirty = 1; toast(await cloud(1) ? 'Saved to your profile' : 'Could not save. Try again in a moment'); };
   $('#out').onclick = async () => { if (dirty && !await cloud(1)) return toast('Your last progress has not been saved yet. Try again'); try { await call('signout'); } catch (e) { return toast(e.message); } leave(); };
   $('#cp').onsubmit = async e => { e.preventDefault(); const b = $('#cp button'); $('#ce').textContent = ''; b.disabled = true; try { await call('password', { old: $('#p0').value, password: $('#p1').value }); $('#p0').value = $('#p1').value = ''; toast('Password changed. Other devices are signed out'); } catch (x) { $('#ce').textContent = x.message; } b.disabled = false; };
-  $('#del').onclick = () => { const d = modal('<h2>Delete your profile?</h2><p>Your profile, heir and progress are removed for good.</p><label for="dp">Password</label><input type="password" id="dp" autocomplete="current-password"><p id="de" role="alert"></p><div class="row"><button class="main" id="dy">Delete for good</button><button data-x>Keep it</button></div>'); $('#dy', d).onclick = async () => { try { await call('delete', { password: $('#dp', d).value }); leave(); toast('Profile deleted'); } catch (e) { $('#de', d).textContent = e.message; } }; };
+  $('#del').onclick = () => { const d = modal('<h2>Delete your profile?</h2><p>Your profile, characters and progress are removed for good.</p><label for="dp">Password</label><input type="password" id="dp" autocomplete="current-password"><p id="de" role="alert"></p><div class="row"><button class="main" id="dy">Delete for good</button><button data-x>Keep it</button></div>'); $('#dy', d).onclick = async () => { try { await call('delete', { password: $('#dp', d).value }); leave(); toast('Profile deleted'); } catch (e) { $('#de', d).textContent = e.message; } }; };
 }
-function choose() { // one heir per profile, for good
-  music.play('crypt');
+function choose(then) { // one per profile, for good
   let h = null; const sv = P.saves, two = Object.keys(sv).length > 1;
-  app.innerHTML = `<section class="screen scrolls">${artBg('crypt')}<div class="wrap"><h2>${two ? 'Which heir will you keep?' : 'Which twin wakes?'}</h2><p>${two ? 'Each profile now has one heir. Choose the one to continue with. The other save is closed.' : 'Choose carefully. This is your heir for good, and the other twin becomes part of the story.'}</p><div class="pick">${HEIRS.map(c => `<button data-h="${c}" aria-pressed="false"><div class="ph">${artChar(c, '0 30 400 480', 'xMidYMax meet')}</div><div class="tx"><h3>${CHARS[c].n}</h3><p>${c === 'caelum' ? 'Swordsman. Heavy blows on one enemy.' : 'Lance-caller. Strikes every enemy at once.'}</p>${sv[c] ? `<p style="color:var(--sky)">Level ${sv[c].lv[c] || 1}. ${where(sv[c])}</p>` : ''}</div></button>`).join('')}</div><div class="row">${two ? '' : '<label for="nm">First name</label><input type="text" id="nm" maxlength="16" style="max-width:230px" autocomplete="off">'}<button class="main" id="go" disabled>${two ? 'Keep this heir' : 'Open your eyes'}</button><button class="plain" id="bk">Back</button></div></div></section>`;
+  app.innerHTML = `<section class="screen scrolls">${artBg('palace')}<div class="wrap chz"><h2>${two ? 'Which character will you keep?' : 'Who are you in this world?'}</h2><p>${two ? 'Each profile has one character of its own. The other save is closed.' : 'You live in Sylvarenne, below the Ancient Tree. You have no title yet. Choose carefully, because you cannot change this later.'}</p><div class="pick">${HEIRS.map(c => `<button data-h="${c}" aria-pressed="false"><div class="ph">${artChar(c, '0 30 400 480', 'xMidYMax meet')}</div><div class="tx"><h3>${CHARS[c].n}</h3><p>${c === 'caelum' ? 'Fighter. Heavy blows on one enemy.' : 'Mage. Strikes every enemy at once.'}</p>${sv[c] ? `<p style="color:var(--sky)">Level ${sv[c].lv[c] || 1}</p>` : ''}</div></button>`).join('')}</div><div class="row">${two ? '' : '<label for="nm">Name</label><input type="text" id="nm" maxlength="16" style="max-width:230px" autocomplete="off">'}<button class="main" id="go" disabled>${two ? 'Keep this character' : 'Begin the story'}</button><button class="plain" id="bk">Back</button></div></div></section>`;
   let typed = 0; if ($('#nm')) $('#nm').oninput = () => typed = 1;
-  app.querySelectorAll('[data-h]').forEach(b => b.onclick = () => { h = b.dataset.h; snd('shield'); app.querySelectorAll('[data-h]').forEach(x => x.setAttribute('aria-pressed', x === b)); if ($('#nm') && !typed) $('#nm').value = CHARS[h].n.split(' ')[0]; $('#go').disabled = false; });
+  app.querySelectorAll('[data-h]').forEach(b => b.onclick = () => { h = b.dataset.h; snd('shield'); app.querySelectorAll('[data-h]').forEach(x => x.setAttribute('aria-pressed', x === b)); if ($('#nm') && !typed) $('#nm').value = CHARS[h].n; $('#go').disabled = false; });
   $('#bk').onclick = home;
   $('#go').onclick = () => {
-    const n = CHARS[h].n.split(' ')[0], name = $('#nm')?.value.trim() || sv[h]?.name || n;
-    const d = modal(`<div class="por sm">${artChar(h)}</div><h2>${two ? `Keep ${n}?` : `Wake ${n}?`}</h2><p>${two ? `${esc(sv[h].name)}, level ${sv[h].lv[h] || 1}, becomes your heir.` : `Your heir will be called ${esc(name)} Ermandor.`} You cannot change this later.</p><div class="row"><button class="main" id="yes">${two ? 'Keep' : 'Wake'} ${n}</button><button data-x>Go back</button></div>`);
-    $('#yes', d).onclick = () => { S = sv[h] || fresh(h, name); P.saves = { [h]: S }; P.hero = h; hist = []; save(); cloud(1); S.done ? ending() : step(); };
+    const name = $('#nm')?.value.trim() || sv[h]?.name || CHARS[h].n, d = modal(`<h2>${two ? 'Keep' : 'Play as'} ${esc(name)}?</h2><p>You cannot change this later.</p><div class="row"><button class="main" id="yes">Yes</button><button data-x>Go back</button></div>`);
+    $('#yes', d).onclick = () => { S = sv[h] || fresh(h, name); P.saves = { [h]: S }; P.hero = h; save(); cloud(1); then(); };
   };
-}
-
-/* story */
-const next = () => { S.i++; save(); step(); };
-const learn = w => { S.weapons.includes(w) || S.weapons.push(w); };
-const passes = o => !o || ((!o.if || S.flags[o.if]) && (!o.not || !S.flags[o.not]));
-function gain(e) {
-  const m = []; for (const k in e) {
-    const v = e[k], sign = v > 0 ? '+' : '';
-    if (k === 'gold') { S.gold = Math.max(0, S.gold + v); m.push(`${sign}${v} Gilt Crowns`); }
-    else if (k === 'light') { S.light += v; m.push(`+${v} Hourlight`); } else if (k === 'iron') { S.iron += v; m.push(`+${v} Star Iron`); }
-    else if (k === 'ren') { S.ren += v; m.push(`${sign}${v} renown`); }
-    else if (k === 'item') { S.items[v]++; m.push(ITEMS[v].n); }
-    else if (k === 'weapon') { learn(v); m.push(WEAPONS[v].n); }
-    else if (k === 'gear') { find(v); m.push(GEAR[v].n); }
-    else if (k === 'might') { S.might += v; m.push(`+${v} might in the next battle`); }
-    else S.flags[k] = v;
-  } if (m.length) toast(m.join(', '));
-}
-function stage(inner, sp) {
-  const V = SCENE || S, L = S.hero, R = V.right, a = (id, s) => { const o = own(id); return `<div class="act ${s} ${sp === id ? '' : 'off'} ${o && !o.cut ? 'framed' : ''} ${s === 'r' && FLIP.includes(id) ? 'flip' : ''}">${artChar(id)}</div>`; };
-  app.innerHTML = `<section class="screen">${artBg(V.bg)}${SCENE || S.bg !== 'heavens' ? a(L, 'l') + (R && R !== L ? a(R, 'r') : '') : ''}<div class="topbar">${V.goal ? `<div class="goal">${esc(V.goal)}</div>` : ''}${music.btn()}<button class="plain" id="log">History</button><button class="plain" id="skip">Skip</button>${SCENE ? '' : '<button class="plain" id="pty">Party</button>'}<button class="plain" id="menu">Menu</button></div>${inner}</section>`;
-  $('#menu').onclick = () => { persist(); cloud(); home(); }; if ($('#pty')) $('#pty').onclick = () => house('Your party', 'build', 1); $('#log').onclick = () => modal(`<h2>History</h2>${hist.slice(-60).map(h => `<p>${h[0] ? `<b>${esc(h[0])}:</b> ` : ''}${esc(h[1])}</p>`).join('') || '<p>Nothing yet.</p>'}<button class="main" data-x>Close</button>`);
-  $('#skip').onclick = () => { if (SCENE) return SCENE.skip(); while (STORY[S.i + 1] && !shut(S) && ['say', 'bg', 'join', 'give', 'act', 'goal', 'cut'].includes(STORY[S.i][0])) { act(STORY[S.i]); S.i++; } save(); step(); };
-}
-const heard = (id, t) => { const w = id ? who(id) : ''; hist.push([w ? nameOf(w) : '', fill(t)]); const V = SCENE || S; if (w[0] === '@') V.right = null; else if (w && w !== S.hero) V.right = w; };
-function act(n) { // state changes that also happen when skipping
-  if (n[0] === 'bg') { S.bg = n[1]; S.right = null; }
-  if (n[0] === 'act' && S.act !== n[1]) { S.act = n[1]; S.goal = ''; dirty = 1; cloud(1); }
-  if (n[0] === 'goal') S.goal = n[1];
-  if (n[0] === 'say' && passes(n[3])) heard(n[1], n[2]);
-  if (n[0] === 'cut') n[2].forEach(f => hist.push(['', fill(f.t)]));
-  if (n[0] === 'join' && !S.roster.includes(n[1])) { const h = n[1]; S.roster.push(h); toast(`${CHARS[h].n} will help you in quest battles`); }
-  if (n[0] === 'give') { learn(n[1]); S.wlv[n[1]] = Math.max(S.wlv[n[1]] || 0, S.wlv[S.equip[S.hero]] || 0); S.equip[S.hero] = n[1]; toast(`${WEAPONS[n[1]].n} equipped`); }
-}
-function say(id, text, cb) {
-  const t = fill(text), sp = id ? who(id) : '';
-  stage(`<div class="talk" role="button" tabindex="0">${sp ? `<div class="who">${esc(nameOf(sp))}</div>` : ''}<p class="${sp ? '' : 'nar'}"></p><div class="nx">Tap to continue</div></div>`, sp);
-  const p = $('.talk p'), box = $('.talk'); let n = SET.speed > 99 ? t.length : 0; p.setAttribute('aria-label', t);
-  const tm = setInterval(() => { n += SET.speed; p.textContent = t.slice(0, n); if (n >= t.length) clearInterval(tm); }, 22); p.textContent = t.slice(0, n);
-  const adv = () => { if (n < t.length) { n = t.length; p.textContent = t; clearInterval(tm); } else { clearInterval(tm); snd('click'); cb(); } };
-  box.onclick = adv; box.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); adv(); } }; box.focus({ preventScroll: true });
-}
-const sayAll = (lines, done, k = 0) => k < lines.length ? (heard(...lines[k]), say(...lines[k], () => sayAll(lines, done, k + 1))) : done();
-const panel = (prompt, opts) => { stage(`<div class="talk" style="cursor:default"><p class="nar" style="min-height:0">${esc(fill(prompt))}</p><div class="opts">${opts.map((o, i) => `<button data-o="${i}" class="${o[1] || ''}" ${o[2] ? 'disabled' : ''}>${esc(fill(o[0]))}</button>`).join('')}</div></div>`, S.hero); };
-const onPick = f => app.querySelectorAll('[data-o]').forEach(b => b.onclick = () => f(+b.dataset.o));
-function cutscene(id, frames, done, plain) {
-  if (FILM.has(id) && SPEED === 1 && !plain) return FILM.play(id, frames, done, () => cutscene(id, frames, done, 1));
-  const art = own(`cut_${id}_${S.hero}`) || own('cut_' + id); let k = -1, busy = 0;
-  app.innerHTML = `<section class="screen cs"><div class="film"></div><div class="lb"></div><p class="cap" role="button" tabindex="0"></p><button class="plain" id="sk">Skip</button></section>`;
-  const film = $('.film'), cap = $('.cap');
-  const show = () => {
-    if (busy) return; if (++k >= frames.length) return done(); const f = frames[k]; busy = 1; setTimeout(() => busy = 0, 350 * SPEED);
-    const d = document.createElement('div'); d.className = 'shot ' + (f.move || 'in'); d.innerHTML = art ? `<div class="bg">${im(art)}</div>` : artBg(f.bg) + (f.who || []).map(w => `<div class="fig">${artChar(who(w))}</div>`).join(''); film.append(d); while (film.children.length > 2) film.firstChild.remove();
-    cap.classList.remove('on'); void cap.offsetWidth; cap.textContent = fill(f.t); cap.classList.add('on'); snd(f.fx || (k ? 'click' : 'heal')); if (f.fx && f.fx !== 'ult') { const m = muted; muted = true; fx(f.fx, [film]); muted = m; } if (f.fx === 'ult') fx('ult', [film]);
-  };
-  $('.cs').onclick = show; cap.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); show(); } }; $('#sk').onclick = e => { e.stopPropagation(); done(); }; show(); cap.focus({ preventScroll: true });
-}
-function step() {
-  SCENE = null; const n = STORY[S.i]; if (!n) return home(); const k = n[0]; if (shut(S)) { music.play('theme'); return gateScreen(n[1]); } if (k !== 'battle' && k !== 'house' && k !== 'end') music.scene(S.i);
-  if (k === 'say' && !passes(n[3])) return next();
-  act(n);
-  if (['bg', 'join', 'goal'].includes(k)) return next();
-  if (k === 'give') { const w = n[1]; stage(`<button class="found"><span class="ic">${artIcon(w)}</span><h2>${WEAPONS[w].n}</h2><p>${wText(w)}</p><p class="dim">Tap to take it</p></button>`, S.hero); snd('ult'); $('.found').onclick = next; return; }
-  if (k === 'act' && n[1] === 1) FILM.load('cup').catch(() => { }).then(() => FILM.load('awake').catch(() => { }));
-  if (k === 'act') { app.innerHTML = `<section class="screen">${artBg('heavens')}<button class="chap" style="border:0;border-radius:0;width:100%">${crest}<p class="t" style="font-size:26px;color:var(--gilt)">Chapter I, Act ${n[1]}</p><h2>${n[2]}</h2>${n[3] ? `<p class="epi">${n[3]}</p>` : ''}<p class="dim">Tap to begin</p></button></section>`; $('.chap').onclick = next; return; }
-  if (k === 'cut') return cutscene(n[1], n[2], next);
-  if (k === 'say') return say(n[1], n[2], next);
-  if (k === 'choice') { panel(n[1], n[2]. map(o => [o[0]])); return onPick(i => { const o = n[2][i]; gain(o[1]); hist.push([S.name, fill(o[0])]); S.i++; save(); sayAll(o[2], step); }); }
-  if (k === 'ask') { // visit the options in any order; n[4] of them are needed before moving on
-    const seen = S.asked[n[2]] ||= [], full = seen.length >= n[4];
-    panel(n[1] + (full ? '' : ` (${seen.length} of ${n[4]})`), [...n[3].map((o, i) => [o[0], seen.includes(i) ? 'seen' : '', seen.includes(i) || full]), ...(full ? [[n[5], 'main']] : [])]);
-    return onPick(i => { if (i >= n[3].length) return next(); const o = n[3][i]; hist.push([S.name, fill(o[0])]); sayAll(o[1], () => { seen.push(i); if (o[2]) { S.flags[o[2]] = 1; S.ren++; toast(`You grew closer to ${o[0].split(/[ ,]/)[0]}`); } save(); step(); }); });
-  }
-  if (k === 'quiz') { panel(n[1], n[2].map(o => [o[0]])); return onPick(i => { const o = n[2][i]; hist.push([S.name, fill(o[0])]); sayAll(o[2], () => { if (o[1]) { S.ren++; S.light += 30; toast('Well reasoned. +1 renown, +30 Hourlight'); return next(); } S.ren--; toast('That did not help. -1 renown'); save(); step(); }); }); }
-  if (k === 'battle') return battle(n[1]);
-  if (k === 'house') return house(n[1], 'build');
-  if (k === 'end') return ending();
 }
 function modal(html, cls = '') { const d = document.createElement('div'); d.className = 'over ' + cls; d.innerHTML = `<div>${html}</div>`; app.append(d); d.querySelectorAll('[data-x]').forEach(b => b.onclick = () => d.remove()); return d; }
-function ending() {
-  music.play('dawn');
-  if (!S.done) { S.done = 1; save(); cloud(1); } const r = S.ren, t = r >= 18 ? 'In Lowmere they are already naming children after you.' : r >= 11 ? 'People in the valley say your name out loud again.' : 'The name of Ermandor is restored. Trust will take longer.', lv = Object.values(S.rooms).reduce((a, b) => a + b, 0), f = S.flags;
-  const was = [f.marta && 'You raised a pillar between Marta Harrow and the Baron.', f.buried && 'Osric lies in the family crypt. He would say it was too great an honor.', f.tea && 'You drank the last cup Osric poured.', f.told && 'You told Maelis the truth before anyone else could.', f.hid && 'You hid what your mother did from Maelis, and she stood by you anyway.', f.end_together && 'You raised the pillars together, the way you once held up the kitchen.', f.end_osric && 'You raised the pillars for Osric.', f.end_defy && 'You let the hungry gods see who they tried to eat.'].filter(Boolean);
-  app.innerHTML = `<section class="screen scrolls">${artBg('heavens')}<div class="wrap" style="max-width:760px;display:grid;gap:18px;background:#180409d9;min-height:100%;align-content:center">${crest}<h2>The vitality returns to the realm</h2><p>${t}</p>${was.map(x => `<p>${x}</p>`).join('')}<p class="dim">${esc(S.name)}, level ${level(S.hero)}. ${r} renown, ${lv} of 8 repairs.</p><h3>Chapter II: The Climb</h3><p>${twin()} is still standing at the door between the realms, and the hungry gods are looking for a way in. Help the heroes of the realm ascend, and build one pillar tall enough to reach ${other() === 'sera' ? 'her' : 'him'}.</p><div class="row"><button class="main" id="a">Main menu</button><button id="b">Keep building your party</button><button id="c">Replay Chapter I</button></div></div></section>`;
-  $('#a').onclick = home; $('#b').onclick = () => hub('characters'); $('#c').onclick = () => { const d = modal('<h2>Replay Chapter I?</h2><p>The story starts again from the first night. Your heir, levels, equipment and allies are kept.</p><div class="row"><button class="main" id="ry">Replay</button><button data-x>Not now</button></div>'); $('#ry', d).onclick = () => { Object.assign(S, { i: 0, act: 1, done: 0, flags: {}, asked: {}, goal: '', right: null, bg: 'heavens', might: 0 }); hist = []; save(); cloud(1); step(); }; };
-}
-
 /* battle */
-const ALLYX = { rowan: 'unbroken', lyra: 'sanctuary', wren: 'phoenix' }, deckOf = h => [...DECKS[h], ...(owned(h) ? S.learned[h] || [] : level(h) >= 7 && ALLYX[h] ? [ALLYX[h]] : [])];
+const deckOf = h => [...DECKS[h], ...(S.learned[h] || [])];
 function value(e, h) { // numbers after weapons, rooms and might
-  if (e.k === 'dmg') return e.v + stat(h, 'dmg') + S.rooms.forge + (B?.might || 0);
+  if (e.k === 'dmg') return e.v + stat(h, 'dmg') + (B?.might || 0);
   if (e.k === 'heal') return e.v + stat(h, 'heal'); if (e.k === 'ward') return e.v + stat(h, 'wp'); if (e.k === 'burn') return e.v + stat(h, 'burn'); return e.v;
 }
-const describe = (id, h) => CARDS[id].e.map(e => { const v = value(e, h); return ({ dmg: `${v} damage${e.h ? ` ${e.h} times` : ''}${e.all ? ' to all' : ''}`, ward: `${v} ward`, heal: e.all ? `Heal all ${v}` : `Heal the weakest ${v}`, burn: `${v} burn${e.all ? ' to all' : ''}`, mark: `Exposed ${v}`, weak: `Weaken ${v}`, draw: `Draw ${v}`, en: `+${v} resolve`, yr: `Pillar +${v}%`, might: `+${v} might` })[e.k]; }).join('. ') + '.';
-const cardHtml = (c, i, o = {}) => { const C = CARDS[c.id]; return `<button class="card ${o.sel ? 'sel' : ''} ${o.deal ? 'deal' : ''}" data-c="${i}" style="--c:${CHARS[c.h].col};--d:${i * 70}ms" ${o.off ? 'disabled' : ''}><div class="ar">${artCard(c.id)}</div><span class="co" title="Resolve cost">${C.c}</span><span class="fr"></span><div class="cx"><div class="cn">${C.n}</div><div class="ct">${describe(c.id, c.h)}</div><div class="cw">${esc(nameOf(c.h).split(' ').pop() === 'Ermandor' ? S.name : nameOf(c.h).split(' ')[0])}</div></div></button>`; };
+const describe = (id, h) => CARDS[id].e.map(e => { const v = value(e, h); return ({ dmg: `${v} damage${e.h ? ` ${e.h} times` : ''}${e.all ? ' to all' : ''}`, ward: `${v} ward`, heal: e.all ? `Heal all ${v}` : `Heal the weakest ${v}`, burn: `${v} burn${e.all ? ' to all' : ''}`, mark: `Exposed ${v}`, weak: `Weaken ${v}`, draw: `Draw ${v}`, en: `+${v} resolve`, yr: `Light +${v}%`, might: `+${v} might` })[e.k]; }).join('. ') + '.';
+const cardHtml = (c, i, o = {}) => { const C = CARDS[c.id]; return `<button class="card ${o.sel ? 'sel' : ''} ${o.deal ? 'deal' : ''}" data-c="${i}" style="--c:${CHARS[c.h].col};--d:${i * 70}ms" ${o.off ? 'disabled' : ''}><div class="ar">${artCard(c.id)}</div><span class="co" title="Resolve cost">${C.c}</span><span class="fr"></span><div class="cx"><div class="cn">${C.n}</div><div class="ct">${describe(c.id, c.h)}</div><div class="cw">${esc(first(c.h))}</div></div></button>`; };
 const meta = f => FOES[f.id].c || f.id, foeName = f => FOES[f.id].n || CHARS[f.id].n;
+const foeHp = (f, F, T) => Math.round(FOES[f].hp * (F.k || 1) * [1, 1.35, 1.65][T.length - 1]); // enemies last longer against a larger party
 function battle(id, back, lost) {
   const F = FIGHTS[id], T = team(id); music.battle(id); B = { id, heroes: T.map(id => ({ id })) };
-  B = { id, back, lost, bound: {}, turn: 0, en: 3, ward: 0, might: S.might + total('might'), years: S.rooms.observatory * 15 + total('yr'), draw: shuffle(T.flatMap(h => deckOf(h).map(id => ({ id, h })))), hand: [], disc: [], sel: null, busy: 1, phase: 1, bag: { ...S.items },
-    heroes: T.map(h => ({ id: h, hp: maxHp(h), max: maxHp(h), ally: !owned(h) })), foes: F.f.map((f, i) => ({ id: f, hp: FOES[f].hp, max: FOES[f].hp, ward: 0, str: 0, burn: 0, mark: 0, weak: 0, at: i })) };
-  if (id === 'malrec' && S.ren >= 9) { B.foes[0].hp = Math.round(B.foes[0].max * .88); setTimeout(() => toast('Your renown has turned the Peers. Malrec starts weakened.'), 900 * SPEED); }
+  B = { id, back, lost, bound: {}, turn: 0, en: 3, ward: 0, might: total('might'), years: Math.min(60, total('yr')), draw: shuffle(T.flatMap(h => deckOf(h).map(id => ({ id, h })))), hand: [], disc: [], sel: null, busy: 1, phase: 1, bag: { ...S.items },
+    heroes: T.map(h => ({ id: h, hp: maxHp(h), max: maxHp(h), ally: 0 })), foes: F.f.map((f, i) => ({ id: f, k: F.k || 1, hp: foeHp(f, F, T), max: foeHp(f, F, T), ward: 0, str: 0, burn: 0, mark: 0, weak: 0, at: i })) };
   app.innerHTML = `<section class="screen">${artBg(F.bg)}<div class="bt"></div></section>`; return playerTurn();
 }
 const alive = a => a.filter(u => u.hp > 0);
 const hEl = i => app.querySelector(`[data-hero="${i}"]`), fEl = i => app.querySelector(`[data-foe="${i}"] .pic`);
 const foeMove = f => { const m = FOES[f.id].m; return m[f.at % m.length]; };
-const foeDmg = (f, m) => Math.round((m.v + f.str) * (f.weak ? .7 : 1));
-function intent(f) { const m = foeMove(f), t = B.heroes[f.tgt]; const to = m.all ? 'everyone' : t ? nameOf(t.id).split(' ')[0] : ''; return `<b>${m.n}</b>${({ atk: () => `${foeDmg(f, m)}${m.h ? ` × ${m.h}` : ''} to ${esc(to)}`, drain: () => `${foeDmg(f, m)} to ${esc(to)}, heals itself`, ward: () => `Gains ${m.v} ward`, str: () => `Gains ${m.v} strength`, bind: () => `Silences ${esc(to)} for a turn`, steal: () => `Cracks your pillar by ${m.v}%` })[m.k]()}`; }
+const foeDmg = (f, m) => Math.round((m.v * (1 + (f.k - 1) * 1.05) + f.str) * (f.weak ? .7 : 1));
+function intent(f) { const m = foeMove(f), t = B.heroes[f.tgt]; const to = m.all ? 'everyone' : t ? nameOf(t.id).split(' ')[0] : ''; return `<b>${m.n}</b>${({ atk: () => `${foeDmg(f, m)}${m.h ? ` × ${m.h}` : ''} to ${esc(to)}`, drain: () => `${foeDmg(f, m)} to ${esc(to)}, heals itself`, ward: () => `Gains ${m.v} ward`, str: () => `Gains ${m.v} strength`, bind: () => `Silences ${esc(to)} for a turn`, steal: () => `Dims the Light by ${m.v}%` })[m.k]()}`; }
 function draw() {
   const st = u => [u.ward && `Ward ${u.ward}`, u.str && `Strength ${u.str}`, u.burn && `Burn ${u.burn}`, u.mark && `Exposed ${u.mark}`, u.weak && `Weak ${u.weak}`].filter(Boolean).map(t => `<span>${t}</span>`).join('');
   const bar = u => `<div class="bar"><i style="width:${Math.max(0, u.hp / u.max * 100)}%"></i><b>${Math.max(0, u.hp)} / ${u.max}</b></div>`;
@@ -352,12 +228,12 @@ function draw() {
     B.foes.forEach((f, i) => { const e = app.querySelector(`[data-foe="${i}"]`); e.classList.toggle('down', f.hp <= 0); $('.bar', e).outerHTML = bar(f); $('.st', e).innerHTML = st(f); $('.intent', e).innerHTML = f.hp > 0 ? intent(f) : ''; });
   }
   $('.field').classList.toggle('aim', B.sel != null);
-  $('.ctl').innerHTML = `<div class="pips" title="Resolve: what skills cost"><svg viewBox="0 0 100 100"><path d="${star(50, 50, 48)}" fill="#dcb76e"/></svg><span>${B.en} resolve</span>${B.ward ? `<span style="color:var(--sky)">${B.ward} ward</span>` : ''}${B.might ? `<span style="color:var(--gilt)">${B.might} might</span>` : ''}</div><button class="years ${full ? 'full' : ''}" id="ult" ${full && !B.busy ? '' : 'disabled'}><i style="width:${Math.min(100, B.years)}%"></i><b>${full ? 'Raise the Heavenly Pillar' : `Pillar ${Math.min(100, B.years)}%`}</b></button><div class="end row"><div class="pile" title="Cards left to draw" aria-label="${B.draw.length} cards left to draw"><b>${B.draw.length}</b></div><div class="items">${Object.keys(ITEMS).map(k => `<button data-item="${k}" aria-label="${ITEMS[k].n}: ${ITEMS[k].t}" title="${ITEMS[k].n}: ${ITEMS[k].t}" ${S.items[k] && !B.busy ? '' : 'disabled'}>${artIcon(k)}<b>${S.items[k]}</b></button>`).join('')}</div><button class="main" id="endt" ${B.busy ? 'disabled' : ''}>End turn</button></div>${B.turn === 1 && F.tip ? `<div class="tip" style="grid-column:1/-1">${F.tip}</div>` : ''}`;
+  $('.ctl').innerHTML = `<div class="pips" title="Resolve: what skills cost"><svg viewBox="0 0 100 100"><path d="${star(50, 50, 48)}" fill="#dcb76e"/></svg><span>${B.en} resolve</span>${B.ward ? `<span style="color:var(--sky)">${B.ward} ward</span>` : ''}${B.might ? `<span style="color:var(--gilt)">${B.might} might</span>` : ''}</div><button class="years ${full ? 'full' : ''}" id="ult" ${full && !B.busy ? '' : 'disabled'}><i style="width:${Math.min(100, B.years)}%"></i><b>${full ? 'Call the Waypoint\'s Light' : `Light ${Math.min(100, B.years)}%`}</b></button><div class="end row"><div class="pile" title="Cards left to draw" aria-label="${B.draw.length} cards left to draw"><b>${B.draw.length}</b></div><div class="items">${Object.keys(ITEMS).map(k => `<button data-item="${k}" aria-label="${ITEMS[k].n}: ${ITEMS[k].t}" title="${ITEMS[k].n}: ${ITEMS[k].t}" ${S.items[k] && !B.busy ? '' : 'disabled'}>${artIcon(k)}<b>${S.items[k]}</b></button>`).join('')}</div><button class="main" id="endt" ${B.busy ? 'disabled' : ''}>End turn</button></div>${B.turn === 1 && F.tip ? `<div class="tip" style="grid-column:1/-1">${F.tip}</div>` : ''}`;
   const hand = $('.hand'); hand.innerHTML = B.hand.map((c, i) => cardHtml(c, i, { sel: B.sel === i, deal: !c.dealt, off: B.busy || CARDS[c.id].c > B.en || !able(c) })).join(''); hand.scrollLeft = sc; B.hand.forEach(c => c.dealt = 1);
   hand.querySelectorAll('[data-c]').forEach(b => b.onclick = () => choosecard(+b.dataset.c));
   app.querySelectorAll('[data-foe]').forEach(b => b.onclick = () => { const f = B.foes[b.dataset.foe]; if (B.sel != null && !B.busy && f.hp > 0) play(B.sel, f); });
   app.querySelectorAll('[data-item]').forEach(b => b.onclick = () => useItem(b.dataset.item));
-  $('#endt').onclick = endTurn; $('#ult').onclick = ult; $('#quit').onclick = B.lost || B.back || home; $('#how').onclick = () => modal(HOW);
+  $('#endt').onclick = endTurn; $('#ult').onclick = ult; $('#quit').onclick = B.back; $('#how').onclick = () => modal(HOW);
 }
 const able = c => { const i = B.heroes.findIndex(h => h.id === c.h); return B.heroes[i].hp > 0 && !B.bound[i]; };
 const needsAim = id => CARDS[id].e.some(e => ['dmg', 'burn', 'mark', 'weak'].includes(e.k) && !e.all);
@@ -387,13 +263,10 @@ async function play(i, f) {
   B.years = Math.min(100, B.years + 5); B.disc.push(c); return after();
 }
 const weakest = () => alive(B.heroes).sort((a, b) => a.hp / a.max - b.hp / b.max)[0];
-async function after() { const m = B; if (await changed()) return; if (B !== m) return; if (!alive(B.foes).length) return win(); B.busy = 0; draw(); }
-async function changed() { // second phase of the Duke
-  const f = B.foes[0]; if (f.id !== 'malrec2' || B.phase > 1 || f.hp > f.max / 2 || f.hp <= 0) return; B.phase = 2; f.str += 2; f.ward += 15; f.burn = f.mark = f.weak = 0; f.at = 1; draw(); banner2('He drinks the valley'); await fx('shadow', [fEl(0)]); await wait(700);
-}
+async function after() { if (!B) return; if (!alive(B.foes).length) return win(); B.busy = 0; draw(); }
 async function ult() {
-  if (B.busy || B.years < 100) return; const m = B; B.busy = 1; B.years = 0; B.sel = null; draw(); banner2('Heavenly Pillar');
-  await fx('ult', alive(B.foes).map(f => fEl(B.foes.indexOf(f)))); if (B !== m) return; const v = (S.hero === 'caelum' ? 42 : 32) + B.might * 2 + S.rooms.forge * 2; alive(B.foes).forEach(f => hit(f, v)); if (S.hero === 'sera') alive(B.heroes).forEach(h => mend(h, 12)); await wait(400); return after();
+  if (B.busy || B.years < 100) return; const m = B; B.busy = 1; B.years = 0; B.sel = null; draw(); banner2('Waypoint\'s Light');
+  await fx('ult', alive(B.foes).map(f => fEl(B.foes.indexOf(f)))); if (B !== m) return; const v = (S.hero === 'caelum' ? 42 : 32) + B.might * 2 * 2; alive(B.foes).forEach(f => hit(f, v)); if (S.hero === 'sera') alive(B.heroes).forEach(h => mend(h, 12)); await wait(400); return after();
 }
 async function useItem(k) {
   if (B.busy || !S.items[k]) return; const m = B; B.busy = 1; S.items[k]--; draw(); await fx(ITEMS[k].fx, k === 'phial' ? alive(B.foes).map(f => fEl(B.foes.indexOf(f))) : k === 'elixir' ? alive(B.heroes).map(h => hEl(B.heroes.indexOf(h))) : [$('.pips')], $('.items')); if (B !== m) return;
@@ -401,89 +274,57 @@ async function useItem(k) {
 }
 function banner2(t) { if (!SPEED) return; const d = document.createElement('div'); d.className = 'turn t'; d.textContent = t; app.append(d); setTimeout(() => d.remove(), 1000); }
 const aimFoes = () => alive(B.foes).forEach(f => { const h = B.heroes.map((x, i) => x.hp > 0 ? (CLASS[x.id] === 'knight' ? [i, i] : [i]) : []).flat(); f.tgt = pick(h); });
-function playerTurn() { B.turn++; B.en = 3; B.ward = B.turn === 1 ? S.rooms.walls * 5 + total('ward') : 0; take(5 + (B.turn === 1 ? total('first') : 0)); aimFoes(); B.busy = 0; draw(); }
+function playerTurn() { B.turn++; B.en = 3; B.ward = B.turn === 1 ? total('ward') : 0; take(5 + (B.turn === 1 ? total('first') : 0)); aimFoes(); B.busy = 0; draw(); }
 async function endTurn() {
   if (B.busy) return; const m = B; B.busy = 1; B.sel = null; B.bound = {}; B.disc.push(...B.hand); B.hand = []; draw(); await wait(250);
   for (const f of alive(B.foes)) {
     const el = fEl(B.foes.indexOf(f)); f.ward = 0;
-    if (f.burn) { await fx('fire', [el], el); if (B !== m) return; f.hp -= f.burn; num(el, String(f.burn), '#ff9a4d'); f.burn = Math.max(0, f.burn - 2); draw(); if (f.hp <= 0) continue; if (await changed()) return; if (B !== m) return; }
+    if (f.burn) { await fx('fire', [el], el); if (B !== m) return; f.hp -= f.burn; num(el, String(f.burn), '#ff9a4d'); f.burn = Math.max(0, f.burn - 2); draw(); if (f.hp <= 0) continue; }
     const mv = foeMove(f);
     if (mv.k === 'bind') { if (!(B.heroes[f.tgt]?.hp > 0)) f.tgt = B.heroes.indexOf(alive(B.heroes)[0]); if (alive(B.heroes).length > 1) B.bound[f.tgt] = 1; const e = hEl(f.tgt); await fx('shadow', [e], el); if (B !== m) return; num(e, B.bound[f.tgt] ? 'Silenced' : 'Resisted', '#e0c2ff'); }
     if (mv.k === 'atk' || mv.k === 'drain') for (let k = 0; k < (mv.h || 1); k++) {
       if (!alive(B.heroes).length) break; if (!(B.heroes[f.tgt]?.hp > 0)) f.tgt = B.heroes.indexOf(alive(B.heroes)[0]);
-      const T = mv.all ? alive(B.heroes) : [B.heroes[f.tgt]], dark = ['mourner', 'malrec'].includes(meta(f)); await fx(dark ? 'shadow' : f.id === 'wren' ? 'fire' : 'claw', T.map(h => hEl(B.heroes.indexOf(h))), el); if (B !== m) return;
+      const T = mv.all ? alive(B.heroes) : [B.heroes[f.tgt]], dark = ['mourner'].includes(meta(f)); await fx(dark ? 'shadow' : 'claw', T.map(h => hEl(B.heroes.indexOf(h))), el); if (B !== m) return;
       for (const h of T) { const v = foeDmg(f, mv), w = Math.min(B.ward, v); B.ward -= w; h.hp -= v - w; const e = hEl(B.heroes.indexOf(h)); num(e, v - w ? '-' + (v - w) : 'Blocked', v - w ? '#ff8f8f' : '#dcb76e'); shake(e); if (mv.k === 'drain' && v > w) { f.hp = Math.min(f.max, f.hp + v - w); num(el, '+' + (v - w), '#c99bff'); } }
       draw();
     }
-    if (mv.k === 'ward') { f.ward = mv.v; await fx('shield', [el]); } if (mv.k === 'str') { f.str += mv.v; await fx('shadow', [el]); } if (mv.k === 'steal') { const s = Math.min(B.years, mv.v); B.years -= s; await fx('clock', [el]); num(el, `Pillar -${s}%`, '#8fd8ee'); }
+    if (mv.k === 'ward') { f.ward = mv.v; await fx('shield', [el]); } if (mv.k === 'str') { f.str += mv.v; await fx('shadow', [el]); } if (mv.k === 'steal') { const s = Math.min(B.years, mv.v); B.years -= s; await fx('clock', [el]); num(el, `Light -${s}%`, '#8fd8ee'); }
     if (B !== m) return; f.at++; f.weak = Math.max(0, f.weak - 1); f.mark = Math.max(0, f.mark - 1); draw(); await wait(380); if (B !== m) return;
     if (!alive(B.heroes).length) return lose();
   }
   if (!alive(B.foes).length) return win(); playerTurn();
 }
 function lose() {
-  const { back, id, lost } = B;
-  S.items = B.bag;
+  const { back, id } = B; S.items = B.bag; save();
   if (!SPEED) return GH.over = 'lose'; music.sting('fall', 'sorrow', 9500);
-  const d = modal(`<h2>The house goes dark</h2><p>Rowan drags you clear. Nothing you own was lost. Raise your levels, choose talents or improve your equipment, then try again.</p><div class="row"><button class="main" id="rt">Try again</button><button id="hs">Prepare at the house</button></div>`); $('#rt', d).onclick = () => battle(B.id); $('#hs', d).onclick = () => house('Gather yourselves', 'build', 1); if (back) { $('#rt', d).onclick = () => battle(id, back, lost); $('#hs', d).onclick = lost || back; if (lost) $('#hs', d).textContent = 'Leave the quest'; }
+  const d = modal(`<h2>You were driven back</h2><p>You lost nothing. Raise your levels, improve your equipment or draw new characters, then try again.</p><div class="row"><button class="main" id="rt">Try again</button><button data-to="characters">Characters</button><button data-to="draw">Draw</button><button id="hs">Leave</button></div>`); $('#rt', d).onclick = () => battle(id, back); $('#hs', d).onclick = back; d.querySelectorAll('[data-to]').forEach(b => b.onclick = () => hub(b.dataset.to));
 }
-const HOW = `<h2>How to play</h2>${[['Resolve', 'You have 3 each turn. The number on a skill is its cost.'], ['Ward', 'Absorbs damage for the whole party until your next turn.'], ['Heavenly Pillar', 'Every skill fills the blue bar by 5%. At 100%, tap it to bring a pillar down on every enemy.'], ['Burn', 'Damages the enemy before it acts, then fades by 2.'], ['Exposed', 'The enemy takes half again as much damage.'], ['Weak', 'The enemy deals 30% less damage.'], ['Might', 'Added to every attack for the rest of the battle.'], ['Silenced', 'That character cannot use skills this turn.'], ['Allies', 'In quest battles, friends from the story fight beside you with their own equipment. On patrol, only your own characters fight.']].map(h => `<p><b>${h[0]}.</b> ${h[1]}</p>`).join('')}<button class="main" data-x>Back to the battle</button>`;
+const HOW = `<h2>How to play</h2>${[['Resolve', 'You have 3 each turn. The number on a skill is its cost.'], ['Ward', 'Absorbs damage for the whole party until your next turn.'], ['Waypoint\'s Light', 'Every skill fills the blue bar by 5%. At 100%, tap it to bring the light down on every enemy.'], ['Burn', 'Damages the enemy before it acts, then fades by 2.'], ['Exposed', 'The enemy takes half again as much damage.'], ['Weak', 'The enemy deals 30% less damage.'], ['Might', 'Added to every attack for the rest of the battle.'], ['Silenced', 'That character cannot use skills this turn.']].map(h => `<p><b>${h[0]}.</b> ${h[1]}</p>`).join('')}<button class="main" data-x>Back to the battle</button>`;
 function win() {
-  const F = FIGHTS[B.id], back = B.back; S.gold += F.gold; S.light += F.light; S.iron += F.iron; S.xp += F.xp || 0; if (!F.patrol) { S.might = 0; S.ren++; }
-  const pool = F.patrol ? [] : shuffle(S.own.flatMap(h => Object.keys(CARDS).filter(c => owns(c, h) && CARDS[c].x && !(S.learned[h] || []).includes(c) ).map(id => ({ id, h })))).slice(0, 3);
-  if (!back) S.i++; save(); if (!SPEED) { if (pool[0]) (S.learned[pool[0].h] ||= []).push(pool[0].id); return GH.over = 'win'; }
-  music.sting('win', back ? 'manor' : music.moods()[S.i], 6200);
-  setTimeout(() => { snd('heal'); const was = B; B = null; const d = modal(`<h2>Victory</h2><p>${F.light} Hourlight, ${F.iron} Star Iron and ${F.gold} Gilt Crowns${F.xp ? `, and ${F.xp} account XP` : ''}.${pool.length ? ' Choose one new skill to add to the deck.' : ''}</p><div class="cards">${pool.map((c, i) => cardHtml(c, i, { deal: 1 })).join('')}</div><div class="row"><button class="${pool.length ? 'plain' : 'main'}" id="no">${pool.length ? 'Take none' : 'Continue'}</button></div>`);
-    d.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { const c = pool[b.dataset.c]; (S.learned[c.h] ||= []).push(c.id); save(); step(); }); $('#no', d).onclick = back || step; }, 900);
+  const id = B.id, F = FIGHTS[id], back = B.back, gain = F.rift || !S.st.includes(id), r = { gold: F.gold, light: F.light, iron: F.iron, writ: gain ? F.writ : 0 }, rate = gain ? 1 : .6; for (const k of ['gold', 'light', 'iron']) r[k] = Math.max(1, Math.round(r[k] * rate));
+  for (const k in r) S[k] += r[k]; S.xp += Math.round(F.xp * rate); if (F.rift) S.rift = Math.max(S.rift, F.rift); else if (gain) S.st.push(id);
+  const pool = !gain || (F.rift && !F.boss) ? [] : shuffle(S.own.flatMap(h => Object.keys(CARDS).filter(c => owns(c, h) && CARDS[c].x && !(S.learned[h] || []).includes(c)).map(id => ({ id, h })))).slice(0, 3);
+  save(); if (!SPEED) { if (pool[0]) (S.learned[pool[0].h] ||= []).push(pool[0].id); return GH.over = 'win'; } cloud();
+  music.sting('win', 'road', 6200);
+  setTimeout(() => { snd('heal'); B = null; const d = modal(`<h2>Victory</h2><p class="gain big5">${Object.entries(r).filter(x => x[1]).map(([k, v]) => `<span title="${CUR[k]}">${coin(k)}${v}</span>`).join('')}<span class="xpt">${Math.round(F.xp * rate)} XP</span></p>${pool.length ? '<p>Choose one new skill to add to the deck.</p>' : ''}<div class="cards">${pool.map((c, i) => cardHtml(c, i, { deal: 1 })).join('')}</div><div class="row"><button class="${pool.length ? 'plain' : 'main'}" id="no">${pool.length ? 'Take none' : 'Continue'}</button></div>`);
+    d.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { const c = pool[b.dataset.c]; (S.learned[c.h] ||= []).push(c.id); save(); back(); }); $('#no', d).onclick = back; }, 900);
 }
 
-/* the house: building characters, inventory, shop, repairs, patrols */
-const restoreTab = () => { const lv = Object.values(S.rooms).reduce((a, b) => a + b, 0); return `<div class="topline"><h2 class="ttl">House repairs</h2>${purse()}</div><div class="hv"><div class="bg" style="filter:saturate(${.45 + lv * .08}) brightness(${.6 + lv * .06})">${im(own('bg_gate'))}</div><div class="purse"><b>${lv} of 8</b> repairs</div></div><div class="wares four">${Object.entries(ROOMS).map(([k, r]) => { const l = S.rooms[k]; return `<div class="ware"><span class="glow">${artIcon(k)}</span><h3>${r.n}</h3><p>${r.t[l]}${l < 2 ? `<br><b>Next:</b> ${r.t[l + 1]}` : ''}</p>${l < 2 ? `<button data-room="${k}" ${S.gold >= r.g[l] ? '' : 'disabled'} aria-label="${l ? 'Finish' : 'Repair'} ${r.n} for ${r.g[l]} Gilt Crowns">${l ? 'Finish' : 'Repair'} ${coin('gold')}${r.g[l]}</button>` : '<span class="goldt">Fully restored</span>'}</div>`; }).join('')}</div>`; };
-const patrolTab = () => `<div class="topline"><h2 class="ttl">Patrols</h2>${purse()}</div><p class="lead">Patrols can be repeated to earn what your party needs to grow.</p><div class="wares pat">${Object.entries(FIGHTS).filter(([, f]) => f.patrol === 1).map(([k, f]) => `<div class="ware ${S.act >= f.act ? '' : 'far'}"><span class="foeart">${artChar(FOES[f.f[0]].c || f.f[0])}</span><h3>${f.n.replace('Patrol: the', 'The')}</h3><p>${f.d}</p><p class="gain"><span>${coin('light')}${f.light}</span><span>${coin('iron')}${f.iron}</span><span>${coin('gold')}${f.gold}</span><span class="xpt">${f.xp} XP</span></p>${S.act >= f.act ? `<button class="main" data-pat="${k}">Set out</button>` : `<span class="goldt">Opens in Act ${f.act}</span>`}</div>`).join('')}</div>`;
-function wire(again) { // buttons shared by the main menu and the house
+/* buttons shared by the menu pages */
+function wire(again) {
   const on = (s, f) => app.querySelectorAll(`[${s}]`).forEach(b => b.onclick = () => { const k = () => [...app.querySelectorAll('[data-keep]')], y = k().map(e => e.scrollTop); f(b); save(); again(); k().forEach((e, i) => e.scrollTop = y[i] || 0); });
   on('data-see', b => { seen = b.dataset.see; snd('click'); });
   on('data-who', b => { picked = b.dataset.who; }); on('data-lv', b => { const h = b.dataset.lv; S.light -= levelCost(level(h)); S.lv[h] = level(h) + 1; snd('heal'); toast(TAL.includes(S.lv[h]) ? `Level ${S.lv[h]}. A talent is ready to choose` : `${first(h)} is now level ${S.lv[h]}`); });
   on('data-tal', b => { const h = owned(picked) ? picked : S.hero; (S.tal[h] ||= {})[b.dataset.tal] = +b.dataset.j; snd('shield'); }); on('data-forge', b => { const w = b.dataset.forge, c = forgeCost(S.wlv[w] || 0); S.gold -= c.gold; S.iron -= c.iron; S.wlv[w] = (S.wlv[w] || 0) + 1; snd('steel'); toast(`${EQ[w].n} +${S.wlv[w]}`); });
-  on('data-room', b => { const k = b.dataset.room; S.gold -= ROOMS[k].g[S.rooms[k]++]; S.ren++; S.xp += ROOMXP; snd('steel'); toast(`${ROOMS[k].n} repaired. +1 renown, +${ROOMXP} XP`); });
   on('data-buy', b => { const k = b.dataset.buy; S.gold -= EQ[k].g; find(k); const t = slotOf(k), h = S.own.find(r => canUse(k, r) && (t === 'weapon' ? !S.equip[r] : !S.worn[r]?.[t])); if (h) wear(k, h); snd('steel'); toast(h ? `${EQ[k].n} bought. ${first(h)} ${t === 'weapon' ? 'is using' : 'is wearing'} it` : `${EQ[k].n} bought. Equip it on the Characters page`); });
   on('data-eq', b => { wear(b.dataset.eq, b.dataset.h); snd('steel'); }); on('data-off5', b => { S.worn[b.dataset.off5][slot5] = null; }); on('data-slot5', b => { slot5 = b.dataset.slot5; snd('click'); }); on('data-it', b => { S.gold -= ITEMS[b.dataset.it].g; S.items[b.dataset.it]++; });
+  on('data-writ', () => { if (S.gold < WRIT) return; S.gold -= WRIT; S.writ++; snd('heal'); });
   on('data-p', b => { const h = b.dataset.p; S.party = S.party.includes(h) ? S.party.filter(x => x !== h) : [...S.party, h]; });
-  app.querySelectorAll('[data-pat]').forEach(b => b.onclick = () => battle(b.dataset.pat, again));
-}
-function house(title, tab, retry, menu) { // menu: opened from the main menu, so it leads back there
-  music.play('manor');
-  B = null; const node = STORY[S.i]?.[0], T = { build: buildTab, shop: () => `<div class="topline"><h2 class="ttl">Shop</h2>${purse()}</div>${shopTab()}`, restore: restoreTab, patrol: patrolTab }, again = t => house(title, t, retry, menu);
-  app.innerHTML = `<section class="screen hub in-house p-${{ build: 'characters' }[tab] || tab}">${artBg({ build: 'court', shop: 'hall', restore: 'hall', patrol: 'gate' }[tab])}<div class="velvet"></div><header><button class="brand" id="menu" aria-label="Main menu">${crest}</button><nav aria-label="House">${[['build', 'Characters'], ['shop', 'Shop'], ['restore', 'Repairs'], ['patrol', 'Patrols']].map(([k, n]) => `<button data-t="${k}" ${k === tab ? 'aria-current="page"' : ''}>${n}</button>`).join('')}</nav><button class="main" id="on">${menu ? 'Main menu' : S.done ? 'Back' : retry ? (node === 'battle' ? 'To the battle' : 'Back to story') : 'Continue story'}</button></header><div class="pg" data-keep>${T[tab]()}</div></section>`;
-  app.querySelectorAll('[data-t]').forEach(b => b.onclick = () => again(b.dataset.t)); $('#menu').onclick = () => { cloud(); home(); };
-  $('#on').onclick = () => { if (menu) return home(); if (S.done) return ending(); if (!retry) { S.i++; cloud(); } save(); step(); };
-  wire(() => again(tab));
 }
 
-/* art workshop */
-const SLOTS = {
-  cuts: Object.entries(CUTS).map(([id, c]) => ({ id, n: c.n, d: 'Full-screen cutscene painting. Attach the matching character images as references.', p: `${c.p} Cinematic composition, strong emotion, main subjects above the lower quarter so captions stay readable. ${STYLE} Widescreen 16:9, 1920x1080, no text.`, a: () => bgSvg('heavens') })),
-  chars: Object.entries(CHARS).map(([id, c]) => ({ id, n: c.n, d: `${c.role}. ${c.bio}`, p: `${c.p} ${STYLE} ${CUT}`, a: () => charSvg(id, BEAST[id] ? undefined : FACE) })),
-  places: Object.entries(PLACES).map(([id, c]) => ({ id: 'bg_' + id, n: c.n, d: 'Story and battle background.', p: `${c.p} No people. Open space in the lower third for text. ${STYLE} Wide establishing shot, landscape 16:9, 1920x1080, no text.`, a: () => bgSvg(id) })),
-  skills: Object.entries(CARDS).map(([id, c]) => ({ id: 'card_' + id, n: c.n, sq: 1, d: `${c.o === 'mc' ? 'Either heir' : CHARS[c.o].n}. Costs ${c.c}.`, p: `Skill card illustration: ${c.a}. Dramatic close-up, strong silhouette readable at small size. ${STYLE} Landscape 4:3, no text, no frame.`, a: () => glyph(c.fx) })),
-  gear: [...Object.entries(EQ).map(([id, w]) => [id, w, sText(w.s)]), ...Object.entries(ITEMS).map(([id, t]) => [id, t, t.t])].map(([id, w, d]) => ({ id: 'item_' + id, n: w.n, sq: 1, d, p: `Game item icon: ${w.p}. Single object, centred, slight three-quarter tilt. ${STYLE} Square 1:1, plain transparent background, no text.`, a: () => icon(id) })),
-  ui: Object.entries(UIPROMPTS).map(([id, u]) => ({ id, n: u.n, d: 'Part of the website design.', p: u.p, none: 1 }))
-};
-function workshop(tab) {
-  const names = { chars: 'Characters', places: 'Places', skills: 'Skill cards', gear: 'Weapons and items', cuts: 'Cutscenes', ui: 'Website design', plot: 'Chapter plot' }, L = SLOTS[tab];
-  app.innerHTML = `<section class="screen scrolls">${menuBg()}<div class="wrap"><div class="row" style="justify-content:space-between"><h2>Art workshop</h2><div class="row">${sendBtn()}<button id="bk">Back to title</button></div></div><p style="max-width:68ch;margin-top:10px">Copy a prompt into your image generator, then place the result here to see it in the game straight away. Placed images stay in this browser only.</p><div class="tabs" role="tablist">${Object.entries(names).map(([k, n]) => `<button role="tab" data-t="${k}" aria-selected="${k === tab}">${n}</button>`).join('')}</div>${L ? `<div class="row" style="margin-bottom:14px"><button id="all">Copy all ${L.length} prompts</button></div><div class="grid">${L.map((s, i) => `<div class="box ws"><div class="ic ${s.sq ? 'sq' : ''}">${own(s.id) ? im(own(s.id), s.n) : s.a ? s.a() : `<svg viewBox="0 0 100 130"><path d="${star(50, 65, 34)}" fill="#dcb76e"/></svg>`}</div><div><h3>${s.n}</h3><p class="dim">${s.d}</p></div><p class="pr" tabindex="0">${esc(s.p)}</p><div class="row"><button data-cp="${i}">Copy prompt</button>${s.none ? '' : `<button class="plain" data-up="${i}">${own(s.id) ? 'Replace image' : 'Place image'}</button>${MINE[s.id] ? `<button class="plain" data-rm="${i}">Remove</button>` : ''}`}</div></div>`).join('')}</div><input type="file" id="file" accept="image/png,image/jpeg,image/webp" hidden>` : `<div class="road">${ROADMAP.map(r => `<div><h3>${r[0]}</h3><p>${r[1]}</p></div>`).join('')}</div>`}</div></section>`;
-  const copy = async t => { try { await navigator.clipboard.writeText(t); toast('Copied'); } catch { const m = modal(`<h3>Select and copy</h3><textarea rows="10" style="width:100%;font:16px Alegreya,serif;background:#1b0710;color:inherit">${esc(t)}</textarea><button class="main" data-x>Close</button>`); $('textarea', m).select(); } };
-  const keep = () => { const y = $('.scrolls').scrollTop; workshop(tab); $('.scrolls').scrollTop = y; };
-  $('#bk').onclick = title; app.querySelectorAll('[data-t]').forEach(b => b.onclick = () => workshop(b.dataset.t)); if (!L) return; let cur;
-  $('#all').onclick = () => copy(L.map(s => `${s.n}\n${s.p}`).join('\n\n')); app.querySelectorAll('[data-cp]').forEach(b => b.onclick = () => copy(L[b.dataset.cp].p));
-  app.querySelectorAll('[data-up]').forEach(b => b.onclick = () => { cur = L[b.dataset.up].id; $('#file').value = ''; $('#file').click(); });
-  app.querySelectorAll('[data-rm]').forEach(b => b.onclick = async () => { await dropArt(L[b.dataset.rm].id); keep(); });
-  $('#file').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { await putArt(cur, f); keep(); } catch { toast('That file could not be read as an image'); } };
-}
-const GH = window.GH = { over: null, get S() { return S; }, set S(v) { S = v; }, get B() { return B; }, set speed(v) { SPEED = v; }, fresh, battle, play, endTurn, ult, useItem, house, workshop, step, act, playSide, recruit };
+const GH = window.GH = { over: null, get S() { return S; }, set S(v) { S = v; }, get B() { return B; }, set speed(v) { SPEED = v; }, fresh, battle, play, endTurn, ult, useItem, recruit, pull1 };
 window.addEventListener('load', () => Object.entries(ART).forEach(([k, u]) => { if (CHARS[k] || /^(bg|card|item)_/.test(k)) new Image().src = u; }));
 applySet();
-const hot = window.claude?.hot; hot?.snapshot?.(() => ({ i: $('.hub,.home') ? null : S && S.i, u: U.name }));
-const boot = d => { loadLocal(); if (API) { title(!!P.user); whoami(); } else if (d?.u) { U.name = d.u; d.i != null && heir() && !heir().done ? startStory() : hub('home'); } else title(); };
+const hot = window.claude?.hot; hot?.snapshot?.(() => ({ u: U.name }));
+const boot = d => { loadLocal(); if (API) { title(!!P.user); whoami(); } else if (d?.u) { U.name = d.u; hub('home'); } else title(); };
 hot?.ready ? hot.ready(boot) : boot(hot?.data);
-loadArt().then(() => { if (Object.keys(MINE).length && $('.home')) home(); });

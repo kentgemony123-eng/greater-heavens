@@ -9,13 +9,7 @@ const menuLife = (() => {
   };
   const WARM = '255,176,92', SKYC = '120,214,255', LILAC = '196,120,255', SUN = '255,214,168', MOON = '190,214,255';
   const AIR = {
-    crypt: { lamps: [[.36, .318], [.402, .288], [.412, .3], [.56, .318], [.6, .325]], lc: WARM, lr: .05, pool: [.655, .375, .14, .012], beams: [.13, -.08, .62, SUN], dust: SUN },
-    hall: { lamps: [[.39, .525], [.407, .512], [.687, .535], [.703, .512], [.72, .495]], lc: WARM, lr: .045, beams: [.06, -.06, .72, '206,170,255'], dust: SUN },
-    court: { lamps: [[.031, .262], [.206, .262], [.373, .262], [.631, .262], [.8, .262], [.973, .262]], lc: LILAC, lr: .07, beams: [.02, -.1, .5, LILAC], dust: LILAC },
-    chapel: { lamps: [[.28, .046]], lc: MOON, lr: .1, slow: 1, beams: [.26, -.02, .5, MOON], dust: '170,255,214', sky: 1 },
-    gate: { lamps: [[.636, .242]], lc: WARM, lr: .035, beams: [.1, -.06, .9, '255,170,110'], dust: '255,190,120', leaves: 1 },
-    starwell: { lamps: [], lc: SKYC, lr: .05, pool: [.51, .47, .28, .05], beams: [.06, -.08, .6, SUN], dust: SKYC },
-    heavens: { lamps: [], lc: WARM, lr: .05, beams: [.75, -.08, .5, SUN], dust: SUN, sky: 1 }
+    sylvarenne: { lamps: [[.184, .136]], lc: '255,236,190', lr: .16, slow: 1, beams: [.17, .1, -.75, '255,240,200'], dust: '255,232,170', leaves: 1 }
   };
   const VS = 'attribute vec2 p;varying vec2 v;void main(){v=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}';
   const FS = `precision highp float;varying vec2 v;uniform sampler2D A,M;uniform float t,blink;uniform vec4 H,E0,E1,B;uniform vec4 L;uniform vec3 S[4];
@@ -56,7 +50,7 @@ gl_FragColor=c;}`;
 
   function start(who, place) {
     const me = ++token, root = $('.p-home'); if (!root || calm) return; root.classList.add('live');
-    AIR.lowmere = AIR.gate; const pg = $('.pg', root), hero = $('.hero-fig', root), bgi = $('.bg img', root), K = AIR[place] || AIR.crypt;
+    const pg = $('.pg', root), hero = $('.hero-fig', root), bgi = $('.bg img', root), K = AIR[place] || AIR.sylvarenne;
     const air = document.createElement('canvas'); air.className = 'air'; air.setAttribute('aria-hidden', 'true'); root.insertBefore(air, pg); const x = air.getContext('2d');
     const figs = []; let q = 1, W = 0, H = 0, mx = 0, my = 0, sx = 0, sy = 0, T0 = performance.now(), last = T0, acc = 0, cnt = 0;
     root.onpointermove = e => { if (e.pointerType === 'touch') return; mx = e.clientX / innerWidth * 2 - 1; my = e.clientY / innerHeight * 2 - 1; };
@@ -98,7 +92,7 @@ gl_FragColor=c;}`;
         for (let i = 0; i < 7; i++) { const k = (t * .16 + i / 7) % 1, a = i * 2.4 + Math.floor(t * .16 + i / 7) * 1.7; glint(x, X(u + Math.sin(a) * w * .95), Y(v + Math.cos(a * 1.7) * h) - k * ih * .12, 2 + 3 * Math.sin(k * 3.14), Math.sin(k * 3.14) * .9, '#dff7ff'); } }
       for (const o of twk) glint(x, X(o.x), Y(o.y), 4, Math.max(0, Math.sin(t * 1.3 + o.p * 9)) ** 3 * .8, '#e6f2ff');
       for (const d of dust) { d.y -= dt * .012 * d.s * d.z; d.x += dt * .006 * Math.sin(t * .4 + d.p); if (d.y < -.03) { d.y = 1.03; d.x = R(); } const r = d.z * 5.5 + (d.z > 1 ? 12 : 0); x.globalAlpha = (.3 + .3 * Math.sin(t * 1.1 * d.s + d.p)) * (d.z > 1 ? .5 : 1); x.drawImage(mote, d.x * W - sx * 22 * d.z - r, d.y * H - sy * 12 * d.z - r, r * 2, r * 2); }
-      if (leaf.length) { x.globalCompositeOperation = 'source-over'; for (const l of leaf) { l.y += dt * .05 * l.s; l.x += dt * (.02 + .03 * Math.sin(t * .8 + l.p)); l.r += dt * l.s; if (l.y > 1.05) { l.y = -.05; l.x = R() - .1; } x.save(); x.translate(l.x * W, l.y * H); x.rotate(l.r); x.scale(1, .35 + .6 * Math.abs(Math.sin(t * 1.4 + l.p))); x.globalAlpha = .85; x.fillStyle = l.s > 1 ? '#a3202c' : '#c4502a'; x.beginPath(); x.moveTo(-8, 0); x.quadraticCurveTo(0, -8, 9, 0); x.quadraticCurveTo(0, 8, -8, 0); x.fill(); x.restore(); } }
+      if (leaf.length) { x.globalCompositeOperation = 'source-over'; for (const l of leaf) { l.y += dt * .05 * l.s; l.x += dt * (.02 + .03 * Math.sin(t * .8 + l.p)); l.r += dt * l.s; if (l.y > 1.05) { l.y = -.05; l.x = R() - .1; } x.save(); x.translate(l.x * W, l.y * H); x.rotate(l.r); x.scale(1, .35 + .6 * Math.abs(Math.sin(t * 1.4 + l.p))); x.globalAlpha = .85; x.fillStyle = l.s > 1 ? '#f7c948' : '#e9a92e'; x.beginPath(); x.moveTo(-8, 0); x.quadraticCurveTo(0, -8, 9, 0); x.quadraticCurveTo(0, 8, -8, 0); x.fill(); x.restore(); } }
       if (gl) for (const f of figs) drawFig(f, t, dt); else if (figs.length) { for (const f of figs) { f.cv.remove(); f.im.style.opacity = ''; } figs.length = 0; }
     }
     size(); requestAnimationFrame(frame); start.figs = figs;
