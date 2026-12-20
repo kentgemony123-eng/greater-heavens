@@ -197,8 +197,8 @@ function value(e, h) { // numbers after weapons, rooms and might
   if (e.k === 'dmg') return e.v + stat(h, 'dmg') + (B?.might || 0);
   if (e.k === 'heal') return e.v + stat(h, 'heal'); if (e.k === 'ward') return e.v + stat(h, 'wp'); if (e.k === 'burn') return e.v + stat(h, 'burn'); return e.v;
 }
-const describe = (id, h) => CARDS[id].e.map(e => { const v = value(e, h); return ({ dmg: `${v} damage${e.h ? ` ${e.h} times` : ''}${e.all ? ' to all' : ''}`, ward: `${v} ward`, heal: e.all ? `Heal all ${v}` : `Heal the weakest ${v}`, burn: `${v} burn${e.all ? ' to all' : ''}`, mark: `Exposed ${v}`, weak: `Weaken ${v}`, draw: `Draw ${v}`, en: `+${v} resolve`, yr: `Light +${v}%`, might: `+${v} might` })[e.k]; }).join('. ') + '.';
-const cardHtml = (c, i, o = {}) => { const C = CARDS[c.id]; return `<button class="card ${o.sel ? 'sel' : ''} ${o.deal ? 'deal' : ''}" data-c="${i}" style="--c:${CHARS[c.h].col};--d:${i * 70}ms" ${o.off ? 'disabled' : ''}><div class="ar">${artCard(c.id)}</div><span class="co" title="Resolve cost">${C.c}</span><span class="fr"></span><div class="cx"><div class="cn">${C.n}</div><div class="ct">${describe(c.id, c.h)}</div><div class="cw">${esc(first(c.h))}</div></div></button>`; };
+const describe = (id, h) => CARDS[id].e.map(e => { const v = value(e, h); return ({ dmg: `${v} damage${e.a ? `, or ${v + e.a - e.v} if the enemy attacked last turn` : ''}${e.h ? ` ${e.h} times` : ''}${e.all ? ' to all' : ''}`, ward: `${v} ward`, heal: e.all ? `Heal all ${v}` : `Heal the weakest ${v}`, burn: `${v} burn${e.all ? ' to all' : ''}`, mark: `Exposed ${v}${e.all ? ' to all' : ''}`, weak: `Weaken ${v}${e.all ? ' to all' : ''}`, draw: `Draw ${v}`, en: `+${v} resolve`, yr: `Light +${v}%`, might: `+${v} might` })[e.k]; }).join('. ') + '.';
+const cardHtml = (c, i, o = {}) => { const C = CARDS[c.id]; return `<button class="card ${o.sel ? 'sel' : ''} ${o.deal ? 'deal' : ''} ${o.hot ? 'hot' : ''}" data-c="${i}" style="--c:${CHARS[c.h].col};--d:${i * 70}ms" ${o.off ? 'disabled' : ''}><div class="ar">${artCard(c.id)}</div><span class="co" title="Resolve cost">${C.c}</span><span class="fr"></span><div class="cx"><div class="cn">${C.n}</div><div class="ct">${describe(c.id, c.h)}</div><div class="cw">${esc(first(c.h))}</div></div></button>`; };
 const meta = f => FOES[f.id].c || f.id, foeName = f => FOES[f.id].n || CHARS[f.id].n;
 const foeHp = (f, F, T) => Math.round(FOES[f].hp * (F.k || 1) * [1, 1.35, 1.65][T.length - 1]); // enemies last longer against a larger party
 function battle(id, back, lost) {
@@ -226,7 +226,7 @@ function draw() {
   }
   $('.field').classList.toggle('aim', B.sel != null);
   $('.ctl').innerHTML = `<div class="pips" title="Resolve: what skills cost"><svg viewBox="0 0 100 100"><path d="${star(50, 50, 48)}" fill="#dcb76e"/></svg><span>${B.en} resolve</span>${B.ward ? `<span style="color:var(--sky)">${B.ward} ward</span>` : ''}${B.might ? `<span style="color:var(--gilt)">${B.might} might</span>` : ''}</div><button class="years ${full ? 'full' : ''}" id="ult" ${full && !B.busy ? '' : 'disabled'}><i style="width:${Math.min(100, B.years)}%"></i><b>${full ? 'Call the Waypoint\'s Light' : `Light ${Math.min(100, B.years)}%`}</b></button><div class="end row"><div class="pile" title="Cards left to draw" aria-label="${B.draw.length} cards left to draw"><b>${B.draw.length}</b></div><div class="items">${Object.keys(ITEMS).map(k => `<button data-item="${k}" aria-label="${ITEMS[k].n}: ${ITEMS[k].t}" title="${ITEMS[k].n}: ${ITEMS[k].t}" ${S.items[k] && !B.busy ? '' : 'disabled'}>${artIcon(k)}<b>${S.items[k]}</b></button>`).join('')}</div><button class="main" id="endt" ${B.busy ? 'disabled' : ''}>End turn</button></div>${B.turn === 1 && F.tip ? `<div class="tip" style="grid-column:1/-1">${F.tip}</div>` : ''}`;
-  const hand = $('.hand'); hand.innerHTML = B.hand.map((c, i) => cardHtml(c, i, { sel: B.sel === i, deal: !c.dealt, off: B.busy || CARDS[c.id].c > B.en || !able(c) })).join(''); hand.scrollLeft = sc; B.hand.forEach(c => c.dealt = 1);
+  const hand = $('.hand'); hand.innerHTML = B.hand.map((c, i) => cardHtml(c, i, { sel: B.sel === i, deal: !c.dealt, hot: CARDS[c.id].e.some(e => e.a) && B.foes.some(f => f.hp > 0 && f.hit), off: B.busy || CARDS[c.id].c > B.en || !able(c) })).join(''); hand.scrollLeft = sc; B.hand.forEach(c => c.dealt = 1);
   hand.querySelectorAll('[data-c]').forEach(b => b.onclick = () => choosecard(+b.dataset.c));
   app.querySelectorAll('[data-foe]').forEach(b => b.onclick = () => { const f = B.foes[b.dataset.foe]; if (B.sel != null && !B.busy && f.hp > 0) play(B.sel, f); });
   app.querySelectorAll('[data-item]').forEach(b => b.onclick = () => useItem(b.dataset.item));
@@ -247,12 +247,12 @@ function hit(f, v) {
 const mend = (h, v) => { if (h.hp <= 0) return; h.hp = Math.min(h.max, h.hp + v); num(hEl(B.heroes.indexOf(h)), '+' + v, '#9df0bd'); };
 async function play(i, f) {
   const c = B.hand[i], C = CARDS[c.id], me = B; B.busy = 1; B.sel = null; B.en -= C.c; B.hand.splice(i, 1); draw();
-  const src = hEl(B.heroes.findIndex(h => h.id === c.h)), off = C.e.some(e => ['dmg', 'burn', 'mark', 'weak'].includes(e.k)), all = C.e.some(e => e.all && (e.k === 'dmg' || e.k === 'burn'));
+  const src = hEl(B.heroes.findIndex(h => h.id === c.h)), off = C.e.some(e => ['dmg', 'burn', 'mark', 'weak'].includes(e.k)), all = C.e.some(e => e.all && ['dmg', 'burn', 'mark', 'weak'].includes(e.k));
   const els = off ? (all ? alive(B.foes) : [f]).map(u => fEl(B.foes.indexOf(u))) : C.fx === 'heal' && !C.e.some(e => e.all) && C.e[0].k === 'heal' ? [hEl(B.heroes.indexOf(weakest()))] : C.fx === 'shield' || C.fx === 'heal' ? alive(B.heroes).map(h => hEl(B.heroes.indexOf(h))) : [src];
   await fx(C.fx, els, src); if (B !== me) return;
   for (const e of C.e) {
     const v = value(e, c.h), T = e.all ? alive(B.foes) : [f];
-    if (e.k === 'dmg') for (let k = 0; k < (e.h || 1); k++) { T.forEach(u => hit(u, v)); if (e.h && k < e.h - 1) { draw(); await fx(C.fx === 'fire' ? 'steel' : C.fx, els, src); if (B !== me) return; } }
+    if (e.k === 'dmg') for (let k = 0; k < (e.h || 1); k++) { T.forEach(u => hit(u, v + (e.a && u.hit ? e.a - e.v : 0))); if (e.h && k < e.h - 1) { draw(); await fx(C.fx === 'fire' ? 'steel' : C.fx, els, src); if (B !== me) return; } }
     if (e.k === 'ward') B.ward += v; if (e.k === 'heal') (e.all ? alive(B.heroes) : [weakest()]).forEach(h => mend(h, v));
     if (['burn', 'mark', 'weak'].includes(e.k)) T.forEach(u => u[e.k] += v);
     if (e.k === 'draw') take(v); if (e.k === 'en') B.en += v; if (e.k === 'yr') B.years += v; if (e.k === 'might') B.might += v;
@@ -277,7 +277,7 @@ async function endTurn() {
   for (const f of alive(B.foes)) {
     const el = fEl(B.foes.indexOf(f)); f.ward = 0;
     if (f.burn) { await fx('fire', [el], el); if (B !== m) return; f.hp -= f.burn; num(el, String(f.burn), '#ff9a4d'); f.burn = Math.max(0, f.burn - 2); draw(); if (f.hp <= 0) continue; }
-    const mv = foeMove(f);
+    const mv = foeMove(f); f.hit = mv.k === 'atk' || mv.k === 'drain';
     if (mv.k === 'bind') { if (!(B.heroes[f.tgt]?.hp > 0)) f.tgt = B.heroes.indexOf(alive(B.heroes)[0]); if (alive(B.heroes).length > 1) B.bound[f.tgt] = 1; const e = hEl(f.tgt); await fx('shadow', [e], el); if (B !== m) return; num(e, B.bound[f.tgt] ? 'Silenced' : 'Resisted', '#e0c2ff'); }
     if (mv.k === 'atk' || mv.k === 'drain') for (let k = 0; k < (mv.h || 1); k++) {
       if (!alive(B.heroes).length) break; if (!(B.heroes[f.tgt]?.hp > 0)) f.tgt = B.heroes.indexOf(alive(B.heroes)[0]);

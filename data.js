@@ -12,6 +12,7 @@ const ART = {
   bg_chapel: 'art/chapel.webp',
   bg_starwell: 'art/starwell.webp',
   vessa: 'art/god/vessa.webp',
+  lioren: 'art/god/lioren.webp',
   bg_study: 'art/god/study.webp',
   bg_heart: 'art/god/heart.webp',
   bg_hall: 'art/god/hall.webp',
@@ -23,16 +24,17 @@ const ART = {
   ui_back: 'art/cardback.webp'
 };
 
-Object.assign(ART, Object.fromEntries(['starcut', 'aegis', 'stilled', 'falling', 'century', 'oath', 'dawn', 'vow', 'unbroken', 'breaker', 'edge', 'shade', 'leaves', 'firstoath', 'lights', 'ages', 'magma', 'erupt', 'crust', 'challenge', 'wildfire', 'kindle'].map(k => ['card_' + k, `art/card/${k}.webp`])));
+Object.assign(ART, Object.fromEntries(['starcut', 'aegis', 'stilled', 'falling', 'century', 'oath', 'dawn', 'vow', 'unbroken', 'breaker', 'edge', 'shade', 'leaves', 'firstoath', 'lights', 'ages', 'magma', 'erupt', 'crust', 'challenge', 'wildfire', 'kindle', 'lesson', 'whiteleaf', 'stance', 'answer', 'patience', 'third', 'letter', 'lies', 'crown'].map(k => ['card_' + k, `art/card/${k}.webp`])));
 Object.assign(ART, Object.fromEntries(['rust', 'signet', 'dawnfall', 'oathshield', 'halberd', 'grimoire', 'moonstaff', 'cinders', 'ashmaker', 'elixir', 'starwater', 'phial', 'cur_gold', 'cur_light', 'cur_iron'].map(k => ['item_' + k, `art/item/${k}.webp`])));
 ART.item_kharos = 'art/item/kharos.webp'; ART.item_cur_writ = 'art/item/writ_faded.webp';
-const FACES = { ardan: 'art/char/ardan_face.webp', vessa: 'art/char/vessa_face.webp' }; // close-ups for battle portraits
+const FACES = { ardan: 'art/char/ardan_face.webp', vessa: 'art/char/vessa_face.webp', lioren: 'art/char/lioren_face.webp' }; // close-ups for battle portraits
 const FLIP = ['hound', 'ardan']; // painted facing right, so mirrored when standing on the right
 
 
 const CHARS = { // star: how rare the character is in the draw
   ardan: { n: 'Ardan Veyr', role: 'Memory of the First Hero', play: 1, star: 5, hp: 54, col: '#e9c983', bio: 'The first hero of Aurevia is gone, but Ysmera remembers him. This is the memory she kept, with his sword in its hand.' },
   vessa: { n: 'Vessa Korr', role: 'Ruler of Pyrrhane', play: 1, star: 4, hp: 46, col: '#ff9a5c', bio: 'She rules the land of the burning mountain, and she carries a piece of it as a sword. She says what she thinks, and she is usually right.' },
+  lioren: { n: 'Lioren Ashgrove', role: 'Ruler of Sylvarenne', play: 1, star: 5, after: 'x1', hp: 50, col: '#bfe8c8', bio: 'Ardan\'s last student, and the newest of the thirteen rulers. He guards, he watches, and he strikes hardest after he has been attacked.' },
   mourner: { n: 'The Hollow Mourner', role: 'Enemy, a soul lost to the Gloam', foe: 1, beast: 1, col: '#a9c4d8' },
   hound: { n: 'Gloam Hound', role: 'Enemy, stone moved by dark matter', foe: 1, beast: 1, col: '#9fb0a6' },
   bailiff: { n: 'Hollow Guard', role: 'Enemy, armour with no one inside', foe: 1, col: '#8b8f9c' }
@@ -63,11 +65,21 @@ const CARDS = {
   crust: { n: 'Cooling Stone', o: 'vessa', c: 1, fx: 'shield', e: [{ k: 'ward', v: 8 }] },
   wildfire: { n: 'Kharos Wakes', o: 'vessa', c: 2, fx: 'fire', e: [{ k: 'dmg', v: 5, all: 1 }, { k: 'burn', v: 5, all: 1 }] },
   kindle: { n: 'Kindle', o: 'vessa', c: 1, fx: 'fire', x: 1, e: [{ k: 'might', v: 2 }, { k: 'draw', v: 1 }] },
-  erupt: { n: 'Eruption', o: 'vessa', c: 2, fx: 'fire', x: 1, e: [{ k: 'dmg', v: 15 }, { k: 'burn', v: 6 }] }
+  erupt: { n: 'Eruption', o: 'vessa', c: 2, fx: 'fire', x: 1, e: [{ k: 'dmg', v: 15 }, { k: 'burn', v: 6 }] },
+  lesson: { n: 'First Lesson', o: 'lioren', c: 1, fx: 'slash', e: [{ k: 'dmg', v: 7 }] },
+  whiteleaf: { n: 'White Leaf Guard', o: 'lioren', c: 1, fx: 'shield', e: [{ k: 'ward', v: 9 }] },
+  stance: { n: 'Read the Stance', o: 'lioren', c: 1, fx: 'needle', e: [{ k: 'mark', v: 2 }, { k: 'draw', v: 1 }] },
+  answer: { n: 'Answering Blade', o: 'lioren', c: 1, fx: 'slash', e: [{ k: 'dmg', v: 6, a: 12 }] }, // a: the damage against an enemy that attacked in its last turn
+  patience: { n: 'Ruler\'s Patience', o: 'lioren', c: 0, fx: 'shield', e: [{ k: 'ward', v: 4 }, { k: 'yr', v: 6 }] },
+  third: { n: 'The Third Strike', o: 'lioren', c: 2, fx: 'slash', x: 1, e: [{ k: 'dmg', v: 6, h: 3 }] },
+  letter: { n: 'The Unfinished Letter', o: 'lioren', c: 1, fx: 'clock', x: 1, e: [{ k: 'might', v: 1 }, { k: 'draw', v: 2 }] },
+  lies: { n: 'Twelve Lies', o: 'lioren', c: 2, fx: 'stars', x: 1, e: [{ k: 'weak', v: 2, all: 1 }, { k: 'mark', v: 2, all: 1 }] },
+  crown: { n: 'Crown of Sylvarenne', o: 'lioren', c: 2, fx: 'shield', x: 1, e: [{ k: 'ward', v: 12 }, { k: 'heal', v: 5, all: 1 }] }
 };
 const DECKS = {
   ardan: ['edge', 'edge', 'starcut', 'shade', 'aegis', 'leaves', 'stilled'],
-  vessa: ['magma', 'magma', 'challenge', 'crust', 'wildfire']
+  vessa: ['magma', 'magma', 'challenge', 'crust', 'wildfire'],
+  lioren: ['lesson', 'lesson', 'whiteleaf', 'stance', 'answer', 'patience']
 };
 
 const WEAPONS = {
@@ -124,6 +136,7 @@ const levelCost = l => 36 + 24 * l;
 const forgeCost = w => ({ gold: 30 * (w + 1), iron: w + 1 });
 const TAL = [4, 8, 12];
 const TALENTS = { // two choices at each level in TAL
+  lioren: [[['Good Student', { dmg: 2 }], ['Careful Heart', { wp: 2 }]], [['Sharp Eyes', { might: 1 }], ['Night Watch', { ward: 12 }]], [['Better Than My Teacher', { dmg: 4 }], ['The New Ruler', { hp: 20 }]]],
   vessa: [[['Hot Temper', { dmg: 2 }], ['Slow Burn', { burn: 2 }]], [['First to Strike', { first: 1, dmg: 1 }], ['Cooled Armor', { ward: 12 }]], [['Heart of Kharos', { burn: 3, dmg: 2 }], ['Queen of Pyrrhane', { hp: 18, might: 1 }]]],
   ardan: [[['Steady Hand', { dmg: 2 }], ['Root and Branch', { wp: 2 }]], [['Old Friend of the Tree', { heal: 3 }], ['Long Watch', { ward: 14 }]], [['A Thousand Years', { hp: 24 }], ['Equal to a God', { dmg: 5 }]]],
 };

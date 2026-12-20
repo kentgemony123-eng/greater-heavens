@@ -1,5 +1,5 @@
 // Classes, equipment and the characters a player owns.
-const CLASS = { ardan: 'knight', vessa: 'fighter' };
+const CLASS = { ardan: 'knight', vessa: 'fighter', lioren: 'knight' };
 const CLASSES = {
   fighter: { n: 'Fighter', w: 'Blades', t: 'Strong attacks against one enemy.', i: 'damage' },
   mage: { n: 'Mage', w: 'Staves and books', t: 'Attacks every enemy, or heals the party.', i: 'light' },

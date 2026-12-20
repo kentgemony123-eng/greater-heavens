@@ -323,3 +323,4 @@ textarea{font:18px/1.5 Alegreya,Georgia,serif;color:var(--pearl);background:var(
 .ctc .pic,.ctc.far .pic{height:auto;min-height:clamp(200px,32vh,320px)}.ctc.soon .pic{min-height:140px}.ctc .who1,.ctc .who2{height:480px;max-height:165%}
 @media(max-width:860px){.ctc .who1,.ctc .who2{height:330px}.ctc .who1{right:-9%}.ctc .who2{left:-9%}}
 .bt .card .ar:has(img),.card .ar:has(img){padding:0}
+.duo .wait{opacity:.6}.duo .wait .dia,.duo .wait img{filter:saturate(.3) brightness(.75)}.card.hot{filter:drop-shadow(0 0 9px #e9fff0)}.card.hot .ct{color:#d8ffe2;font-weight:700}
