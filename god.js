@@ -121,6 +121,11 @@ function banPage(s) {
 <div class="row big2"><button data-pull="1" data-ban ${s.writ >= 1 ? '' : 'disabled'}>Draw 1<small>${coin('writ')}1</small></button><button class="main" data-pull="10" data-ban ${s.writ >= 10 ? '' : 'disabled'}>Draw 10<small>${coin('writ')}10</small></button></div>
 <p class="getw">${coin('writ')}<span><b>You have ${s.writ}. Need more Faded Writs?</b> Finish the secret battle (coming soon) to get ${SECRET}. Every new Act gives ${ACTW}.</span></p><button class="plain" data-odds="ban">Chances</button></div></div>`;
 }
+const leaf14 = n => `<div class="lvs" aria-hidden="true">${Array.from({ length: n }, (_, i) => `<i style="--x:${(i * 37 + 11) % 100}%;--t:${9 + i * 5 % 8}s;--w:-${i * 2.3}s;--s:${.6 + (i * 7 % 10) / 12}"></i>`).join('')}</div>`;
+function homeBan(s) { // the banner on the main page. Before it opens, the city is shown alone
+  if (!banOpen(s)) return ''; const left = BAN.hard - s.bp, n = CHARS[BAN.hero].n;
+  return `<button class="hban" data-hban aria-label="Open the banner: ${n} and ${EQ[BAN.gun].n}"><span class="bbg"></span><span class="rays"></span>${leaf14(10)}<img class="bman" src="art/god/banner_lioren.webp" alt=""><span class="hbt"><span class="bev">Character Event</span><b>The Student's Answer</b></span><span class="hbg">${artIcon(BAN.gun)}<b>${EQ[BAN.gun].n}</b><span class="stars">★★★★★</span></span><span class="hbn"><span><span class="stars">★★★★★</span><b>${n}</b><small>5-star certain within ${left} ${left === 1 ? 'draw' : 'draws'}</small></span><span class="hbgo">Draw now</span></span></button>`;
+}
 const splash = o => new Promise(ok => { // the first time a featured 5-star is drawn
   const man = o.id === BAN.hero, d = document.createElement('div'); d.className = `spl ${man ? '' : 'gun'}`; d.innerHTML = `<div class="bbg"></div><div class="rays"></div><img src="${man ? 'art/god/banner_lioren.webp' : ART['item_' + o.id]}" alt=""><div class="sn"><span class="stars">★★★★★</span><h2>${o.n}</h2><p>${man ? CHARS[o.id].role : `${first(BAN.hero)}'s sword`}</p><small>${o.t}</small></div><button class="main">Continue</button>`;
   app.append(d); snd('ult'); const b = d.querySelector('button'); b.onclick = () => { d.remove(); ok(); }; b.focus({ preventScroll: true });
@@ -129,5 +134,5 @@ const splash = o => new Promise(ok => { // the first time a featured 5-star is d
 function wireGod(page) {
   const on = (a, f) => app.querySelectorAll(`[data-${a}]`).forEach(b => b.onclick = () => f(b.dataset[a], b));
   on('cut', n => { snd('click'); playCut(+n); }); on('fight', k => { if (!S || (FIGHTS[k].rift ? !riftOpen(S) || FIGHTS[k].rift > S.rift + 1 : !stageOpen(S, k))) return; snd('shield'); battle(k, () => hub('battle')); });
-  on('pull', (n, b) => draws(+n, 'ban' in b.dataset)); on('odds', odds); on('tab2', t => { snd('click'); tab2 = t; hub('draw'); });
+  on('pull', (n, b) => draws(+n, 'ban' in b.dataset)); on('odds', odds); on('hban', () => { snd('click'); tab2 = 'ban'; hub('draw'); }); on('tab2', t => { snd('click'); tab2 = t; hub('draw'); });
 }
