@@ -19,6 +19,11 @@ const ART = {
   bg_hall: 'art/god/hall.webp',
   bg_tower: 'art/god/belltower.webp',
   bg_lamp: 'art/god/lamp.webp',
+  wren: 'art/god/wren.webp',
+  corin: 'art/god/corin.webp',
+  bg_stairs: 'art/god/stairs.webp',
+  bg_archive: 'art/god/archive.webp',
+  bg_gardendawn: 'art/god/gardendawn.webp',
   ui_logo: 'art/logo.webp',
   ui_crest: 'art/crest.webp',
   ui_frame: 'art/frame.webp',
@@ -29,7 +34,7 @@ Object.assign(ART, Object.fromEntries(['starcut', 'aegis', 'stilled', 'falling',
 Object.assign(ART, Object.fromEntries(['rust', 'signet', 'dawnfall', 'oathshield', 'halberd', 'grimoire', 'moonstaff', 'cinders', 'ashmaker', 'elixir', 'starwater', 'phial', 'cur_gold', 'cur_light', 'cur_iron'].map(k => ['item_' + k, `art/item/${k}.webp`])));
 for (const k of ['rapier', 'heirleaf', 'quilt', 'cuirass', 'plate', 'starmail', 'falcon', 'thornbrace', 'tollbrace', 'starbrace', 'hourglass', 'nightbook', 'fallstar', 'road', 'wool', 'courier', 'starstep']) ART['item_' + k] = `art/item/${k}.webp`;
 ART.item_kharos = 'art/item/kharos.webp'; ART.item_cur_writ = 'art/item/writ_faded.webp';
-const FACES = { ardan: 'art/char/ardan_face.webp', vessa: 'art/char/vessa_face.webp', lioren: 'art/char/lioren_face.webp' }; // close-ups for battle portraits
+const FACES = { ardan: 'art/char/ardan_face.webp', vessa: 'art/char/vessa_face.webp', lioren: 'art/char/lioren_face.webp', wren: 'art/char/wren_face.webp', corin: 'art/char/corin_face.webp' }; // close-ups for battle portraits
 const FLIP = ['hound', 'ardan']; // painted facing right, so mirrored when standing on the right
 
 
@@ -37,12 +42,14 @@ const CHARS = { // star: how rare the character is in the draw
   ardan: { n: 'Ardan Veyr', role: 'Memory of the First Hero', play: 1, star: 5, hp: 54, col: '#e9c983', bio: 'The first hero of Aurevia is gone, but Ysmera remembers him. This is the memory she kept, with his sword in its hand.' },
   vessa: { n: 'Vessa Korr', role: 'Ruler of Pyrrhane', play: 1, star: 4, hp: 46, col: '#ff9a5c', bio: 'She rules the land of the burning mountain, and she carries a piece of it as a sword. She says what she thinks, and she is usually right.' },
   lioren: { n: 'Lioren Ashgrove', role: 'Ruler of Sylvarenne', play: 1, star: 5, event: 1, hp: 50, col: '#bfe8c8', bio: 'Ardan\'s last student, and the newest of the thirteen rulers. He guards, he watches, and he strikes hardest after he has been attacked.' },
+  wren: { n: 'Wren Hollis', role: 'The Lamplighter', play: 1, star: 4, after: 4, hp: 40, col: '#ffd27a', bio: 'She lights the 312 lamps of the palace, and she counts everything. People forget that she is in the room, and that is their mistake.' }, // after: joins the draw when this act is finished
+  corin: { n: 'Corin Thale', role: 'The Gravekeeper', play: 1, star: 4, after: 4, hp: 48, col: '#9fb79a', bio: 'He looks after the Quiet Field, where Sylvarenne buries its dead. He is gentle and very strong, and he never forgets a name.' },
   mourner: { n: 'The Hollow Mourner', role: 'Enemy, a soul lost to the Gloam', foe: 1, beast: 1, col: '#a9c4d8' },
   hound: { n: 'Gloam Hound', role: 'Enemy, stone moved by dark matter', foe: 1, beast: 1, col: '#9fb0a6' },
   bailiff: { n: 'Hollow Guard', role: 'Enemy, armour with no one inside', foe: 1, col: '#8b8f9c' }
 };
 
-const PLACES = { chamber: 1, sky: 1, sylvarenne: 1, palace: 1, gloam: 1, study: 1, heart: 1, duel: 1, hall: 1, tower: 1, lamp: 1, chapel: 1, starwell: 1 };
+const PLACES = { chamber: 1, sky: 1, sylvarenne: 1, palace: 1, gloam: 1, study: 1, heart: 1, duel: 1, hall: 1, tower: 1, lamp: 1, stairs: 1, archive: 1, gardendawn: 1, chapel: 1, starwell: 1 };
 
 // k: dmg ward heal burn mark weak draw en yr might | v value | h hits | all: every target
 const CARDS = {
@@ -76,12 +83,26 @@ const CARDS = {
   third: { n: 'The Third Strike', o: 'lioren', c: 2, fx: 'slash', x: 1, e: [{ k: 'dmg', v: 6, h: 3 }] },
   letter: { n: 'The Unfinished Letter', o: 'lioren', c: 1, fx: 'clock', x: 1, e: [{ k: 'might', v: 1 }, { k: 'draw', v: 2 }] },
   lies: { n: 'Twelve Lies', o: 'lioren', c: 2, fx: 'stars', x: 1, e: [{ k: 'weak', v: 2, all: 1 }, { k: 'mark', v: 2, all: 1 }] },
-  crown: { n: 'Crown of Sylvarenne', o: 'lioren', c: 2, fx: 'shield', x: 1, e: [{ k: 'ward', v: 12 }, { k: 'heal', v: 5, all: 1 }] }
+  crown: { n: 'Crown of Sylvarenne', o: 'lioren', c: 2, fx: 'shield', x: 1, e: [{ k: 'ward', v: 12 }, { k: 'heal', v: 5, all: 1 }] },
+  flame: { n: 'Small Flame', o: 'wren', c: 1, fx: 'fire', e: [{ k: 'dmg', v: 5 }, { k: 'burn', v: 3 }] },
+  lighton: { n: 'Leave a Light On', o: 'wren', c: 1, fx: 'heal', e: [{ k: 'heal', v: 4, all: 1 }] },
+  warmhall: { n: 'Warm Hall', o: 'wren', c: 1, fx: 'shield', e: [{ k: 'ward', v: 6 }, { k: 'heal', v: 3 }] },
+  count: { n: 'Count the Lamps', o: 'wren', c: 1, fx: 'needle', e: [{ k: 'mark', v: 1 }, { k: 'draw', v: 2 }] },
+  lamps: { n: 'Three Hundred Lamps', o: 'wren', c: 2, fx: 'stars', e: [{ k: 'dmg', v: 8, all: 1 }, { k: 'burn', v: 2, all: 1 }] },
+  unseen: { n: 'No One Noticed', o: 'wren', c: 1, fx: 'clock', x: 1, e: [{ k: 'might', v: 1 }, { k: 'draw', v: 2 }] },
+  spade: { n: 'Iron Spade', o: 'corin', c: 1, fx: 'steel', e: [{ k: 'dmg', v: 8 }] },
+  earth: { n: 'Turned Earth', o: 'corin', c: 1, fx: 'steel', e: [{ k: 'dmg', v: 5 }, { k: 'weak', v: 1 }] },
+  marker: { n: 'Stone Marker', o: 'corin', c: 1, fx: 'shield', e: [{ k: 'ward', v: 9 }] },
+  restnow: { n: 'Rest Now', o: 'corin', c: 2, fx: 'slash', e: [{ k: 'dmg', v: 13 }, { k: 'heal', v: 5 }] },
+  ledger: { n: 'A Name in the Book', o: 'corin', c: 1, fx: 'clock', x: 1, e: [{ k: 'might', v: 1 }, { k: 'draw', v: 1 }] },
+  field: { n: 'The Quiet Field', o: 'corin', c: 2, fx: 'steel', x: 1, e: [{ k: 'dmg', v: 9, all: 1 }, { k: 'weak', v: 2, all: 1 }] }
 };
 const DECKS = {
   ardan: ['edge', 'edge', 'starcut', 'shade', 'aegis', 'leaves', 'stilled'],
   vessa: ['magma', 'magma', 'challenge', 'crust', 'wildfire'],
-  lioren: ['lesson', 'lesson', 'whiteleaf', 'stance', 'answer', 'patience']
+  lioren: ['lesson', 'lesson', 'whiteleaf', 'stance', 'answer', 'patience'],
+  wren: ['flame', 'flame', 'lighton', 'warmhall', 'count', 'lamps'],
+  corin: ['spade', 'spade', 'earth', 'marker', 'restnow']
 };
 
 const WEAPONS = {
@@ -120,7 +141,10 @@ const FIGHTS = {
   t3: { n: 'The Heart of the Tree', st: '2-3', act: 2, d: 'She followed the light to the Heart. Stop her before the last gold turns gray.', bg: 'heart', k: 2.6, f: ['mourner'], gold: 150, light: 220, iron: 5, xp: 180, writ: 5, boss: 1 },
   u1: { n: 'The Empty Hall', st: '3-1', act: 3, d: 'The rulers have gone to bed, and the stone beasts of the hall have woken up.', bg: 'hall', k: 3.1, f: ['hound', 'hound', 'hound'], gold: 110, light: 170, iron: 4, xp: 160, writ: 3 },
   u2: { n: 'The Tower Stairs', st: '3-2', act: 3, d: 'Two empty suits of armor guard the stairs. Someone does not want you to reach the bell.', bg: 'lamp', k: 3.3, f: ['captain', 'bailiff'], gold: 130, light: 200, iron: 5, xp: 180, writ: 3 },
-  u3: { n: 'The Cracked Bell', st: '3-3', act: 3, d: 'The bell has called her back. She is stronger now, and she is not weeping anymore.', bg: 'tower', k: 3.8, f: ['mourner'], gold: 200, light: 280, iron: 6, xp: 230, writ: 5, boss: 1 }
+  u3: { n: 'The Cracked Bell', st: '3-3', act: 3, d: 'The bell has called her back. She is stronger now, and she is not weeping anymore.', bg: 'tower', k: 3.8, f: ['mourner'], gold: 200, light: 280, iron: 6, xp: 230, writ: 5, boss: 1 },
+  v1: { n: 'The Servants\' Stairs', st: '4-1', act: 4, d: 'Eleven lamps have gone out, and the stairs are dark. Something is walking between the steps.', bg: 'stairs', k: 4, f: ['bailiff', 'hound', 'hound'], gold: 140, light: 220, iron: 5, xp: 190, writ: 3 },
+  v2: { n: 'The Room Without Windows', st: '4-2', act: 4, d: 'The archive is empty now, but the guards he left behind are still at their posts.', bg: 'archive', k: 4, f: ['captain', 'bailiff'], gold: 160, light: 250, iron: 6, xp: 210, writ: 3 },
+  v3: { n: 'The Quiet Field', st: '4-3', act: 4, d: 'Someone is weeping over a grave that has no name. Corin asks you to be quick, and to be gentle.', bg: 'chapel', k: 4.3, f: ['hound', 'mourner'], gold: 250, light: 340, iron: 7, xp: 270, writ: 5, boss: 1 }
 };
 const SEC = { key: '31', after: 3, t: 'The Glass Garden', d: 'Lioren goes alone, and tells no one. A battle without a single word.', bg: 'duel' }; // the secret battle: a film (duel.js)
 const ACTW = 12, SECRET = 10; // Faded Writs for finishing an act, and for the secret battle
@@ -128,7 +152,8 @@ const ACTS = { // need: the account level that opens an act
   1: { t: 'The Creator and the First Hero', d: 'Ardan Veyr has died after a thousand years. The Creator tells him what has been hiding in his world.', bg: 'chamber', who: ['art/god/orivane.webp', 'art/god/ardan.webp'], flip: 1, need: 1, after: 'The Ancient Tree has given you her memory of Ardan Veyr. He will fight for you.' },
   2: { t: 'The Memory of the Tree', d: 'A letter with one sentence, and a map with three hundred years of stains. Lioren sees what his teacher could not.', bg: 'study', who: ['art/god/vessa.webp', 'art/god/lioren.webp'], need: 5, after: 'Lioren has gone back to the feast to watch his guests. The roots are still shaking, and three new battles are open.' },
   3: { t: 'The Thirteen Thrones', d: 'Thirteen rulers, twelve lies, and one bell that no one touched. Lioren sets a trap, and someone walks around it.', bg: 'hall', who: ['art/god/ezren.webp', 'art/god/nadira.webp'], need: 8, after: 'Someone in the palace has read Lioren\'s list. The bell is still ringing, and three new battles are open.' },
-  4: { t: '???', d: 'Coming soon.', bg: 'lamp', soon: 1 }
+  4: { t: 'The Lamplighter', d: 'Everyone believes that the danger is over. A woman who counts the lamps and a man who keeps the graves know better.', bg: 'archive', who: ['art/god/wren.webp', 'art/god/corin.webp'], need: 11, after: 'Wren Hollis and Corin Thale have joined the Draw, and three new battles are open.' },
+  5: { t: '???', d: 'Coming soon.', bg: 'sylvarenne', soon: 1 }
 };
 const RIFT = 20, RIFTF = [['hound', 'hound'], ['bailiff', 'hound'], ['bailiff', 'bailiff'], ['captain', 'hound'], ['mourner']];
 for (let i = 1; i <= RIFT; i++) { // the Gloam Rift: the same enemies, stronger on every floor
@@ -144,6 +169,8 @@ const TALENTS = { // two choices at each level in TAL
   lioren: [[['Good Student', { dmg: 2 }], ['Careful Heart', { wp: 2 }]], [['Sharp Eyes', { might: 1 }], ['Night Watch', { ward: 12 }]], [['Better Than My Teacher', { dmg: 4 }], ['The New Ruler', { hp: 20 }]]],
   vessa: [[['Hot Temper', { dmg: 2 }], ['Slow Burn', { burn: 2 }]], [['First to Strike', { first: 1, dmg: 1 }], ['Cooled Armor', { ward: 12 }]], [['Heart of Kharos', { burn: 3, dmg: 2 }], ['Queen of Pyrrhane', { hp: 18, might: 1 }]]],
   ardan: [[['Steady Hand', { dmg: 2 }], ['Root and Branch', { wp: 2 }]], [['Old Friend of the Tree', { heal: 3 }], ['Long Watch', { ward: 14 }]], [['A Thousand Years', { hp: 24 }], ['Equal to a God', { dmg: 5 }]]],
+  wren: [[['Steady Flame', { burn: 2 }], ['Warm Hands', { heal: 2 }]], [['Good Memory', { first: 1, yr: 10 }], ['Quiet Steps', { ward: 12 }]], [['Every Lamp in the Palace', { dmg: 4 }], ['A Light in the Window', { heal: 4, hp: 12 }]]],
+  corin: [[['Strong Back', { dmg: 2 }], ['Good Boots', { hp: 8 }]], [['Patient Work', { wp: 2, ward: 6 }], ['Cold Morning', { might: 1 }]], [['Deep Roots', { hp: 22 }], ['The Last Kindness', { dmg: 4 }]]],
 };
 
 // The character draw
@@ -151,6 +178,7 @@ const DRAW = { hero: .075, first: .03, gear: .27, pity: 10, peak: 30, echo: 5 };
 
 // System mail, newest first. Give every letter its own id and never reuse one. gift is optional: gold, light, iron or writ.
 const SYSMAIL = [
+  { id: 'act4', date: '2026-12-21', title: 'Act 4: The Lamplighter', text: `Act 4 is here, with full voices and three new battles. It opens when your account reaches level 11.\n\nFinish it, and two new 4-star characters join the Draw. Wren Hollis is the first Mage. She burns enemies and heals the party. Corin Thale is a Fighter who hits hard and weakens his enemies.`, gift: { writ: 5 } },
   { id: 'secret-battle', date: '2026-12-21', title: 'The secret battle', text: `Something happened in the glass garden, and Lioren has told no one.\n\nThe secret battle is in the Story, after Act 3. It has no words, so turn the sound on. Watching it gives 10 Faded Writs.` },
   { id: 'banner-lioren', date: '2026-12-21', title: 'The first banner: Lioren Ashgrove', text: `Lioren Ashgrove and his sword, Heirleaf, are in the Draw. The banner appears when Act 2 opens for you.\n\nA 5-star is certain within 40 draws, and the counter always shows how close you are. If your first one is the sword, the next one is Lioren.\n\nEvery Act now gives 2 more Faded Writs. If you have already finished an Act, we have added them for you.` },
   { id: 'act3', date: '2026-12-20', title: 'Act 3: The Thirteen Thrones', text: `Act 3 is here, with full voices and three new battles. It opens when your account reaches level 8.\n\nMeet Nadira Sol, Brannoch Kell and Ezren Nocturne, and watch the people around them closely.`, gift: { writ: 5 } },

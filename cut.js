@@ -33,7 +33,7 @@ const CUT = (() => {
 
   /* state: every value eases toward its target */
   let rang = -99;
-  const Z = { brannoch: 0, nadira: 0, ezren: 0, ezrenR: 0, spB: 0, spN: 0, spE: 0, vessa: 0, lioren: 0, mem: 0, spV: 0, spL: 0, spM: 0, ardan: 0, ori: 0, fly: 0, spA: 0, spO: 0, dark: 0, shake: 0 }, G = { ...Z };
+  const Z = { wren: 0, corin: 0, osric: 0, vessaR: 0, liorenL: 0, spW: 0, spC: 0, spP: 0, lit: 0, brannoch: 0, nadira: 0, ezren: 0, ezrenR: 0, spB: 0, spN: 0, spE: 0, vessa: 0, lioren: 0, mem: 0, spV: 0, spL: 0, spM: 0, ardan: 0, ori: 0, fly: 0, spA: 0, spO: 0, dark: 0, shake: 0 }, G = { ...Z };
   let place = 'title', was = null, pT = 0, wT = 0, fx = '', fT = 0, T = 0, started = false;
   const view = (x, y, z) => { const s = Math.max(W / IW, H / IH) * z, hw = W / 2 / s, hh = H / 2 / s; x = cl(x, hw, IW - hw); y = cl(y, hh, IH - hh); c.translate(W / 2, H / 2); c.scale(s, s); c.translate(-x, -y); return s; };
   const tall = () => W / H < .95;
@@ -44,21 +44,22 @@ const CUT = (() => {
   const shade = (a, edge = 0, px = .5) => { c.setTransform(K, 0, 0, K, 0, 0); if (a > .01) { c.fillStyle = `rgba(8,6,30,${a})`; c.fillRect(0, 0, W, H); } if (edge > .01) { const g = c.createRadialGradient(W * px, H * .45, H * .14, W * px, H * .45, Math.max(W, H) * .68); g.addColorStop(0, 'rgba(8,4,28,0)'); g.addColorStop(1, `rgba(8,4,28,${edge * .92})`); c.fillStyle = g; c.fillRect(0, 0, W, H); } };
   const dust = () => { if (Z.shake > .05) for (let i = 0; i < 26; i++) { const k = (T * (.5 + rnd(i) * .5) + rnd(i + 2)) % 1; glow(rnd(i + 30) * IW, k * 720, 5 + 7 * rnd(i + 6), Z.shake * Math.sin(k * Math.PI) * .7, '214,200,180'); } over(); };
   const rumble = () => { c.setTransform(K, 0, 0, K, 0, 0); add(); glow(W / 2, H * 1.02, W * .6, .22 + .12 * Math.sin(T * 5), VIOLET, H * .22); over(); };
-  const WHO = { vessa: ['vessa', 'spV', '255,120,50'], lioren: ['lioren', 'spL', '200,240,190'], mem: ['ardan', 'spM', '255,206,110'], brannoch: ['brannoch', 'spB', '226,206,160'], nadira: ['nadira', 'spN', '255,214,120'], ezren: ['ezren', 'spE', '150,150,220'], ezrenR: ['ezren', 'spE', '150,150,220', true] };
+  const WHO = { vessa: ['vessa', 'spV', '255,120,50'], lioren: ['lioren', 'spL', '200,240,190'], mem: ['ardan', 'spM', '255,206,110'], brannoch: ['brannoch', 'spB', '226,206,160'], nadira: ['nadira', 'spN', '255,214,120'], ezren: ['ezren', 'spE', '150,150,220'], ezrenR: ['ezren', 'spE', '150,150,220', true], vessaR: ['vessa', 'spV', '255,120,50', true], liorenL: ['lioren', 'spL', '200,240,190', true], wren: ['wren', 'spW', '255,200,110'], corin: ['corin', 'spC', '170,200,170'], osric: ['osric', 'spP', '190,170,140'] };
   function cast(list, t) { // painted people side by side. On a phone, only the one who speaks
-    const one = tall(), s = one ? Math.min(H * 1.1 / 1536, W * 1.7 / 1024) : Math.max(H * 1.24 / 1536, Math.min(.5, W / 2300)), top = one ? H * .1 : H * .045, gap = Math.min(W * .25, 1024 * s * .62), quiet = !(G.spV || G.spL || G.spM || G.spB || G.spN || G.spE), many = act === 2 && list.length > 2;
+    const one = tall(), s = one ? Math.min(H * 1.1 / 1536, W * 1.7 / 1024) : Math.max(H * 1.24 / 1536, Math.min(.5, W / 2300)), top = one ? H * .1 : H * .045, gap = Math.min(W * .25, 1024 * s * .62), quiet = !(G.spV || G.spL || G.spM || G.spB || G.spN || G.spE || G.spW || G.spC || G.spP), many = act === 2 && list.length > 2;
     for (const [id, at] of list) {
-      const [im, sp, col, turn = false] = WHO[id], mem = id === 'mem', on = Z[sp], a = cl(Z[id] * (one ? quiet ? (act === 3 ? +(id === (G.ezren ? 'ezren' : G.ezrenR ? 'ezrenR' : 'lioren')) : +(id === (many ? 'mem' : 'lioren'))) : on : 1)); if (a < .01) continue;
+      const [im, sp, col, turn = false] = WHO[id], mem = id === 'mem', on = Z[sp], a = cl(Z[id] * (one ? quiet ? (act === 4 ? +(id === lead4) : act === 3 ? +(id === (G.ezren ? 'ezren' : G.ezrenR ? 'ezrenR' : 'lioren')) : +(id === (many ? 'mem' : 'lioren'))) : on : 1)); if (a < .01) continue;
       const x = one ? W / 2 : W / 2 + at * gap, k = mem && !one ? .94 : 1, y = top + (mem && !one ? H * .015 : 0) + (1 - Z[id]) * 20;
       add(); glow(x, y + 520 * s, 560 * s, (mem ? .34 + .08 * Math.sin(t * 1.6) : .13 * on + .05) * a, col, 800 * s); if (mem && Z.mem < 1) { glow(x, y + 600 * s, 420 * s, Math.sin(Z.mem * Math.PI) * 1.1, '255,236,180', 1100 * s); for (let i = 0; i < 70; i++) { const q = cl(Z.mem * 1.5 - rnd(i) * .5), an = i * 2.4; glow(x + Math.cos(an) * (1 - q) * 620 * s, y + (200 + rnd(i + 5) * 900) * s + Math.sin(an) * (1 - q) * 300 * s, 13 * s + 5, Math.sin(q * Math.PI), GOLD); } } over();
       person(IMG[im], IMG[im + 'D'], x, y, s * k, a * (mem ? .95 : 1), one ? 1 : quiet ? .62 : on, turn, t + at); add();
       if (id === 'nadira') { const q = .5 + .5 * Math.sin(t * 2.2); glow(x - 358 * s, y + 322 * s, 150 * s, (.4 + .25 * q) * a, '255,200,90'); spark(x - 358 * s, y + 322 * s, (58 + 22 * q) * s, .4 * a); }
       if (im === 'ezren') { over(); for (let i = 0; i < 10; i++) { const q = (t * .07 + i / 10) % 1; glow(x + (turn ? 1 : -1) * (190 + 230 * q) * s, y + (1080 - 330 * q + 40 * Math.sin(t + i * 2)) * s, (70 + 90 * q) * s, Math.sin(q * Math.PI) * .5 * a, '24,20,52'); } add(); }
       if (mem) { c.globalAlpha = a * (.07 + .05 * Math.sin(t * 2)); c.drawImage(IMG.ardan, x - 512 * s * k, y, 1024 * s * k, 1536 * s * k); for (let i = 0; i < 24; i++) { const q = (t * (.06 + rnd(i) * .06) + rnd(i + 7)) % 1; glow(x + (rnd(i + 2) - .5) * 720 * s + Math.sin(t + i) * 10, y + (1200 - q * 1150) * s, 5 + 6 * rnd(i + 4), Math.sin(q * Math.PI) * .85 * a, GOLD); } }
+      if (id === 'wren') { const q = .86 + .1 * Math.sin(t * 9) + .05 * Math.sin(t * 14.3); glow(x - 222 * s, y + 74 * s, 150 * s, .5 * q * a, '255,190,90'); glow(x - 222 * s, y + 70 * s, 46 * s, .6 * q * a, '255,236,180'); }
       if (id === 'vessa') for (let i = 0; i < 14; i++) { const q = (t * (.1 + rnd(i) * .1) + rnd(i + 7)) % 1; glow(x + (330 + (rnd(i + 2) - .5) * 150) * s + Math.sin(t * 2 + i) * 8, y + (1150 - q * 620) * s, 3.5 + 3 * rnd(i), Math.sin(q * Math.PI) * .9 * a, '255,130,50'); } over();
     }
   }
-  const cast3 = t => cast([['ezren', -1], ['brannoch', -1], ['vessa', -1], ['nadira', 1], ['lioren', 1], ['ezrenR', 1]], t);
+  const cast3 = t => cast([['ezren', -1], ['brannoch', -1], ['vessa', -1], ['nadira', 1], ['lioren', 1], ['ezrenR', 1], ...(act === 4 ? [['wren', -1], ['liorenL', -1], ['vessaR', 1], ['corin', 1], ['osric', 1]] : [])], t);
   const HAIR = [[245, 598], [235, 718], [277, 518], [375, 1122], [448, 1135], [298, 1358], [826, 755], [845, 805], [794, 742], [204, 1417], [549, 752], [497, 712]];
   const PL = {
     chamber(t, e) {
@@ -171,6 +172,28 @@ const CUT = (() => {
       if (off > 0) { for (let i = 0; i < 12; i++) { const q = (fT - 5.9) * .35 - i * .05; if (q > 0 && q < 1) { glow(1212 + Math.sin(q * 9 + i) * 12 * q, 330 - q * 190, 9 + 26 * q, (1 - q) * .22, '200,205,230'); } } } c.restore(); shade(.62 * off + .38 * ss(7, 8.6, fT), .5);
     },
 
+    /* Act 4. These places are kept calm: light and a slow camera, and nothing floating in the air */
+    gardendawn(t, e) {
+      const open = fx === 'open'; c.save(); tall() ? view(open ? lerp(420, 836, ss(0, 8, e)) : 836 + Math.sin(t * .12) * 24, 440, 1.02) : view(IW / 2 + Math.sin(t * .1) * 12, lerp(open ? 400 : 440, 445, ss(0, 8, e)), open ? lerp(1.16, 1.04, ss(0, 8, e)) : 1.05); c.drawImage(IMG.gardendawn, 0, 0); add();
+      glow(836, 545, 300, .12 + .04 * Math.sin(t * 1.1), GOLD, 130); glow(440, 360, 520, .1 + .03 * Math.sin(t * .5), '255,190,200'); over(); c.restore(); shade((open ? 0 : .12) + .3 * Z.dark, .3 * Z.dark); cast3(t);
+    },
+    stairs(t, e) {
+      const open = fx === 'open'; c.save(); tall() ? view(open ? lerp(420, 900, ss(0, 9, e)) : 760 + Math.sin(t * .12) * 24, 450, 1.02) : view(open ? lerp(700, 860, ss(0, 9, e)) : IW / 2 + Math.sin(t * .1) * 12, 460, open ? lerp(1.2, 1.05, ss(0, 9, e)) : 1.05); c.drawImage(IMG.stairs, 0, 0); add();
+      [[167, 81], [427, 163], [645, 257], [870, 376]].forEach(([x, y], n) => { const f = (.8 + .1 * Math.sin(t * 8 + n * 2) + .06 * Math.sin(t * 13.4 + n * 5)) * (1 - Z.dark * .35); glow(x, y, 190, .3 * f, '255,180,80'); glow(x, y - 4, 34, .6 * f, '255,236,180'); }); over(); c.restore(); shade((open ? 0 : .14) + .34 * Z.dark, .4 * Z.dark); cast3(t);
+    },
+    archive(t, e) { // dark until Wren makes a light
+      const L = Z.lit, q = .92 + .05 * Math.sin(t * 8) + .03 * Math.sin(t * 13); c.save(); const k = fx === 'flame' ? ss(0, 8, fT) : 0; view(IW / 2 + Math.sin(t * .1) * 10, lerp(455, 470, k), tall() ? 1.02 : lerp(1.05, 1.28, k)); c.drawImage(IMG.archive, 0, 0); add(); glow(836, 600, 620, .12 * L * q, '255,190,100', 320); over(); c.restore();
+      c.setTransform(K, 0, 0, K, 0, 0); if (L < .99) { c.globalAlpha = .9 * (1 - L); c.fillStyle = '#04051a'; c.fillRect(0, 0, W, H); over(); } shade(.1 * L + .3 * Z.dark, .5); cast3(t);
+    },
+    cell(t, e) {
+      const open = fx === 'open', k = open ? ss(0, 8, fT) : 0; c.save(); tall() ? view(open ? lerp(1200, 880, k) : 880 + Math.sin(t * .12) * 20, 470, open ? lerp(1.35, 1.1, k) : 1.04) : view(open ? lerp(1010, 900, k) : IW / 2 + Math.sin(t * .1) * 10, open ? lerp(520, 480, k) : 455, open ? lerp(1.7, 1.2, k) : 1.05); c.drawImage(IMG.cell, 0, 0); add(); glow(836, 420, 520, .12 + .04 * Math.sin(t * .6), '170,205,255'); over(); c.restore(); shade((open ? 0 : .16) + .32 * Z.dark, .45 * Z.dark); cast3(t);
+    },
+    eastroad(t, e) {
+      const ride = fx === 'ride', last = fx === 'last', k = ss(0, 9, fT), one = tall(); c.save(); // from the city to the carriage, and then to the lamp that is not lit
+      const A = one ? [330, 400, 1.15] : [470, 400, 1.32], B = one ? [1230, 500, 1.15] : [1130, 500, 1.35], C = one ? [1262, 505, 2.1] : [1262, 500, 2.5], [a, b, q] = last ? [B, C, k] : ride ? [B, B, 0] : [A, B, k]; view(lerp(a[0], b[0], q), lerp(a[1], b[1], q), lerp(a[2], b[2], q)); c.drawImage(IMG.eastroad, 0, 0); add(); glow(300, 300, 360, .12 + .03 * Math.sin(t * .7), '255,170,90'); over(); c.restore();
+      shade(last ? .5 * ss(0, 8, fT) + .5 * ss(7.6, 9.6, fT) : 0, last ? .4 + .5 * k : .3, one ? .5 : .55);
+    },
+
     title(t) { PL.chamber(t, t); }
   };
 
@@ -178,7 +201,7 @@ const CUT = (() => {
   function frame(now, me = run) {
     if (me !== run || !cv?.isConnected) return;
     const dt = cl((now - last) / 1000 || 0, 0, .05); last = now; T += dt; fT += dt; pT += dt; wT += dt;
-    for (const k in Z) { const sp = k === 'fly' ? .55 : act === 3 && Object.values(PAIR).includes(k) ? 2.8 : ['ardan', 'ori', 'vessa', 'lioren'].includes(k) ? .9 : k === 'mem' ? .4 : k === 'shake' ? .8 : 2.6; Z[k] += cl(G[k] - Z[k], -sp * dt, sp * dt); }
+    for (const k in Z) { const sp = k === 'fly' ? .55 : act >= 3 && Object.values(PAIR).includes(k) ? 2.8 : ['ardan', 'ori', 'vessa', 'lioren'].includes(k) ? .9 : k === 'mem' ? .4 : k === 'lit' ? .7 : k === 'shake' ? .8 : 2.6; Z[k] += cl(G[k] - Z[k], -sp * dt, sp * dt); }
     if (tick++ % 2 === 0) (place === 'chamber' || place === 'title') && IMG.ball && ball.turn(T * .16); // the sphere is redrawn every second frame
     const show = (p, e, a) => { c.setTransform(K, 0, 0, K, 0, 0); c.save(); c.globalAlpha = 1; PL[p](T, e); c.restore(); c.setTransform(K, 0, 0, K, 0, 0); over(); };
     show(was && pT < .45 ? was : place, was && pT < .45 ? wT : pT); if (was && pT < 1.1) { c.globalAlpha = pT < .45 ? ss(0, .45, pT) : 1 - ss(.45, 1.1, pT); c.fillStyle = place === 'city' ? '#fff8e0' : '#070b2a'; c.fillRect(0, 0, W, H); over(); } else if (pT >= 1.1) was = null;
@@ -204,8 +227,12 @@ const CUT = (() => {
   /* dialogue */
   let i = -1, typed = 0, timer = 0, wait = 0, act = 1, auto = false, text = '', LINES = [], done = () => { };
   const DARK = ['rot', 'gloam', 'drink', 'dark'];
-  function scene() { const [s, , p, f = '', who] = LINES[i]; if (p !== place) { if (place === 'title' && p === 'chamber' || i === 0) place = p; else { was = place; wT = pT; place = p; pT = 0; } } if (f !== fx || !['vigil', 'gloam', 'thirteen', 'drink', 'dark', 'marks'].includes(f)) fT = 0; fx = f; if (act === 2) return scene2(s, p, f); if (act === 3) return scene3(s, p, f, who); G.ardan = i >= 1 ? 1 : 0; G.ori = G.fly = i >= 2 ? 1 : 0; if (s) { G.spA = s === 'A' ? 1 : 0; G.spO = s === 'O' ? 1 : 0; } else G.spO = 0, G.spA = i === 15 || i === 1 ? 1 : 0; G.dark = DARK.includes(f) ? 1 : 0; G.shake = 0; if (f === 'tremble') { Z.shake = 1; low(); } if (f === 'birth' || f === 'arrive') low(); music.play(p === 'city' ? 'dawn' : i >= 6 && i < 23 || f === 'drink' ? 'crypt' : 'theme'); }
-  const PAIR = { V: 'vessa', L: 'lioren', B: 'brannoch', N: 'nadira', E: 'ezren', e: 'ezrenR' };
+  function scene() { const [s, , p, f = '', who] = LINES[i]; if (p !== place) { if (place === 'title' && p === 'chamber' || i === 0) place = p; else { was = place; wT = pT; place = p; pT = 0; } } if (f !== fx || !['vigil', 'gloam', 'thirteen', 'drink', 'dark', 'marks'].includes(f)) fT = 0; fx = f; if (act === 2) return scene2(s, p, f); if (act === 3) return scene3(s, p, f, who); if (act === 4) return scene4(s, p, f, who); G.ardan = i >= 1 ? 1 : 0; G.ori = G.fly = i >= 2 ? 1 : 0; if (s) { G.spA = s === 'A' ? 1 : 0; G.spO = s === 'O' ? 1 : 0; } else G.spO = 0, G.spA = i === 15 || i === 1 ? 1 : 0; G.dark = DARK.includes(f) ? 1 : 0; G.shake = 0; if (f === 'tremble') { Z.shake = 1; low(); } if (f === 'birth' || f === 'arrive') low(); music.play(p === 'city' ? 'dawn' : i >= 6 && i < 23 || f === 'drink' ? 'crypt' : 'theme'); }
+  const PAIR = { V: 'vessa', L: 'lioren', B: 'brannoch', N: 'nadira', E: 'ezren', e: 'ezrenR', W: 'wren', C: 'corin', P: 'osric', v: 'vessaR', l: 'liorenL' }, SPK = { V: 'spV', L: 'spL', B: 'spB', N: 'spN', E: 'spE', W: 'spW', C: 'spC', P: 'spP' }; let lead4 = '';
+  function scene4(s, p, f, who = '') {
+    for (const k in PAIR) G[PAIR[k]] = +who.includes(k); for (const k in SPK) G[SPK[k]] = +(s === k && !!who); lead4 = PAIR[who[0]]; G.dark = f === 'dark' ? 1 : 0; G.shake = 0; G.lit = p === 'archive' && f !== 'black' ? 1 : 0; if (p === 'cell' && f === 'open' || f === 'last') low();
+    music.play(p === 'gardendawn' ? 'sorrow' : p === 'stairs' ? 'manor' : p === 'hall' ? (i < 34 ? 'court' : i < 43 ? 'crypt' : 'sorrow') : p === 'eastroad' && f !== 'last' ? 'sorrow' : 'crypt');
+  }
   function scene3(s, p, f, who = '') { // Act 3: the fifth part of a line says who is standing there
     for (const k in PAIR) G[PAIR[k]] = +who.includes(k); G.spV = +(s === 'V'); G.spL = +(s === 'L'); G.spB = +(s === 'B'); G.spN = +(s === 'N'); G.spE = +(s === 'E'); G.dark = f === 'dark' ? 1 : f === 'out' ? .9 : 0; G.shake = 0;
     if (f === 'bell' || f === 'ring') { rang = T; Z.shake = f === 'bell' ? .9 : .6; low(); if (heard()) bell(131, .16 * SET.vol / 70); }
@@ -217,7 +244,7 @@ const CUT = (() => {
   }
   function full() { clearInterval(timer); typed = text.length; $('line').textContent = text; $('talk').classList.add('done'); rest(); }
   function rest() { clearTimeout(wait); if (!auto || i < 0 || now || typed < text.length || !$('list').hidden) return; const spoken = span(i); wait = setTimeout(next, spoken ? 450 : i === LINES.length - 1 ? 6900 : 1300 + text.length * 38); } // Auto waits for the voice to finish
-  function say(n) { i = n; const [s, x] = LINES[n]; text = x; typed = 0; clearInterval(timer); clearTimeout(wait); $('talk').classList.remove('done'); $('talk').classList.toggle('tell', !s); $('who').hidden = !s; $('who').replaceChildren(); if (s) { const m = document.createElement('small'); m.textContent = NAMES[s][1]; $('who').append(NAMES[s][0], m); } scene(); const len = speak(n); if (calm || SET.speed > 99) return full(); const pace = len ? Math.min(SET.speed, text.length / (len * .93) * .024) : SET.speed; const t0 = performance.now(); $('line').textContent = ''; timer = setInterval(() => { typed = Math.min(text.length, Math.floor((performance.now() - t0) / 24 * pace)); $('line').textContent = text.slice(0, typed); if (typed >= text.length) full(); }, 24); }
+  function say(n) { i = n; const [s, x] = LINES[n]; text = x; typed = 0; clearInterval(timer); clearTimeout(wait); $('talk').classList.remove('done'); $('talk').classList.toggle('tell', !s); $('who').hidden = !s; $('who').replaceChildren(); if (s) { const m = document.createElement('small'); m.textContent = NAMES[s][1]; $('who').append(NAMES[s][0], ...(NAMES[s][1] ? [m] : [])); } scene(); const len = speak(n); if (calm || SET.speed > 99) return full(); const pace = len ? Math.min(SET.speed, text.length / (len * .93) * .024) : SET.speed; const t0 = performance.now(); $('line').textContent = ''; timer = setInterval(() => { typed = Math.min(text.length, Math.floor((performance.now() - t0) / 24 * pace)); $('line').textContent = text.slice(0, typed); if (typed >= text.length) full(); }, 24); }
   function next() { if (i < 0) return; if (typed < text.length) return full(); i + 1 < LINES.length ? say(i + 1) : end(); }
   function end() { if (i < 0) return; clearInterval(timer); clearTimeout(wait); hush(); i = -1; run++; done(); }
   function log(on) { $('list').hidden = !on; if (on) { clearTimeout(wait); $('past').replaceChildren(...LINES.slice(0, i + 1).map(([s, x]) => { const p = document.createElement('p'); if (s) { const b = document.createElement('b'); b.textContent = NAMES[s][0]; p.append(b); } else p.style.fontStyle = 'italic'; p.append(x); return p; })); $('list').scrollTop = 1e6; $('shut').focus(); } else { $('talk').focus(); rest(); } }
@@ -226,8 +253,8 @@ const CUT = (() => {
 
   const load = (n, ext = 'webp') => IMG['_' + n] ||= new Promise((ok, no) => { const im = new Image(); im.onload = () => { IMG[n] = im; ok(); }; im.onerror = () => { delete IMG['_' + n]; no(n); }; im.src = `art/god/${n}.${ext}`; });
   const globe = () => load('globe', 'jpg').then(() => { if (!IMG.ball) { ball.make(IMG.globe); IMG.ball = 1; } });
-  const names = { 1: ['chamber', 'sky', 'world', 'sylvarenne', 'ardan', 'orivane', 'halo', 'shards', 'bell0', 'bell1'], 2: ['study', 'map', 'heart', 'feast', 'ardan', 'vessa', 'lioren'], 3: ['hall', 'study', 'tower', 'bell3', 'lamp', 'vessa', 'lioren', 'brannoch', 'nadira', 'ezren'] };
-  const all = (no, step) => { let got = 0; const L = [...names[no].map(n => load(n)), ...(no === 1 ? [globe()] : [])]; return Promise.all(L.map(p => p.then(() => step?.(++got / L.length)))).then(() => { for (const n of ['ardan', 'orivane', 'vessa', 'lioren', 'brannoch', 'nadira', 'ezren']) if (IMG[n]) IMG[n + 'D'] ||= tiny(IMG[n].width, IMG[n].height, (x, e) => { x.drawImage(IMG[n], 0, 0); x.globalCompositeOperation = 'source-atop'; x.fillStyle = 'rgba(14,16,62,.5)'; x.fillRect(0, 0, e.width, e.height); }); }); };
+  const names = { 1: ['chamber', 'sky', 'world', 'sylvarenne', 'ardan', 'orivane', 'halo', 'shards', 'bell0', 'bell1'], 2: ['study', 'map', 'heart', 'feast', 'ardan', 'vessa', 'lioren'], 3: ['hall', 'study', 'tower', 'bell3', 'lamp', 'vessa', 'lioren', 'brannoch', 'nadira', 'ezren'], 4: ['gardendawn', 'stairs', 'archive', 'hall', 'cell', 'eastroad', 'vessa', 'lioren', 'brannoch', 'nadira', 'ezren', 'wren', 'corin', 'osric'] };
+  const all = (no, step) => { let got = 0; const L = [...names[no].map(n => load(n)), ...(no === 1 ? [globe()] : [])]; return Promise.all(L.map(p => p.then(() => step?.(++got / L.length)))).then(() => { for (const n of ['ardan', 'orivane', 'vessa', 'lioren', 'brannoch', 'nadira', 'ezren', 'wren', 'corin', 'osric']) if (IMG[n]) IMG[n + 'D'] ||= tiny(IMG[n].width, IMG[n].height, (x, e) => { x.drawImage(IMG[n], 0, 0); x.globalCompositeOperation = 'source-atop'; x.fillStyle = 'rgba(14,16,62,.5)'; x.fillRect(0, 0, e.width, e.height); }); }); };
   function mount(el, p) { root = el; cv = document.createElement('canvas'); cv.className = 'scene'; cv.setAttribute('aria-hidden', 'true'); c = cv.getContext('2d'); size(); place = p; was = null; pT = 0; fx = ''; for (const k in Z) Z[k] = 0; Object.assign(G, Z); last = performance.now(); return ++run; }
   return {
     title(el) { const me = mount(el, 'title'); Promise.all([load('chamber'), globe()]).then(() => { if (me !== run || !el.isConnected) return; el.querySelector('.bg').after(cv); frame(performance.now(), me); all(1).catch(() => { }); }).catch(() => { }); },
