@@ -23,6 +23,9 @@ const ART = {
   seravine: 'art/god/seravine.webp',
   corin: 'art/god/corin.webp',
   bg_stairs: 'art/god/stairs.webp',
+  bg_eastroad: 'art/god/eastroad.webp',
+  bg_goldgate: 'art/god/goldgate.webp',
+  bg_stables: 'art/god/stables.webp',
   bg_archive: 'art/god/archive.webp',
   bg_gardendawn: 'art/god/gardendawn.webp',
   ui_logo: 'art/logo.webp',
@@ -51,7 +54,7 @@ const CHARS = { // star: how rare the character is in the draw
   bailiff: { n: 'Hollow Guard', role: 'Enemy, armour with no one inside', foe: 1, col: '#8b8f9c' }
 };
 
-const PLACES = { chamber: 1, sky: 1, sylvarenne: 1, palace: 1, gloam: 1, study: 1, heart: 1, duel: 1, hall: 1, tower: 1, lamp: 1, stairs: 1, archive: 1, gardendawn: 1, chapel: 1, starwell: 1 };
+const PLACES = { chamber: 1, sky: 1, sylvarenne: 1, palace: 1, gloam: 1, study: 1, heart: 1, duel: 1, hall: 1, tower: 1, lamp: 1, stairs: 1, archive: 1, gardendawn: 1, eastroad: 1, goldgate: 1, stables: 1, chapel: 1, starwell: 1 };
 
 // k: dmg ward heal burn mark weak draw en yr might | v value | h hits | all: every target
 const CARDS = {
@@ -155,7 +158,10 @@ const FIGHTS = {
   u3: { n: 'The Cracked Bell', st: '3-3', act: 3, d: 'The bell has called her back. She is stronger now, and she is not weeping anymore.', bg: 'tower', k: 3.8, f: ['mourner'], gold: 200, light: 280, iron: 6, xp: 230, writ: 5, boss: 1 },
   v1: { n: 'The Servants\' Stairs', st: '4-1', act: 4, d: 'Eleven lamps have gone out, and the stairs are dark. Something is walking between the steps.', bg: 'stairs', k: 4, f: ['bailiff', 'hound', 'hound'], gold: 140, light: 220, iron: 5, xp: 190, writ: 3 },
   v2: { n: 'The Room Without Windows', st: '4-2', act: 4, d: 'The archive is empty now, but the guards he left behind are still at their posts.', bg: 'archive', k: 4, f: ['captain', 'bailiff'], gold: 160, light: 250, iron: 6, xp: 210, writ: 3 },
-  v3: { n: 'The Quiet Field', st: '4-3', act: 4, d: 'Someone is weeping over a grave that has no name. Corin asks you to be quick, and to be gentle.', bg: 'chapel', k: 4.3, f: ['hound', 'mourner'], gold: 250, light: 340, iron: 7, xp: 270, writ: 5, boss: 1 }
+  v3: { n: 'The Quiet Field', st: '4-3', act: 4, d: 'Someone is weeping over a grave that has no name. Corin asks you to be quick, and to be gentle.', bg: 'chapel', k: 4.3, f: ['hound', 'mourner'], gold: 250, light: 340, iron: 7, xp: 270, writ: 5, boss: 1 },
+  w1: { n: 'The Border Road', st: '5-1', act: 5, d: 'The road to Aurumkar crosses the old border. Something has been following the carriages at night.', bg: 'eastroad', k: 4.6, f: ['hound', 'hound', 'hound'], gold: 170, light: 260, iron: 6, xp: 230, writ: 3 },
+  w2: { n: 'The Gold Dust Road', st: '5-2', act: 5, d: 'Empty armour stands across the road, as if someone told it to wait for a Keeper.', bg: 'goldgate', k: 4.8, f: ['bailiff', 'bailiff', 'hound'], gold: 190, light: 290, iron: 7, xp: 250, writ: 3 },
+  w3: { n: 'The Stables at Night', st: '5-3', act: 5, d: 'The room above the stables is empty, but something is still waiting in the dark below it.', bg: 'stables', k: 5, f: ['hound', 'mourner'], gold: 290, light: 390, iron: 8, xp: 310, writ: 5, boss: 1 }
 };
 const SEC = { key: '31', after: 3, t: 'The Glass Garden', d: 'Lioren goes alone, and tells no one. A battle without a single word.', bg: 'duel' }; // the secret battle: a film (duel.js)
 const ACTW = 12, SECRET = 10; // Faded Writs for finishing an act, and for the secret battle
@@ -164,7 +170,8 @@ const ACTS = { // need: the account level that opens an act
   2: { t: 'The Memory of the Tree', d: 'A letter with one sentence, and a map with three hundred years of stains. Lioren sees what his teacher could not.', bg: 'study', who: ['art/god/vessa.webp', 'art/god/lioren.webp'], need: 5, after: 'Lioren has gone back to the feast to watch his guests. The roots are still shaking, and three new battles are open.' },
   3: { t: 'The Thirteen Thrones', d: 'Thirteen rulers, twelve lies, and one bell that no one touched. Lioren sets a trap, and someone walks around it.', bg: 'hall', who: ['art/god/ezren.webp', 'art/god/nadira.webp'], need: 8, after: 'Someone in the palace has read Lioren\'s list. The bell is still ringing, and three new battles are open.' },
   4: { t: 'The Lamplighter', d: 'Everyone believes that the danger is over. A woman who counts the lamps and a man who keeps the graves know better.', bg: 'archive', who: ['art/god/wren.webp', 'art/god/corin.webp'], need: 11, after: 'Wren Hollis and Corin Thale have joined the Draw, and three new battles are open.' },
-  5: { t: '???', d: 'Coming soon.', bg: 'sylvarenne', soon: 1 }
+  5: { t: 'The Envoy\'s Glass', d: 'Lioren sends the Fifth Keeper to the Festival of the Sun. She smiles, carries gifts, and watches the driver.', bg: 'goldgate', who: ['art/god/seravine.webp', 'art/god/wren.webp'], need: 14, after: 'Seravine and Wren are in Aurumkar, and the driver is somewhere in the festival crowd. Three new battles are open.' },
+  6: { t: '???', d: 'Coming soon.', bg: 'sylvarenne', soon: 1 }
 };
 const RIFT = 20, RIFTF = [['hound', 'hound'], ['bailiff', 'hound'], ['bailiff', 'bailiff'], ['captain', 'hound'], ['mourner']];
 for (let i = 1; i <= RIFT; i++) { // the Gloam Rift: the same enemies, stronger on every floor
@@ -190,6 +197,7 @@ const DRAW = { hero: .075, first: .03, gear: .27, pity: 10, peak: 30, echo: 5 };
 
 // System mail, newest first. Give every letter its own id and never reuse one. gift is optional: gold, light, iron or writ.
 const SYSMAIL = [
+  { id: 'act5', date: '2026-12-21', title: 'Act 5: The Envoy\'s Glass', text: `Act 5 is here, with full voices and three new battles. It opens when your account reaches level 14.\n\nLioren sends Seravine Aldermoor, the Fifth Keeper, to the Festival of the Sun in Aurumkar. Wren Hollis goes with her as her servant. Their task is to watch Lady Nadira's driver.`, gift: { writ: 5 } },
   { id: 'seravine', date: '2026-12-21', title: 'Seravine Aldermoor joins Lioren\'s banner', text: `Seravine Aldermoor, the Fifth Keeper of Sylvarenne, is now in Lioren's banner.\n\nWhen a 5-star character comes, it is Lioren or Seravine, half and half. You keep the one you get first: this banner will not give you the other. If you already have Lioren, your character 5-stars here stay Lioren.\n\nHeirleaf is still in the banner, and a 5-star is still certain within 40 draws.` },
   { id: 'act4', date: '2026-12-21', title: 'Act 4: The Lamplighter', text: `Act 4 is here, with full voices and three new battles. It opens when your account reaches level 11.\n\nFinish it, and two new 4-star characters join the Draw. Wren Hollis is the first Mage. She burns enemies and heals the party. Corin Thale is a Fighter who hits hard and weakens his enemies.`, gift: { writ: 5 } },
   { id: 'secret-battle', date: '2026-12-21', title: 'The secret battle', text: `Something happened in the glass garden, and Lioren has told no one.\n\nThe secret battle is in the Story, after Act 3. It has no words, so turn the sound on. Watching it gives 10 Faded Writs.` },

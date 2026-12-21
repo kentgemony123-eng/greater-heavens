@@ -33,7 +33,7 @@ const CUT = (() => {
 
   /* state: every value eases toward its target */
   let rang = -99;
-  const Z = { wren: 0, corin: 0, osric: 0, vessaR: 0, liorenL: 0, spW: 0, spC: 0, spP: 0, lit: 0, brannoch: 0, nadira: 0, ezren: 0, ezrenR: 0, spB: 0, spN: 0, spE: 0, vessa: 0, lioren: 0, mem: 0, spV: 0, spL: 0, spM: 0, ardan: 0, ori: 0, fly: 0, spA: 0, spO: 0, dark: 0, shake: 0 }, G = { ...Z };
+  const Z = { seravine: 0, liorenP: 0, nadiraL: 0, spS: 0, wren: 0, corin: 0, osric: 0, vessaR: 0, liorenL: 0, spW: 0, spC: 0, spP: 0, lit: 0, brannoch: 0, nadira: 0, ezren: 0, ezrenR: 0, spB: 0, spN: 0, spE: 0, vessa: 0, lioren: 0, mem: 0, spV: 0, spL: 0, spM: 0, ardan: 0, ori: 0, fly: 0, spA: 0, spO: 0, dark: 0, shake: 0 }, G = { ...Z };
   let place = 'title', was = null, pT = 0, wT = 0, fx = '', fT = 0, T = 0, started = false;
   const view = (x, y, z) => { const s = Math.max(W / IW, H / IH) * z, hw = W / 2 / s, hh = H / 2 / s; x = cl(x, hw, IW - hw); y = cl(y, hh, IH - hh); c.translate(W / 2, H / 2); c.scale(s, s); c.translate(-x, -y); return s; };
   const tall = () => W / H < .95;
@@ -44,11 +44,11 @@ const CUT = (() => {
   const shade = (a, edge = 0, px = .5) => { c.setTransform(K, 0, 0, K, 0, 0); if (a > .01) { c.fillStyle = `rgba(8,6,30,${a})`; c.fillRect(0, 0, W, H); } if (edge > .01) { const g = c.createRadialGradient(W * px, H * .45, H * .14, W * px, H * .45, Math.max(W, H) * .68); g.addColorStop(0, 'rgba(8,4,28,0)'); g.addColorStop(1, `rgba(8,4,28,${edge * .92})`); c.fillStyle = g; c.fillRect(0, 0, W, H); } };
   const dust = () => { if (Z.shake > .05) for (let i = 0; i < 26; i++) { const k = (T * (.5 + rnd(i) * .5) + rnd(i + 2)) % 1; glow(rnd(i + 30) * IW, k * 720, 5 + 7 * rnd(i + 6), Z.shake * Math.sin(k * Math.PI) * .7, '214,200,180'); } over(); };
   const rumble = () => { c.setTransform(K, 0, 0, K, 0, 0); add(); glow(W / 2, H * 1.02, W * .6, .22 + .12 * Math.sin(T * 5), VIOLET, H * .22); over(); };
-  const WHO = { vessa: ['vessa', 'spV', '255,120,50'], lioren: ['lioren', 'spL', '200,240,190'], mem: ['ardan', 'spM', '255,206,110'], brannoch: ['brannoch', 'spB', '226,206,160'], nadira: ['nadira', 'spN', '255,214,120'], ezren: ['ezren', 'spE', '150,150,220'], ezrenR: ['ezren', 'spE', '150,150,220', true], vessaR: ['vessa', 'spV', '255,120,50', true], liorenL: ['lioren', 'spL', '200,240,190', true], wren: ['wren', 'spW', '255,200,110'], corin: ['corin', 'spC', '170,200,170'], osric: ['osric', 'spP', '190,170,140'] };
+  const WHO = { vessa: ['vessa', 'spV', '255,120,50'], lioren: ['lioren', 'spL', '200,240,190'], mem: ['ardan', 'spM', '255,206,110'], brannoch: ['brannoch', 'spB', '226,206,160'], nadira: ['nadira', 'spN', '255,214,120'], ezren: ['ezren', 'spE', '150,150,220'], ezrenR: ['ezren', 'spE', '150,150,220', true], vessaR: ['vessa', 'spV', '255,120,50', true], liorenL: ['lioren', 'spL', '200,240,190', true], wren: ['wren', 'spW', '255,200,110'], corin: ['corin', 'spC', '170,200,170'], osric: ['osric', 'spP', '190,170,140'], seravine: ['seravine', 'spS', '216,204,255'], liorenP: ['lioren2', 'spL', '200,240,190'], nadiraL: ['nadira', 'spN', '255,214,120', true] };
   function cast(list, t) { // painted people side by side. On a phone, only the one who speaks
-    const one = tall(), s = one ? Math.min(H * 1.1 / 1536, W * 1.7 / 1024) : Math.max(H * 1.24 / 1536, Math.min(.5, W / 2300)), top = one ? H * .1 : H * .045, gap = Math.min(W * .25, 1024 * s * .62), quiet = !(G.spV || G.spL || G.spM || G.spB || G.spN || G.spE || G.spW || G.spC || G.spP), many = act === 2 && list.length > 2;
+    const one = tall(), s = one ? Math.min(H * 1.1 / 1536, W * 1.7 / 1024) : Math.max(H * 1.24 / 1536, Math.min(.5, W / 2300)), top = one ? H * .1 : H * .045, gap = Math.min(W * .25, 1024 * s * .62), quiet = !(G.spV || G.spL || G.spM || G.spB || G.spN || G.spE || G.spW || G.spC || G.spP || G.spS), many = act === 2 && list.length > 2;
     for (const [id, at] of list) {
-      const [im, sp, col, turn = false] = WHO[id], mem = id === 'mem', on = Z[sp], a = cl(Z[id] * (one ? quiet ? (act === 4 ? +(id === lead4) : act === 3 ? +(id === (G.ezren ? 'ezren' : G.ezrenR ? 'ezrenR' : 'lioren')) : +(id === (many ? 'mem' : 'lioren'))) : on : 1)); if (a < .01) continue;
+      const [im, sp, col, turn = false] = WHO[id], mem = id === 'mem', on = Z[sp], a = cl(Z[id] * (one ? quiet ? (act >= 4 ? +(id === lead4) : act === 3 ? +(id === (G.ezren ? 'ezren' : G.ezrenR ? 'ezrenR' : 'lioren')) : +(id === (many ? 'mem' : 'lioren'))) : on : 1)); if (a < .01) continue;
       const x = one ? W / 2 : W / 2 + at * gap, k = mem && !one ? .94 : 1, y = top + (mem && !one ? H * .015 : 0) + (1 - Z[id]) * 20;
       add(); glow(x, y + 520 * s, 560 * s, (mem ? .34 + .08 * Math.sin(t * 1.6) : .13 * on + .05) * a, col, 800 * s); if (mem && Z.mem < 1) { glow(x, y + 600 * s, 420 * s, Math.sin(Z.mem * Math.PI) * 1.1, '255,236,180', 1100 * s); for (let i = 0; i < 70; i++) { const q = cl(Z.mem * 1.5 - rnd(i) * .5), an = i * 2.4; glow(x + Math.cos(an) * (1 - q) * 620 * s, y + (200 + rnd(i + 5) * 900) * s + Math.sin(an) * (1 - q) * 300 * s, 13 * s + 5, Math.sin(q * Math.PI), GOLD); } } over();
       person(IMG[im], IMG[im + 'D'], x, y, s * k, a * (mem ? .95 : 1), one ? 1 : quiet ? .62 : on, turn, t + at); add();
@@ -59,6 +59,7 @@ const CUT = (() => {
       if (id === 'vessa') for (let i = 0; i < 14; i++) { const q = (t * (.1 + rnd(i) * .1) + rnd(i + 7)) % 1; glow(x + (330 + (rnd(i + 2) - .5) * 150) * s + Math.sin(t * 2 + i) * 8, y + (1150 - q * 620) * s, 3.5 + 3 * rnd(i), Math.sin(q * Math.PI) * .9 * a, '255,130,50'); } over();
     }
   }
+  const cast5 = t => cast(place === 'keepers' ? (G.wren ? [['wren', -1.45], ['liorenP', -.3], ['seravine', 1.15]] : [['liorenP', -.85], ['seravine', 1]]) : place === 'goldgate' ? [['nadiraL', -1.3], ['seravine', .1], ['wren', 1.35]] : [['wren', -1], ['seravine', 1]], t);
   const cast3 = t => cast([['ezren', -1], ['brannoch', -1], ['vessa', -1], ['nadira', 1], ['lioren', 1], ['ezrenR', 1], ...(act === 4 ? [['wren', -1], ['liorenL', -1], ['vessaR', 1], ['corin', 1], ['osric', 1]] : [])], t);
   const HAIR = [[245, 598], [235, 718], [277, 518], [375, 1122], [448, 1135], [298, 1358], [826, 755], [845, 805], [794, 742], [204, 1417], [549, 752], [497, 712]];
   const PL = {
@@ -194,6 +195,27 @@ const CUT = (() => {
       shade(last ? .5 * ss(0, 8, fT) + .5 * ss(7.6, 9.6, fT) : 0, last ? .4 + .5 * k : .3, one ? .5 : .55);
     },
 
+    /* Act 5. Calm like Act 4: lamplight and a slow camera */
+    keepers(t, e) {
+      const open = fx === 'open', g = fx === 'glass' ? ss(0, 2.5, fT) * (1 - ss(7, 9, fT)) : 0; c.save(); tall() ? view(open ? lerp(500, 836, ss(0, 9, e)) : 836 + Math.sin(t * .12) * 24, 470, 1.02) : view(IW / 2 + Math.sin(t * .1) * 12, lerp(open ? 420 : 470, 470, ss(0, 9, e)), open ? lerp(1.2, 1.05, ss(0, 9, e)) : 1.05); c.drawImage(IMG.keepers, 0, 0); add();
+      [[183, 59], [457, 118], [649, 196], [1182, 183], [1554, 196]].forEach(([x, y], n) => { const f = .85 + .08 * Math.sin(t * 2.1 + n * 1.7); glow(x, y + 40, 150, .26 * f, '255,214,150'); }); glow(836, 640, 420, .08 + .03 * Math.sin(t * .6), '170,240,190'); over(); c.restore(); shade((open ? 0 : .12) + .3 * Z.dark, .3); cast5(t);
+      if (g > 0) { c.setTransform(K, 0, 0, K, 0, 0); add(); glow(W * (tall() ? .5 : .75), H * .32, Math.min(W, H) * .5, .32 * g, '220,210,255'); over(); }
+    },
+    goldgate(t, e) {
+      const open = fx === 'open'; c.save(); tall() ? view(open ? lerp(400, 1160, ss(0, 10, e)) : 1160 + Math.sin(t * .12) * 24, 470, 1.02) : view(open ? lerp(700, 980, ss(0, 10, e)) : 980 + Math.sin(t * .1) * 14, lerp(open ? 520 : 470, 470, ss(0, 10, e)), open ? lerp(1.25, 1.05, ss(0, 10, e)) : 1.05); c.drawImage(IMG.goldgate, 0, 0); add();
+      glow(1170, 400, 330, .14 + .04 * Math.sin(t * .8), '255,220,140'); glow(150, 560, 260, .08 + .04 * Math.sin(t * 1.3), '160,220,255'); over(); c.restore(); shade(open ? 0 : .1, .25); cast5(t);
+    },
+    guestroom(t, e) {
+      const open = fx === 'open'; c.save(); tall() ? view(open ? lerp(1200, 900, ss(0, 10, e)) : 900 + Math.sin(t * .12) * 24, 470, 1.02) : view(open ? lerp(1200, 900, ss(0, 10, e)) : IW / 2 + Math.sin(t * .1) * 12, 470, open ? lerp(1.25, 1.05, ss(0, 10, e)) : 1.05); c.drawImage(IMG.guestroom, 0, 0); add();
+      [[441, 444, 1], [628, 612, 1.4], [1502, 457, .8]].forEach(([x, y, o]) => { const f = .86 + .08 * Math.sin(t * 7 * o + x) + .04 * Math.sin(t * 12.3 + x); glow(x, y, 170, .3 * f, '255,190,100'); glow(x, y, 40, .45 * f, '255,236,180'); }); glow(1270, 430, 380, .1 + .03 * Math.sin(t * .5), '255,200,120'); over(); c.restore(); shade((open ? 0 : .12) + .3 * Z.dark, .35); cast5(t);
+    },
+    stables(t, e) {
+      const open = fx === 'open', last = fx === 'last', k = ss(0, 9, fT), one = tall(); c.save(); // at the end, the camera climbs to the open door and the night closes in
+      const A = one ? [560, 520, 1.1] : [760, 520, 1.12], B = one ? [1180, 470, 1.04] : [IW / 2, 470, 1.05], C = one ? [1500, 260, 1.9] : [1480, 280, 2.1], [a, b, q] = last ? [B, C, k] : open ? [A, B, k] : [B, B, 0]; view(lerp(a[0], b[0], q) + (last || open ? 0 : Math.sin(t * .1) * 12), lerp(a[1], b[1], q), lerp(a[2], b[2], q)); c.drawImage(IMG.stables, 0, 0); add();
+      const f = .84 + .1 * Math.sin(t * 8) + .05 * Math.sin(t * 13.7); glow(1557, 150, 190, .34 * f, '255,180,80'); glow(1557, 140, 40, .55 * f, '255,236,180'); glow(938, 50, 120, .2, '200,215,255'); over(); c.restore();
+      shade(last ? .45 * ss(0, 8, fT) + .5 * ss(7.6, 9.6, fT) : (open ? 0 : .1) + .3 * Z.dark, last ? .4 + .5 * k : .35); if (!last) cast5(t);
+    },
+
     title(t) { PL.chamber(t, t); }
   };
 
@@ -201,7 +223,7 @@ const CUT = (() => {
   function frame(now, me = run) {
     if (me !== run || !cv?.isConnected) return;
     const dt = cl((now - last) / 1000 || 0, 0, .05); last = now; T += dt; fT += dt; pT += dt; wT += dt;
-    for (const k in Z) { const sp = k === 'fly' ? .55 : act >= 3 && Object.values(PAIR).includes(k) ? 2.8 : ['ardan', 'ori', 'vessa', 'lioren'].includes(k) ? .9 : k === 'mem' ? .4 : k === 'lit' ? .7 : k === 'shake' ? .8 : 2.6; Z[k] += cl(G[k] - Z[k], -sp * dt, sp * dt); }
+    for (const k in Z) { const sp = k === 'fly' ? .55 : act >= 3 && (Object.values(PAIR).includes(k) || k in P5) ? 2.8 : ['ardan', 'ori', 'vessa', 'lioren'].includes(k) ? .9 : k === 'mem' ? .4 : k === 'lit' ? .7 : k === 'shake' ? .8 : 2.6; Z[k] += cl(G[k] - Z[k], -sp * dt, sp * dt); }
     if (tick++ % 2 === 0) (place === 'chamber' || place === 'title') && IMG.ball && ball.turn(T * .16); // the sphere is redrawn every second frame
     const show = (p, e, a) => { c.setTransform(K, 0, 0, K, 0, 0); c.save(); c.globalAlpha = 1; PL[p](T, e); c.restore(); c.setTransform(K, 0, 0, K, 0, 0); over(); };
     show(was && pT < .45 ? was : place, was && pT < .45 ? wT : pT); if (was && pT < 1.1) { c.globalAlpha = pT < .45 ? ss(0, .45, pT) : 1 - ss(.45, 1.1, pT); c.fillStyle = place === 'city' ? '#fff8e0' : '#070b2a'; c.fillRect(0, 0, W, H); over(); } else if (pT >= 1.1) was = null;
@@ -227,11 +249,17 @@ const CUT = (() => {
   /* dialogue */
   let i = -1, typed = 0, timer = 0, wait = 0, act = 1, auto = false, text = '', LINES = [], done = () => { };
   const DARK = ['rot', 'gloam', 'drink', 'dark'];
-  function scene() { const [s, , p, f = '', who] = LINES[i]; if (p !== place) { if (place === 'title' && p === 'chamber' || i === 0) place = p; else { was = place; wT = pT; place = p; pT = 0; } } if (f !== fx || !['vigil', 'gloam', 'thirteen', 'drink', 'dark', 'marks'].includes(f)) fT = 0; fx = f; if (act === 2) return scene2(s, p, f); if (act === 3) return scene3(s, p, f, who); if (act === 4) return scene4(s, p, f, who); G.ardan = i >= 1 ? 1 : 0; G.ori = G.fly = i >= 2 ? 1 : 0; if (s) { G.spA = s === 'A' ? 1 : 0; G.spO = s === 'O' ? 1 : 0; } else G.spO = 0, G.spA = i === 15 || i === 1 ? 1 : 0; G.dark = DARK.includes(f) ? 1 : 0; G.shake = 0; if (f === 'tremble') { Z.shake = 1; low(); } if (f === 'birth' || f === 'arrive') low(); music.play(p === 'city' ? 'dawn' : i >= 6 && i < 23 || f === 'drink' ? 'crypt' : 'theme'); }
+  function scene() { const [s, , p, f = '', who] = LINES[i]; if (p !== place) { if (place === 'title' && p === 'chamber' || i === 0) place = p; else { was = place; wT = pT; place = p; pT = 0; } } if (f !== fx || !['vigil', 'gloam', 'thirteen', 'drink', 'dark', 'marks'].includes(f)) fT = 0; fx = f; if (act === 2) return scene2(s, p, f); if (act === 3) return scene3(s, p, f, who); if (act === 4) return scene4(s, p, f, who); if (act === 5) return scene5(s, p, f, who); G.ardan = i >= 1 ? 1 : 0; G.ori = G.fly = i >= 2 ? 1 : 0; if (s) { G.spA = s === 'A' ? 1 : 0; G.spO = s === 'O' ? 1 : 0; } else G.spO = 0, G.spA = i === 15 || i === 1 ? 1 : 0; G.dark = DARK.includes(f) ? 1 : 0; G.shake = 0; if (f === 'tremble') { Z.shake = 1; low(); } if (f === 'birth' || f === 'arrive') low(); music.play(p === 'city' ? 'dawn' : i >= 6 && i < 23 || f === 'drink' ? 'crypt' : 'theme'); }
   const PAIR = { V: 'vessa', L: 'lioren', B: 'brannoch', N: 'nadira', E: 'ezren', e: 'ezrenR', W: 'wren', C: 'corin', P: 'osric', v: 'vessaR', l: 'liorenL' }, SPK = { V: 'spV', L: 'spL', B: 'spB', N: 'spN', E: 'spE', W: 'spW', C: 'spC', P: 'spP' }; let lead4 = '';
   function scene4(s, p, f, who = '') {
     for (const k in PAIR) G[PAIR[k]] = +who.includes(k); for (const k in SPK) G[SPK[k]] = +(s === k && !!who); lead4 = PAIR[who[0]]; G.dark = f === 'dark' ? 1 : 0; G.shake = 0; G.lit = p === 'archive' && f !== 'black' ? 1 : 0; if (p === 'cell' && f === 'open' || f === 'last') low();
     music.play(p === 'gardendawn' ? 'sorrow' : p === 'stairs' ? 'manor' : p === 'hall' ? (i < 34 ? 'court' : i < 43 ? 'crypt' : 'sorrow') : p === 'eastroad' && f !== 'last' ? 'sorrow' : 'crypt');
+  }
+  const P5 = { seravine: 1, liorenP: 1, nadiraL: 1 }; // Act 5: L is Lioren in his new pose; Nadira stands on the left, facing Seravine
+  function scene5(s, p, f, who = '') {
+    const pair = { L: 'liorenP', S: 'seravine', W: 'wren', N: 'nadiraL' }, spk = { L: 'spL', S: 'spS', W: 'spW', N: 'spN' };
+    for (const k in PAIR) G[PAIR[k]] = 0; for (const k in pair) G[pair[k]] = +who.includes(k); for (const k in SPK) G[SPK[k]] = 0; G.spS = 0; for (const k in spk) G[spk[k]] = +(s === k && !!who); lead4 = pair[who[0]]; G.dark = f === 'dark' ? 1 : 0; G.shake = 0; G.lit = 0; if (f === 'last') low();
+    music.play(p === 'keepers' ? 'manor' : p === 'goldgate' ? (i < 28 ? 'road' : 'court') : p === 'guestroom' ? 'sorrow' : 'crypt');
   }
   function scene3(s, p, f, who = '') { // Act 3: the fifth part of a line says who is standing there
     for (const k in PAIR) G[PAIR[k]] = +who.includes(k); G.spV = +(s === 'V'); G.spL = +(s === 'L'); G.spB = +(s === 'B'); G.spN = +(s === 'N'); G.spE = +(s === 'E'); G.dark = f === 'dark' ? 1 : f === 'out' ? .9 : 0; G.shake = 0;
@@ -253,8 +281,8 @@ const CUT = (() => {
 
   const load = (n, ext = 'webp') => IMG['_' + n] ||= new Promise((ok, no) => { const im = new Image(); im.onload = () => { IMG[n] = im; ok(); }; im.onerror = () => { delete IMG['_' + n]; no(n); }; im.src = `art/god/${n}.${ext}`; });
   const globe = () => load('globe', 'jpg').then(() => { if (!IMG.ball) { ball.make(IMG.globe); IMG.ball = 1; } });
-  const names = { 1: ['chamber', 'sky', 'world', 'sylvarenne', 'ardan', 'orivane', 'halo', 'shards', 'bell0', 'bell1'], 2: ['study', 'map', 'heart', 'feast', 'ardan', 'vessa', 'lioren'], 3: ['hall', 'study', 'tower', 'bell3', 'lamp', 'vessa', 'lioren', 'brannoch', 'nadira', 'ezren'], 4: ['gardendawn', 'stairs', 'archive', 'hall', 'cell', 'eastroad', 'vessa', 'lioren', 'brannoch', 'nadira', 'ezren', 'wren', 'corin', 'osric'] };
-  const all = (no, step) => { let got = 0; const L = [...names[no].map(n => load(n)), ...(no === 1 ? [globe()] : [])]; return Promise.all(L.map(p => p.then(() => step?.(++got / L.length)))).then(() => { for (const n of ['ardan', 'orivane', 'vessa', 'lioren', 'brannoch', 'nadira', 'ezren', 'wren', 'corin', 'osric']) if (IMG[n]) IMG[n + 'D'] ||= tiny(IMG[n].width, IMG[n].height, (x, e) => { x.drawImage(IMG[n], 0, 0); x.globalCompositeOperation = 'source-atop'; x.fillStyle = 'rgba(14,16,62,.5)'; x.fillRect(0, 0, e.width, e.height); }); }); };
+  const names = { 1: ['chamber', 'sky', 'world', 'sylvarenne', 'ardan', 'orivane', 'halo', 'shards', 'bell0', 'bell1'], 2: ['study', 'map', 'heart', 'feast', 'ardan', 'vessa', 'lioren'], 3: ['hall', 'study', 'tower', 'bell3', 'lamp', 'vessa', 'lioren', 'brannoch', 'nadira', 'ezren'], 4: ['gardendawn', 'stairs', 'archive', 'hall', 'cell', 'eastroad', 'vessa', 'lioren', 'brannoch', 'nadira', 'ezren', 'wren', 'corin', 'osric'], 5: ['keepers', 'goldgate', 'guestroom', 'stables', 'lioren2', 'seravine', 'wren', 'nadira'] };
+  const all = (no, step) => { let got = 0; const L = [...names[no].map(n => load(n)), ...(no === 1 ? [globe()] : [])]; return Promise.all(L.map(p => p.then(() => step?.(++got / L.length)))).then(() => { for (const n of ['ardan', 'orivane', 'vessa', 'lioren', 'brannoch', 'nadira', 'ezren', 'wren', 'corin', 'osric', 'lioren2', 'seravine']) if (IMG[n]) IMG[n + 'D'] ||= tiny(IMG[n].width, IMG[n].height, (x, e) => { x.drawImage(IMG[n], 0, 0); x.globalCompositeOperation = 'source-atop'; x.fillStyle = 'rgba(14,16,62,.5)'; x.fillRect(0, 0, e.width, e.height); }); }); };
   function mount(el, p) { root = el; cv = document.createElement('canvas'); cv.className = 'scene'; cv.setAttribute('aria-hidden', 'true'); c = cv.getContext('2d'); size(); place = p; was = null; pT = 0; fx = ''; for (const k in Z) Z[k] = 0; Object.assign(G, Z); last = performance.now(); return ++run; }
   return {
     title(el) { const me = mount(el, 'title'); Promise.all([load('chamber'), globe()]).then(() => { if (me !== run || !el.isConnected) return; el.querySelector('.bg').after(cv); frame(performance.now(), me); all(1).catch(() => { }); }).catch(() => { }); },

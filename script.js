@@ -1,12 +1,13 @@
 // The story, act by act. Each line: speaker, text, place, what the picture does.
-// Places: chamber, world, city, study, map, heart, feast, hall, tower, lamp, gardendawn, stairs, archive, cell, eastroad. Speakers: see NAMES (M is the memory of Ardan); '' is narration.
-const NAMES = { O: ['Orivane', 'the Creator'], A: ['Ardan Veyr', 'the First Hero'], M: ['Ardan Veyr', 'a memory'], L: ['Lioren Ashgrove', 'Ruler of Sylvarenne'], V: ['Vessa Korr', 'Ruler of Pyrrhane'], B: ['Brannoch Kell', 'Ruler of Gravenholt'], N: ['Nadira Sol', 'Ruler of Aurumkar'], E: ['Ezren Nocturne', 'Ruler of Noctharn'], W: ['Wren Hollis', 'the Lamplighter'], C: ['Corin Thale', 'the Gravekeeper'], P: ['Osric Pell', 'Scribe of Sylvarenne'], D: ['The driver', ''] };
+// Places: chamber, world, city, study, map, heart, feast, hall, tower, lamp, gardendawn, stairs, archive, cell, eastroad, keepers, goldgate, guestroom, stables. Speakers: see NAMES (M is the memory of Ardan); '' is narration.
+const NAMES = { O: ['Orivane', 'the Creator'], A: ['Ardan Veyr', 'the First Hero'], M: ['Ardan Veyr', 'a memory'], L: ['Lioren Ashgrove', 'Ruler of Sylvarenne'], V: ['Vessa Korr', 'Ruler of Pyrrhane'], B: ['Brannoch Kell', 'Ruler of Gravenholt'], N: ['Nadira Sol', 'Ruler of Aurumkar'], E: ['Ezren Nocturne', 'Ruler of Noctharn'], W: ['Wren Hollis', 'the Lamplighter'], C: ['Corin Thale', 'the Gravekeeper'], P: ['Osric Pell', 'Scribe of Sylvarenne'], D: ['The driver', ''], S: ['Seravine Aldermoor', 'the Fifth Keeper'] };
 const SCENES = {}; // one list of lines for each act
 // The recorded voices: one file for each act, and where each line starts and ends in it, in seconds. Narration has no voice.
 const VOICE = { 1: { src: 'voice/act1b.mp3', at: {2:[0.0, 9.64], 3:[9.79, 17.96], 4:[18.11, 32.75], 5:[32.9, 34.54], 6:[34.69, 47.2], 7:[47.35, 48.53], 8:[48.68, 62.76], 9:[62.91, 64.18], 10:[64.33, 79.8], 11:[79.95, 81.68], 12:[81.83, 96.76], 13:[96.91, 97.91], 14:[98.06, 113.4], 16:[113.55, 118.29], 17:[118.44, 128.26], 18:[128.41, 131.77], 19:[131.92, 144.05], 20:[144.2, 153.25], 21:[153.4, 163.56], 22:[163.71, 170.66], 23:[170.81, 174.92], 24:[175.07, 186.88], 25:[187.03, 200.7], 26:[200.85, 204.36], 27:[204.51, 210.1], 28:[210.25, 221.24], 29:[221.39, 232.91], 30:[233.06, 237.65]} },
   2: { src: 'voice/act2.mp3', at: {1:[0, 5.83], 2:[5.83, 11.44], 3:[11.44, 17.74], 4:[17.74, 25.5], 6:[25.5, 28.94], 7:[28.94, 34.97], 8:[34.97, 43.6], 9:[43.6, 54.99], 10:[54.99, 61.48], 11:[61.48, 69.64], 12:[69.64, 71.44], 13:[71.44, 73.76], 15:[73.76, 78.7], 18:[78.7, 83.13], 19:[83.13, 86.8], 20:[86.8, 87.72], 21:[87.72, 92.66], 22:[92.66, 104.55], 23:[104.55, 108.19], 24:[108.19, 117.07], 25:[117.07, 124.05], 27:[124.05, 130.14], 28:[130.14, 133.96], 29:[133.96, 139.1], 30:[139.1, 144.56], 31:[144.56, 147.29], 32:[147.29, 151.84], 33:[151.84, 155.68], 34:[155.68, 166.85], 35:[166.85, 169.61], 36:[169.61, 172.42], 37:[172.42, 181.78]} },
   3: { src: 'voice/act3.mp3', at: {1:[0, 11.77], 2:[11.77, 19.51], 3:[19.51, 26.13], 4:[26.13, 28.38], 5:[28.38, 33.0], 6:[33.0, 42.75], 8:[42.75, 46.75], 9:[46.75, 59.0], 10:[59.0, 62.96], 11:[62.96, 69.41], 13:[69.41, 74.03], 14:[74.03, 76.58], 15:[76.58, 83.81], 16:[83.81, 91.97], 17:[91.97, 97.27], 18:[97.27, 99.85], 20:[99.85, 104.4], 21:[104.4, 110.44], 22:[110.44, 112.38], 23:[112.38, 122.72], 24:[122.72, 126.61], 25:[126.61, 130.49], 26:[130.49, 133.96], 28:[133.96, 137.74], 30:[137.74, 141.25], 32:[141.25, 144.0], 33:[144.0, 154.69], 34:[154.69, 159.45], 35:[159.45, 162.59], 36:[162.59, 165.84], 37:[165.84, 176.07], 38:[176.07, 178.31], 39:[178.31, 181.65]} } ,
-  4: { src: 'voice/act4.mp3', at: {1:[0.0, 4.94], 2:[5.09, 11.06], 3:[11.21, 12.45], 4:[12.6, 18.08], 5:[18.23, 20.44], 6:[20.59, 24.85], 7:[25.0, 30.31], 8:[30.46, 37.53], 10:[37.68, 46.04], 11:[46.19, 50.49], 12:[50.64, 57.02], 13:[57.17, 59.76], 14:[59.91, 68.74], 15:[68.89, 74.16], 16:[74.31, 83.13], 19:[83.28, 86.05], 21:[86.2, 89.45], 22:[89.6, 95.78], 23:[95.93, 97.04], 24:[97.19, 105.87], 25:[106.02, 107.67], 26:[107.82, 115.56], 27:[115.71, 117.69], 28:[117.84, 123.83], 31:[123.98, 132.84], 32:[132.99, 138.3], 33:[138.45, 142.71], 34:[142.86, 152.94], 36:[153.09, 162.5], 37:[162.65, 164.68], 38:[164.83, 167.87], 40:[168.02, 180.4], 41:[180.55, 181.91], 42:[182.06, 191.71], 43:[191.86, 196.49], 44:[196.64, 203.0], 45:[203.15, 209.89], 47:[210.04, 212.92], 48:[213.07, 216.01], 49:[216.16, 217.83], 51:[217.98, 224.86], 52:[225.01, 227.08], 53:[227.23, 238.75], 54:[238.9, 240.94], 55:[241.09, 242.42], 57:[242.57, 246.38], 58:[246.53, 250.16]} } };
+  4: { src: 'voice/act4.mp3', at: {1:[0.0, 4.94], 2:[5.09, 11.06], 3:[11.21, 12.45], 4:[12.6, 18.08], 5:[18.23, 20.44], 6:[20.59, 24.85], 7:[25.0, 30.31], 8:[30.46, 37.53], 10:[37.68, 46.04], 11:[46.19, 50.49], 12:[50.64, 57.02], 13:[57.17, 59.76], 14:[59.91, 68.74], 15:[68.89, 74.16], 16:[74.31, 83.13], 19:[83.28, 86.05], 21:[86.2, 89.45], 22:[89.6, 95.78], 23:[95.93, 97.04], 24:[97.19, 105.87], 25:[106.02, 107.67], 26:[107.82, 115.56], 27:[115.71, 117.69], 28:[117.84, 123.83], 31:[123.98, 132.84], 32:[132.99, 138.3], 33:[138.45, 142.71], 34:[142.86, 152.94], 36:[153.09, 162.5], 37:[162.65, 164.68], 38:[164.83, 167.87], 40:[168.02, 180.4], 41:[180.55, 181.91], 42:[182.06, 191.71], 43:[191.86, 196.49], 44:[196.64, 203.0], 45:[203.15, 209.89], 47:[210.04, 212.92], 48:[213.07, 216.01], 49:[216.16, 217.83], 51:[217.98, 224.86], 52:[225.01, 227.08], 53:[227.23, 238.75], 54:[238.9, 240.94], 55:[241.09, 242.42], 57:[242.57, 246.38], 58:[246.53, 250.16]} },
+  5: { src: 'voice/act5.mp3', at: {1:[0.0, 3.96], 2:[4.11, 10.86], 3:[11.01, 21.37], 4:[21.52, 23.36], 5:[23.51, 32.16], 6:[32.31, 34.72], 7:[34.87, 44.04], 8:[44.19, 47.36], 9:[47.51, 56.29], 10:[56.44, 61.33], 11:[61.48, 76.36], 12:[76.51, 78.58], 13:[78.73, 87.61], 15:[87.76, 93.54], 16:[93.69, 95.12], 18:[95.27, 103.58], 19:[103.73, 104.85], 20:[105.0, 113.84], 21:[113.99, 116.44], 22:[116.59, 123.19], 23:[123.34, 127.65], 25:[127.8, 133.86], 26:[134.01, 138.65], 27:[138.8, 142.35], 29:[142.5, 149.86], 30:[150.01, 156.1], 31:[156.25, 161.35], 33:[161.5, 163.85], 34:[164.0, 167.01], 35:[167.16, 171.73], 38:[171.88, 182.57], 39:[182.72, 188.62], 40:[188.77, 202.72], 41:[202.87, 206.93], 42:[207.08, 208.13], 43:[208.28, 214.51], 44:[214.66, 216.77], 45:[216.92, 230.1], 46:[230.25, 231.6], 47:[231.75, 244.06], 48:[244.21, 246.88], 49:[247.03, 249.86], 50:[250.01, 254.3], 53:[254.45, 256.95], 55:[257.1, 264.16], 56:[264.31, 265.81], 57:[265.96, 271.65], 58:[271.8, 273.26], 59:[273.41, 282.83], 60:[282.98, 285.26]} } };
 SCENES[1] = [
   ['', 'The Creator\'s Chamber, beyond the last of the stars.', 'chamber', 'empty'],
   ['', 'Ardan Veyr, the first hero of Aurevia, has died after a life of nearly a thousand years. The Creator has been expecting him.', 'chamber', 'ardan'],
@@ -189,4 +190,69 @@ SCENES[4] = [ // l is Lioren on the left, v is Vessa on the right
   ['N', 'You are quiet today. Is your daughter feeling better?', 'eastroad', 'ride', ''],
   ['D', 'Much better, my lady. It is kind of you to remember.', 'eastroad', 'ride', ''],
   ['', 'He keeps his eyes on the road. The sun has gone down, and he has not lit the lamp.', 'eastroad', 'last', ''],
+];
+
+SCENES[5] = [ // the fifth part says who is standing there: L is Lioren in his new pose, S Seravine, W Wren, N Nadira
+  ["", "Under the roots of Ysmera there is a round hall with thirteen chairs. Twelve of them are empty. In the fifth, a woman is waiting.", "keepers", "open", "S"],
+  ["L", "Thank you for coming so quickly, Seravine. I know that it is late.", "keepers", "", "LS"],
+  ["S", "The Keepers do not sleep when the Tree is restless, my lord. I felt the roots move three nights ago.", "keepers", "", "LS"],
+  ["L", "That was the night Osric Pell's cell was found empty. The man we arrested was not Osric. The real Osric has been in the ground for eleven years.", "keepers", "", "LS"],
+  ["S", "And the man who wore his face?", "keepers", "", "LS"],
+  ["L", "He left the palace at noon, dressed as a carriage driver. Lady Nadira's driver. She has taken him home with her, and she does not know.", "keepers", "", "LS"],
+  ["S", "Then why not send riders after the carriage?", "keepers", "", "LS"],
+  ["L", "Because he would see them coming, and he would become someone else. A soldier, a beggar, a priest. We would arrest the wrong man again.", "keepers", "", "LS"],
+  ["S", "So you need someone he will not run from.", "keepers", "", "LS"],
+  ["L", "In seven days, Aurumkar holds the Festival of the Sun. Every nation sends an envoy. This year, Sylvarenne sends you.", "keepers", "", "LS"],
+  ["S", "An envoy smiles, carries gifts, and says pleasant things at dinner.", "keepers", "", "LS"],
+  ["L", "Yes. And while you do that, watch the driver. Learn where he goes and whom he speaks to. When you are certain, show Nadira what he is, in front of her whole court, so that he cannot slip away into another face.", "keepers", "", "LS"],
+  ["S", "You are not asking me to fight him.", "keepers", "", "LS"],
+  ["L", "No. He is stronger than he looks, and he is patient. I am asking you to see him. Your Glass can do that. My sword cannot.", "keepers", "", "LS"],
+  ["", "Seravine lifts her staff. In the Glass that Remembers, Lioren stands as he is now, and faintly behind him, a younger Lioren stands beside his teacher.", "keepers", "glass", "LS"],
+  ["S", "Then I will go. But an envoy does not travel alone. She needs a servant.", "keepers", "", "LS"],
+  ["L", "I have chosen one already.", "keepers", "", "LS"],
+  ["", "A small woman with a lamp pole steps out from behind the twelfth chair. No one heard her come in.", "keepers", "", "WLS"],
+  ["W", "Wren Hollis, my lady. I light the lamps of the palace. I will carry your bags, pour your wine, and count everything.", "keepers", "", "WLS"],
+  ["S", "Count everything?", "keepers", "", "WLS"],
+  ["W", "Doors, guards, horses, cups. People forget that a servant is in the room. They also forget what they say in front of her.", "keepers", "", "WLS"],
+  ["S", "Then we will get along very well, Wren.", "keepers", "", "WLS"],
+  ["L", "Leave at dawn. Write to me every night. And Seravine, if he notices you, come home.", "keepers", "", "WLS"],
+  ["S", "If he notices me, my lord, it will be because I wanted him to.", "keepers", "", "WLS"],
+  ["", "Six days later, the road turns to gold dust, and the walls of Aurumkar shine like a second sun. Festival banners hang from every gate.", "goldgate", "open", ""],
+  ["W", "Two hundred and twelve banners on the outer wall. Nine of them are new. The rest have been washed.", "goldgate", "", "WS"],
+  ["S", "You have been counting since we passed the first tower.", "goldgate", "", "WS"],
+  ["W", "Since the border, my lady. It keeps my hands still.", "goldgate", "", "WS"],
+  ["", "Nadira Sol waits on the steps of her palace. Behind her, a little apart, stands her driver.", "goldgate", "", "WSN"],
+  ["N", "Keeper Seravine. Sylvarenne has never sent a Keeper to our festival before. Lioren honors us.", "goldgate", "", "WSN"],
+  ["S", "Lady Nadira. He sends his thanks for your patience at the summit, and white blossoms from Ysmera.", "goldgate", "", "WSN"],
+  ["N", "Then he has forgiven me for leaving early. Please, come in out of the heat.", "goldgate", "", "WSN"],
+  ["", "As they pass, the driver bows. He bows exactly as low as a servant should, and not an inch more.", "goldgate", "", "WSN"],
+  ["D", "Welcome to Aurumkar, Keeper.", "goldgate", "", "WSN"],
+  ["S", "Thank you. Did you drive your lady all the way from Sylvarenne?", "goldgate", "", "WSN"],
+  ["D", "Every mile of it, my lady. Through the rain in the mountains, too.", "goldgate", "", "WSN"],
+  ["", "Wren looks at the driver's boots for a moment, and then at nothing at all.", "goldgate", "", "WSN"],
+  ["", "That night the city sings below the guest rooms. Lanterns drift above the streets like slow, golden fish.", "guestroom", "open", ""],
+  ["W", "He lied about the rain, my lady. His boots have no mud on them, and the farrier at the border said the mountain road has been dry for eleven days.", "guestroom", "", "WS"],
+  ["S", "A small lie. Drivers complain about the weather the way poets complain about love.", "guestroom", "", "WS"],
+  ["W", "There is a second one. In Sylvarenne he told Lady Nadira that his daughter was ill. I asked the cook here. He has no daughter, and no family at all. He came to this palace four months ago, with a letter from a lord who has since died.", "guestroom", "", "WS"],
+  ["S", "Four months. That is before the summit was even announced.", "guestroom", "", "WS"],
+  ["W", "Yes, my lady.", "guestroom", "", "WS"],
+  ["S", "Then he did not follow Nadira to Sylvarenne. He was waiting in her house for a reason to go there.", "guestroom", "", "WS"],
+  ["W", "Then we tell Lady Nadira tomorrow.", "guestroom", "", "WS"],
+  ["S", "Not yet. Lies are not proof. Nadira trusts him. If I accuse her driver over two small lies, she will think that Sylvarenne insults her house in front of the whole festival.", "guestroom", "", "WS"],
+  ["W", "Then what is proof?", "guestroom", "", "WS"],
+  ["S", "His real face. The Glass remembers every face that has stood in front of it. If he stands before it long enough, it will show me who he was before he was anyone else.", "guestroom", "", "WS"],
+  ["W", "He will not stand still for a Keeper's mirror.", "guestroom", "", "WS"],
+  ["S", "No. But he must sleep somewhere. Where?", "guestroom", "", "WS"],
+  ["W", "Above the stables. The fourth window. He never lights a lamp.", "guestroom", "", "WS"],
+  ["", "The stables are dark and warm, and the horses are asleep. A narrow stair leads to the room above. The door at the top is open.", "stables", "open", ""],
+  ["", "The room is empty. There is a bed that no one has slept in, and on it, a coat, folded.", "stables", "", "WS"],
+  ["W", "He folded it. Like the coat in the cell.", "stables", "", "WS"],
+  ["", "On the coat lies a sheet of paper. The handwriting is neat and small, like a scribe's.", "stables", "", "WS"],
+  ["S", "“Welcome to Aurumkar, Keeper. A mirror only shows what stands in front of it. Enjoy the festival.”", "stables", "", "WS"],
+  ["W", "He knew that we were coming.", "stables", "", "WS"],
+  ["S", "He knew from the first step. That is why he bowed so carefully.", "stables", "", "WS"],
+  ["W", "Then he has run again.", "stables", "", "WS"],
+  ["S", "No. He left a note, so he means to stay. He will be at the festival, somewhere in the crowd, wearing someone else's face.", "stables", "", "WS"],
+  ["S", "Good. A festival is full of mirrors.", "stables", "", "WS"],
+  ["", "Far below, on the palace steps, a servant in Nadira's colors lights the last lamp of the night. He looks up at the window, and then he walks away.", "stables", "last", ""]
 ];

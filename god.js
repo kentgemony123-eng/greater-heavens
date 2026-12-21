@@ -21,7 +21,7 @@ const secOpen = s => !!s && seenCut(s, SEC.after), secNew = s => secOpen(s) && !
 function goalOf(s) {
   const n = s ? newAct(s) : 1; if (n === 1) return 'The first hero has died, and the Creator is waiting for him.'; if (n) return `Act ${n} is open.`; if (secNew(s)) return 'A secret battle is waiting in the Story.';
   const k = nextStage(s), q = lockedAct(s); if (k) return `Next battle: stage ${FIGHTS[k].st}, ${FIGHTS[k].n}.`;
-  return q ? `Act ${q} opens at account level ${ACTS[q].need}. Battles give XP.` : s.rift < RIFT ? `Next battle: floor ${s.rift + 1} of the Gloam Rift.` : 'You have cleared every battle. Act 5 is coming next.';
+  return q ? `Act ${q} opens at account level ${ACTS[q].need}. Battles give XP.` : s.rift < RIFT ? `Next battle: floor ${s.rift + 1} of the Gloam Rift.` : `You have cleared every battle. Act ${Math.max(...LIVE) + 1} is coming next.`;
 }
 const GICON = { story: '<path d="M12 6c-2-2-5-2.500-9-2.500v15c4 0 7 .5 9 2.500 2-2 5-2.500 9-2.500v-15c-4 0-7 .5-9 2.500zM12 6v15"/>', battle: '<path d="M4 3l11 11M20 3L9 14M3 17l4 4M21 17l-4 4M6 15l3 3M18 15l-3 3"/>', draw: '<path d="M12 2l2.600 6.400L21 11l-6.400 2.600L12 20l-2.600-6.400L3 11l6.400-2.600z"/><path d="M19 17v4M17 19h4"/>', shop: '<path d="M4 9h16v12H4zM3 9l2-6h14l2 6M10 21v-6h4v6"/>' };
 const gicon = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${GICON[k]}</svg>`;
