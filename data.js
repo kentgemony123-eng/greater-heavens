@@ -20,6 +20,7 @@ const ART = {
   bg_tower: 'art/god/belltower.webp',
   bg_lamp: 'art/god/lamp.webp',
   wren: 'art/god/wren.webp',
+  seravine: 'art/god/seravine.webp',
   corin: 'art/god/corin.webp',
   bg_stairs: 'art/god/stairs.webp',
   bg_archive: 'art/god/archive.webp',
@@ -30,11 +31,11 @@ const ART = {
   ui_back: 'art/cardback.webp'
 };
 
-Object.assign(ART, Object.fromEntries(['starcut', 'aegis', 'stilled', 'falling', 'century', 'oath', 'dawn', 'vow', 'unbroken', 'breaker', 'edge', 'shade', 'leaves', 'firstoath', 'lights', 'ages', 'magma', 'erupt', 'crust', 'challenge', 'wildfire', 'kindle', 'lesson', 'whiteleaf', 'stance', 'answer', 'patience', 'third', 'letter', 'lies', 'crown'].map(k => ['card_' + k, `art/card/${k}.webp`])));
+Object.assign(ART, Object.fromEntries(['starcut', 'aegis', 'stilled', 'falling', 'century', 'oath', 'dawn', 'vow', 'unbroken', 'breaker', 'edge', 'shade', 'leaves', 'firstoath', 'lights', 'ages', 'magma', 'erupt', 'crust', 'challenge', 'wildfire', 'kindle', 'lesson', 'whiteleaf', 'stance', 'answer', 'patience', 'third', 'letter', 'lies', 'crown', 'truelight', 'glance', 'stillglass', 'courtesy', 'unmask', 'remembers', 'trueface', 'fifth'].map(k => ['card_' + k, `art/card/${k}.webp`])));
 Object.assign(ART, Object.fromEntries(['rust', 'signet', 'dawnfall', 'oathshield', 'halberd', 'grimoire', 'moonstaff', 'cinders', 'ashmaker', 'elixir', 'starwater', 'phial', 'cur_gold', 'cur_light', 'cur_iron'].map(k => ['item_' + k, `art/item/${k}.webp`])));
 for (const k of ['rapier', 'heirleaf', 'quilt', 'cuirass', 'plate', 'starmail', 'falcon', 'thornbrace', 'tollbrace', 'starbrace', 'hourglass', 'nightbook', 'fallstar', 'road', 'wool', 'courier', 'starstep']) ART['item_' + k] = `art/item/${k}.webp`;
 ART.item_kharos = 'art/item/kharos.webp'; ART.item_cur_writ = 'art/item/writ_faded.webp';
-const FACES = { ardan: 'art/char/ardan_face.webp', vessa: 'art/char/vessa_face.webp', lioren: 'art/char/lioren_face.webp', wren: 'art/char/wren_face.webp', corin: 'art/char/corin_face.webp' }; // close-ups for battle portraits
+const FACES = { ardan: 'art/char/ardan_face.webp', vessa: 'art/char/vessa_face.webp', lioren: 'art/char/lioren_face.webp', wren: 'art/char/wren_face.webp', corin: 'art/char/corin_face.webp', seravine: 'art/char/seravine_face.webp' }; // close-ups for battle portraits
 const FLIP = ['hound', 'ardan']; // painted facing right, so mirrored when standing on the right
 
 
@@ -43,6 +44,7 @@ const CHARS = { // star: how rare the character is in the draw
   vessa: { n: 'Vessa Korr', role: 'Ruler of Pyrrhane', play: 1, star: 4, hp: 46, col: '#ff9a5c', bio: 'She rules the land of the burning mountain, and she carries a piece of it as a sword. She says what she thinks, and she is usually right.' },
   lioren: { n: 'Lioren Ashgrove', role: 'Ruler of Sylvarenne', play: 1, star: 5, event: 1, hp: 50, col: '#bfe8c8', bio: 'Ardan\'s last student, and the newest of the thirteen rulers. He guards, he watches, and he strikes hardest after he has been attacked.' },
   wren: { n: 'Wren Hollis', role: 'The Lamplighter', play: 1, star: 4, after: 4, hp: 40, col: '#ffd27a', bio: 'She lights the 312 lamps of the palace, and she counts everything. People forget that she is in the room, and that is their mistake.' }, // after: joins the draw when this act is finished
+  seravine: { n: 'Seravine Aldermoor', role: 'The Fifth Keeper of Sylvarenne', play: 1, star: 5, event: 1, hp: 44, col: '#d8ccff', bio: 'The fifth of the thirteen Keepers. She carries the Glass that Remembers, and a face can lie to her eyes but not to the glass. She speaks softly, and she is very hard to fool.' },
   corin: { n: 'Corin Thale', role: 'The Gravekeeper', play: 1, star: 4, after: 4, hp: 48, col: '#9fb79a', bio: 'He looks after the Quiet Field, where Sylvarenne buries its dead. He is gentle and very strong, and he never forgets a name.' },
   mourner: { n: 'The Hollow Mourner', role: 'Enemy, a soul lost to the Gloam', foe: 1, beast: 1, col: '#a9c4d8' },
   hound: { n: 'Gloam Hound', role: 'Enemy, stone moved by dark matter', foe: 1, beast: 1, col: '#9fb0a6' },
@@ -84,6 +86,14 @@ const CARDS = {
   letter: { n: 'The Unfinished Letter', o: 'lioren', c: 1, fx: 'clock', x: 1, e: [{ k: 'might', v: 1 }, { k: 'draw', v: 2 }] },
   lies: { n: 'Twelve Lies', o: 'lioren', c: 2, fx: 'stars', x: 1, e: [{ k: 'weak', v: 2, all: 1 }, { k: 'mark', v: 2, all: 1 }] },
   crown: { n: 'Crown of Sylvarenne', o: 'lioren', c: 2, fx: 'shield', x: 1, e: [{ k: 'ward', v: 12 }, { k: 'heal', v: 5, all: 1 }] },
+  truelight: { n: 'True Light', o: 'seravine', c: 1, fx: 'stars', e: [{ k: 'dmg', v: 7 }] },
+  glance: { n: 'A Second Look', o: 'seravine', c: 1, fx: 'needle', e: [{ k: 'mark', v: 2 }, { k: 'draw', v: 1 }] },
+  stillglass: { n: 'Still Glass', o: 'seravine', c: 1, fx: 'shield', e: [{ k: 'ward', v: 8 }] },
+  courtesy: { n: 'An Envoy\'s Courtesy', o: 'seravine', c: 0, fx: 'clock', e: [{ k: 'yr', v: 6 }, { k: 'draw', v: 1 }] },
+  unmask: { n: 'Unmask', o: 'seravine', c: 2, fx: 'stars', e: [{ k: 'mark', v: 2, all: 1 }, { k: 'dmg', v: 6, all: 1 }] },
+  remembers: { n: 'The Glass Remembers', o: 'seravine', c: 1, fx: 'clock', x: 1, e: [{ k: 'weak', v: 2, all: 1 }, { k: 'draw', v: 1 }] },
+  trueface: { n: 'Show Me Your Face', o: 'seravine', c: 2, fx: 'stars', x: 1, e: [{ k: 'mark', v: 2 }, { k: 'dmg', v: 14 }] },
+  fifth: { n: 'The Fifth Keeper', o: 'seravine', c: 2, fx: 'shield', x: 1, e: [{ k: 'ward', v: 10 }, { k: 'heal', v: 5, all: 1 }] },
   flame: { n: 'Small Flame', o: 'wren', c: 1, fx: 'fire', e: [{ k: 'dmg', v: 5 }, { k: 'burn', v: 3 }] },
   lighton: { n: 'Leave a Light On', o: 'wren', c: 1, fx: 'heal', e: [{ k: 'heal', v: 4, all: 1 }] },
   warmhall: { n: 'Warm Hall', o: 'wren', c: 1, fx: 'shield', e: [{ k: 'ward', v: 6 }, { k: 'heal', v: 3 }] },
@@ -102,6 +112,7 @@ const DECKS = {
   vessa: ['magma', 'magma', 'challenge', 'crust', 'wildfire'],
   lioren: ['lesson', 'lesson', 'whiteleaf', 'stance', 'answer', 'patience'],
   wren: ['flame', 'flame', 'lighton', 'warmhall', 'count', 'lamps'],
+  seravine: ['truelight', 'truelight', 'glance', 'stillglass', 'courtesy', 'unmask'],
   corin: ['spade', 'spade', 'earth', 'marker', 'restnow']
 };
 
@@ -170,6 +181,7 @@ const TALENTS = { // two choices at each level in TAL
   vessa: [[['Hot Temper', { dmg: 2 }], ['Slow Burn', { burn: 2 }]], [['First to Strike', { first: 1, dmg: 1 }], ['Cooled Armor', { ward: 12 }]], [['Heart of Kharos', { burn: 3, dmg: 2 }], ['Queen of Pyrrhane', { hp: 18, might: 1 }]]],
   ardan: [[['Steady Hand', { dmg: 2 }], ['Root and Branch', { wp: 2 }]], [['Old Friend of the Tree', { heal: 3 }], ['Long Watch', { ward: 14 }]], [['A Thousand Years', { hp: 24 }], ['Equal to a God', { dmg: 5 }]]],
   wren: [[['Steady Flame', { burn: 2 }], ['Warm Hands', { heal: 2 }]], [['Good Memory', { first: 1, yr: 10 }], ['Quiet Steps', { ward: 12 }]], [['Every Lamp in the Palace', { dmg: 4 }], ['A Light in the Window', { heal: 4, hp: 12 }]]],
+  seravine: [[['Clear Eyes', { dmg: 2 }], ['Calm Voice', { wp: 2 }]], [['Read the Room', { first: 1, yr: 10 }], ['Patient Envoy', { ward: 12 }]], [['Nothing Stays Hidden', { dmg: 4 }], ['Keeper of Sylvarenne', { hp: 20 }]]],
   corin: [[['Strong Back', { dmg: 2 }], ['Good Boots', { hp: 8 }]], [['Patient Work', { wp: 2, ward: 6 }], ['Cold Morning', { might: 1 }]], [['Deep Roots', { hp: 22 }], ['The Last Kindness', { dmg: 4 }]]],
 };
 
@@ -178,6 +190,7 @@ const DRAW = { hero: .075, first: .03, gear: .27, pity: 10, peak: 30, echo: 5 };
 
 // System mail, newest first. Give every letter its own id and never reuse one. gift is optional: gold, light, iron or writ.
 const SYSMAIL = [
+  { id: 'seravine', date: '2026-12-21', title: 'Seravine Aldermoor joins Lioren\'s banner', text: `Seravine Aldermoor, the Fifth Keeper of Sylvarenne, is now in Lioren's banner.\n\nWhen a 5-star character comes, it is Lioren or Seravine, half and half. You keep the one you get first: this banner will not give you the other. If you already have Lioren, your character 5-stars here stay Lioren.\n\nHeirleaf is still in the banner, and a 5-star is still certain within 40 draws.` },
   { id: 'act4', date: '2026-12-21', title: 'Act 4: The Lamplighter', text: `Act 4 is here, with full voices and three new battles. It opens when your account reaches level 11.\n\nFinish it, and two new 4-star characters join the Draw. Wren Hollis is the first Mage. She burns enemies and heals the party. Corin Thale is a Fighter who hits hard and weakens his enemies.`, gift: { writ: 5 } },
   { id: 'secret-battle', date: '2026-12-21', title: 'The secret battle', text: `Something happened in the glass garden, and Lioren has told no one.\n\nThe secret battle is in the Story, after Act 3. It has no words, so turn the sound on. Watching it gives 10 Faded Writs.` },
   { id: 'banner-lioren', date: '2026-12-21', title: 'The first banner: Lioren Ashgrove', text: `Lioren Ashgrove and his sword, Heirleaf, are in the Draw. The banner appears when Act 2 opens for you.\n\nA 5-star is certain within 40 draws, and the counter always shows how close you are. If your first one is the sword, the next one is Lioren.\n\nEvery Act now gives 2 more Faded Writs. If you have already finished an Act, we have added them for you.` },
