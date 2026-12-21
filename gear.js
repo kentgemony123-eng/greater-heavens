@@ -87,7 +87,7 @@ function buildTab() {
   const name = e => `${EQ[e[0]].n}${e[1] ? ` +${e[1]}` : ''}`, row = (x, btn, lv) => `<div class="wp"><span class="slot">${artIcon(x)}</span><div><b>${EQ[x].n}${lv ?? S.wlv[x] ? ` +${lv ?? S.wlv[x]}` : ''}</b><p class="dim">${wText(x, lv)}</p></div>${btn}</div>`;
   const others = (slot5 === 'weapon' ? S.weapons.filter(x => canUse(x, h)) : S.gear.filter(x => GEAR[x].t === slot5)).filter(x => x !== cur?.[0]);
   return `<div class="tri chars"><div class="l" data-keep><p class="lh">Your characters</p>${S.own.map(who).join('')}</div>
-<div class="c">${RING()}${ANIM[h] && SPEED ? `<img class="cut port" src="${ART[h]}" data-anim="${ANIM[h]}" alt="${esc(CHARS[h].n)}">` : artChar(h)}<div class="plate">${big(first(h))}<p class="goldt">${CHARS[h].star ? `<span class="stars">${'★'.repeat(CHARS[h].star)}</span> ` : ''}${CHARS[h].role}</p></div></div>
+<div class="c">${RING()}${ANIM[h] && SPEED ? `<canvas class="port" width="666" height="1000" data-anim="${ANIM[h]}" role="img" aria-label="${esc(CHARS[h].n)}"></canvas>` : artChar(h)}<div class="plate">${big(first(h))}<p class="goldt">${CHARS[h].star ? `<span class="stars">${'★'.repeat(CHARS[h].star)}</span> ` : ''}${CHARS[h].role}</p></div></div>
 <div class="r" data-keep>${purse()}<div class="lvl"><div><b class="lv">Level ${l}</b><span class="dim">Highest for now: ${cap}</span></div>${l < cap ? `<button class="main" data-lv="${h}" ${S.light >= cost ? '' : 'disabled'}>Level up<small>${cost} Hourlight</small></button>` : '<span class="goldt">Raise your account level to go higher</span>'}</div>
 <p class="clsl">${badge(h)} ${C.t}</p>${CHARS[h].star ? `<p class="note">${CHARS[h].bio} <b>Echo ${e} of ${DRAW.echo}</b>${e ? `: +${e} damage, +${e * 4} health` : ': draw this character again to make them stronger'}.</p>` : ''}
 <div class="quad four">${[['health', maxHp(h), 'Health'], ['damage', '+' + (stat(h, 'dmg')), 'Damage'], ['ward', '+' + stat(h, 'wp'), 'Ward'], ['heal', '+' + stat(h, 'heal'), 'Healing']].map(x => `<div>${gi(x[0])}<b>${x[1]}</b><span>${x[2]}</span></div>`).join('')}</div>${S.own.length < 2 || (inP && S.party.length < 2) ? '' : `<button data-p="${h}" ${inP || S.party.length < 3 ? '' : 'disabled'}>${inP ? 'Remove from the party' : S.party.length < 3 ? 'Bring into the party' : 'The party is full'}</button>`}
@@ -108,7 +108,21 @@ const bagTab = () => {
 };
 
 /* moving portraits and voice lines on the character page */
-new MutationObserver(() => document.querySelectorAll('img[data-anim]:not([data-on])').forEach(i => { i.dataset.on = 1; const a = new Image(); a.onload = () => { if (i.isConnected) i.src = a.src; }; a.src = i.dataset.anim; })).observe(document.body, { childList: true, subtree: true });
+function port(cv) { // plays a portrait video, using its lower half as the mask, so the page shows through around the character
+  const gl = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false }); if (!gl) return portStill(cv);
+  const sh = (t, src) => { const o = gl.createShader(t); gl.shaderSource(o, src); gl.compileShader(o); return o; }, pr = gl.createProgram();
+  gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 p;varying vec2 u;void main(){u=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0,1);}'));
+  gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, 'precision mediump float;varying vec2 u;uniform sampler2D t;void main(){vec3 c=texture2D(t,vec2(u.x,u.y*.5)).rgb;float a=texture2D(t,vec2(u.x,u.y*.5+.5)).r;gl_FragColor=vec4(min(c,vec3(a)),a);}'));
+  gl.linkProgram(pr); gl.useProgram(pr); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+  const at = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
+  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+  const v = document.createElement('video'); v.muted = true; v.loop = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto'; v.src = new URL(cv.dataset.anim, document.baseURI);
+  const draw = () => { if (v.readyState < 2) return; gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, v); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); cv.classList.add('on'); };
+  const tick = () => { if (!cv.isConnected) return v.pause(), v.removeAttribute('src'), v.load(); draw(); v.requestVideoFrameCallback ? v.requestVideoFrameCallback(tick) : requestAnimationFrame(tick); };
+  v.addEventListener('loadeddata', () => { draw(); tick(); }, { once: true }); v.play().catch(() => v.addEventListener('loadeddata', draw, { once: true })); v.addEventListener('error', () => portStill(cv), { once: true });
+}
+function portStill(cv) { const h = Object.keys(ANIM).find(k => ANIM[k] === cv.dataset.anim); if (h && cv.isConnected) cv.outerHTML = artChar(h); }
+new MutationObserver(() => document.querySelectorAll('canvas[data-anim]:not([data-on])').forEach(c => { c.dataset.on = 1; port(c); })).observe(document.body, { childList: true, subtree: true });
 const lineSay = (() => {
   let au = null, t = 0;
   const stop = () => { clearTimeout(t); if (au) au.pause(); au = null; document.querySelectorAll('[data-vl].on').forEach(b => b.classList.remove('on')); };
