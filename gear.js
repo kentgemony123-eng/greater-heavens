@@ -87,14 +87,14 @@ function buildTab() {
   const name = e => `${EQ[e[0]].n}${e[1] ? ` +${e[1]}` : ''}`, row = (x, btn, lv) => `<div class="wp"><span class="slot">${artIcon(x)}</span><div><b>${EQ[x].n}${lv ?? S.wlv[x] ? ` +${lv ?? S.wlv[x]}` : ''}</b><p class="dim">${wText(x, lv)}</p></div>${btn}</div>`;
   const others = (slot5 === 'weapon' ? S.weapons.filter(x => canUse(x, h)) : S.gear.filter(x => GEAR[x].t === slot5)).filter(x => x !== cur?.[0]);
   return `<div class="tri chars"><div class="l" data-keep><p class="lh">Your characters</p>${S.own.map(who).join('')}</div>
-<div class="c">${RING()}${artChar(h)}<div class="plate">${big(first(h))}<p class="goldt">${CHARS[h].star ? `<span class="stars">${'★'.repeat(CHARS[h].star)}</span> ` : ''}${CHARS[h].role}</p></div></div>
+<div class="c">${RING()}${ANIM[h] && SPEED ? `<img class="cut port" src="${ART[h]}" data-anim="${ANIM[h]}" alt="${esc(CHARS[h].n)}">` : artChar(h)}<div class="plate">${big(first(h))}<p class="goldt">${CHARS[h].star ? `<span class="stars">${'★'.repeat(CHARS[h].star)}</span> ` : ''}${CHARS[h].role}</p></div></div>
 <div class="r" data-keep>${purse()}<div class="lvl"><div><b class="lv">Level ${l}</b><span class="dim">Highest for now: ${cap}</span></div>${l < cap ? `<button class="main" data-lv="${h}" ${S.light >= cost ? '' : 'disabled'}>Level up<small>${cost} Hourlight</small></button>` : '<span class="goldt">Raise your account level to go higher</span>'}</div>
 <p class="clsl">${badge(h)} ${C.t}</p>${CHARS[h].star ? `<p class="note">${CHARS[h].bio} <b>Echo ${e} of ${DRAW.echo}</b>${e ? `: +${e} damage, +${e * 4} health` : ': draw this character again to make them stronger'}.</p>` : ''}
 <div class="quad four">${[['health', maxHp(h), 'Health'], ['damage', '+' + (stat(h, 'dmg')), 'Damage'], ['ward', '+' + stat(h, 'wp'), 'Ward'], ['heal', '+' + stat(h, 'heal'), 'Healing']].map(x => `<div>${gi(x[0])}<b>${x[1]}</b><span>${x[2]}</span></div>`).join('')}</div>${S.own.length < 2 || (inP && S.party.length < 2) ? '' : `<button data-p="${h}" ${inP || S.party.length < 3 ? '' : 'disabled'}>${inP ? 'Remove from the party' : S.party.length < 3 ? 'Bring into the party' : 'The party is full'}</button>`}
 ${head('Equipment')}<div class="five">${['weapon', ...Object.keys(WEAR)].map(k => `<button class="cell ${K[k] ? '' : 'bare'}" data-slot5="${k}" aria-pressed="${k === slot5}" aria-label="${slotName(k)}: ${K[k] ? name(K[k]) : 'empty'}">${K[k] ? artIcon(K[k][0]) : '<i>+</i>'}${K[k]?.[1] ? `<b>+${K[k][1]}</b>` : ''}<small>${slotName(k)}</small></button>`).join('')}</div>
 ${cur ? row(cur[0], `<div class="two">${forgeBtn(cur[0])}${slot5 === 'weapon' ? '' : `<button data-off5="${h}">Take off</button>`}</div>`, cur[1]) : `<p class="dim e5">No ${slotName(slot5).toLowerCase()} equipped.</p>`}${others.map(x => { const o = wearer(x); return row(x, `<button data-eq="${x}" data-h="${h}">Equip${o ? `<small>From ${esc(first(o))}</small>` : ''}</button>`); }).join('')}${!others.length ? `<p class="dim e5">${slot5 === 'weapon' ? `${C.n}s use ${C.w.toLowerCase()}. Find` : 'Find'} more in the Shop or by drawing.</p>` : ''}
 ${head('Talents')}${TALENTS[h].map((p, i) => `<div class="tal"><span>Level ${TAL[i]}</span>${p.map((t, j) => `<button data-tal="${TAL[i]}" data-j="${j}" aria-pressed="${l >= TAL[i] && talent(h, i) === j}" ${l >= TAL[i] ? '' : 'disabled'}><b>${t[0]}</b>${sText(t[1])}</button>`).join('')}</div>`).join('')}
-${head('Skills')}<div class="skl">${[...new Set(deckOf(h))].map(c => `<div><span class="slot">${artCard(c)}</span><span><b>${CARDS[c].n}</b>${describe(c, h)}</span></div>`).join('')}</div></div></div>`;
+${LINES[h]?.at.length ? `${head('Voice')}<div class="vlines">${LINES[h].l.map((x, i) => `<button data-vl="${h}" data-i="${i}" aria-label="Play: ${x[0]}"><b>${gi('voice')}${x[0]}</b><span>${x[1]}</span></button>`).join('')}</div>` : ''}${head('Skills')}<div class="skl">${[...new Set(deckOf(h))].map(c => `<div><span class="slot">${artCard(c)}</span><span><b>${CARDS[c].n}</b>${describe(c, h)}</span></div>`).join('')}</div></div></div>`;
 }
 const shopTab = () => {
   const card = (k, n, d, c, btn) => `<div class="ware ${c}"><span class="glow">${artIcon(k)}</span><h3>${n}</h3><p>${d}</p>${btn}</div>`, buy = (k, g, ok) => `<button data-buy="${k}" ${ok && S.gold >= g ? '' : 'disabled'} aria-label="Buy ${EQ[k].n} for ${g} Gilt Crowns">${coin('gold')}${g}</button>`;
@@ -106,3 +106,19 @@ const bagTab = () => {
   const cell = (x, n, off) => `<button class="cell ${off ? 'none' : ''}" data-see="${x}" aria-pressed="${x === k}" aria-label="${(EQ[x] || ITEMS[x]).n}">${artIcon(x)}${n ? `<b>${n}</b>` : ''}${EQ[x] && wearer(x) ? '<i class="worn" title="Equipped"></i>' : ''}</button>`, cells = L => `<div class="cells">${L.map(x => cell(x, S.wlv[x] ? '+' + S.wlv[x] : '')).join('')}</div>`;
   return `<div class="topline"><h2 class="ttl">Inventory</h2>${purse()}</div><div class="bag"><div>${head('Weapons')}${cells(S.weapons)}${head('Equipment')}${S.gear.length ? cells(Object.keys(GEAR).filter(x => S.gear.includes(x))) : '<p class="dim">Armor, braces, charms and shoes are sold in the Shop and found in the draw.</p>'}${head('Items')}<div class="cells">${Object.keys(ITEMS).map(x => cell(x, S.items[x], !S.items[x])).join('')}</div></div><div class="show"><div class="stand">${RING()}${artIcon(k)}</div><div><h2>${(W || T).n}${S.wlv[k] ? ` +${S.wlv[k]}` : ''}</h2><p class="goldt">${W ? `${kindOf(k)}${on ? `<br>Equipped by ${esc(first(on))}` : ''}` : `${S.items[k]} held`}</p>${rule()}<p>${W ? wText(k) : T.t + ' Used in battle.'}</p><div class="row">${W ? forgeBtn(k) + can.map(h => `<button data-eq="${k}" data-h="${h}">Equip on ${esc(first(h))}</button>`).join('') : ''}</div></div></div></div>`;
 };
+
+/* moving portraits and voice lines on the character page */
+new MutationObserver(() => document.querySelectorAll('img[data-anim]:not([data-on])').forEach(i => { i.dataset.on = 1; const a = new Image(); a.onload = () => { if (i.isConnected) i.src = a.src; }; a.src = i.dataset.anim; })).observe(document.body, { childList: true, subtree: true });
+const lineSay = (() => {
+  let au = null, t = 0;
+  const stop = () => { clearTimeout(t); if (au) au.pause(); au = null; document.querySelectorAll('[data-vl].on').forEach(b => b.classList.remove('on')); };
+  return (h, i, btn) => {
+    const L = LINES[h], at = L?.at[i]; stop(); if (!at) return; const a = au = new Audio(new URL(L.src, document.baseURI)); a.preload = 'auto'; a.volume = Math.min(1, (SET.voice ?? 100) / 100);
+    const go = () => { if (au !== a) return; a.currentTime = at[0]; a.play().then(() => { btn?.classList.add('on'); t = setTimeout(stop, (at[1] - at[0]) * 1000 + 120); }, stop); };
+    a.readyState >= 1 ? go() : a.addEventListener('loadedmetadata', go, { once: true });
+  };
+})();
+document.addEventListener('click', e => {
+  const b = e.target.closest?.('[data-vl]'); if (b) return lineSay(b.dataset.vl, +b.dataset.i, b);
+  const p = e.target.closest?.('.chars .c'); if (p) { const h = S.own.includes(picked) ? picked : S.party[0]; const L = LINES[h]; if (L?.at.length) { const i = Math.floor(Math.random() * L.l.length); lineSay(h, i, document.querySelector(`[data-vl="${h}"][data-i="${i}"]`)); } }
+});
