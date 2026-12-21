@@ -375,3 +375,7 @@ textarea{font:18px/1.5 Alegreya,Georgia,serif;color:var(--pearl);background:var(
 @media(max-width:860px){.ban .bman2{transform:translateX(-50%);animation:none}.ban:has(.bman2) .bman:not(.bman2){transform:translateX(-50%);animation:none}}
 @media(min-width:1400px){.ban .bman2{transform:translateX(2%);animation-name:bfloatE}@keyframes bfloatE{50%{transform:translateX(2%) translateY(-7px)}}}
 @media(max-width:860px){.ban .bman2{height:min(118vw,64vh);top:18px;left:73%}.ban:has(.bman2) .bman:not(.bman2){height:min(124vw,68vh);top:10px;left:30%;z-index:2}.ban:has(.bman2) .bside{width:74px;top:auto;bottom:calc(100% - min(104vw,56vh) + 150px)}.ban:has(.bman2) .bgun>span{height:56px}.ban:has(.bman2) .bgun b{font-size:13px}}
+/* the sword sits low on the right, clear of the faces */
+.ban .bside{top:auto;bottom:22px;align-content:end}
+.hbg{top:auto!important;bottom:92px}
+@media(max-width:860px){.ban:has(.bman2) .bside{right:auto;left:10px}}
