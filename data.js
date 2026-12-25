@@ -26,6 +26,8 @@ const ART = {
   bg_eastroad: 'art/god/eastroad.webp',
   bg_goldgate: 'art/god/goldgate.webp',
   bg_stables: 'art/god/stables.webp',
+  bg_suncourt: 'art/god/goldgate.webp', // a6_court.webp once the Act 6 pictures are in
+  bg_throne: 'art/god/stables.webp', // a6_gloam.webp once the Act 6 pictures are in
   bg_archive: 'art/god/archive.webp',
   bg_gardendawn: 'art/god/gardendawn.webp',
   ui_logo: 'art/logo.webp',
@@ -58,7 +60,7 @@ const CHARS = { // star: how rare the character is in the draw
   bailiff: { n: 'Hollow Guard', role: 'Enemy, armour with no one inside', foe: 1, col: '#8b8f9c' }
 };
 
-const PLACES = { chamber: 1, sky: 1, sylvarenne: 1, palace: 1, gloam: 1, study: 1, heart: 1, duel: 1, hall: 1, tower: 1, lamp: 1, stairs: 1, archive: 1, gardendawn: 1, eastroad: 1, goldgate: 1, stables: 1, chapel: 1, starwell: 1 };
+const PLACES = { chamber: 1, sky: 1, sylvarenne: 1, palace: 1, gloam: 1, study: 1, heart: 1, duel: 1, hall: 1, tower: 1, lamp: 1, stairs: 1, archive: 1, gardendawn: 1, eastroad: 1, goldgate: 1, stables: 1, chapel: 1, starwell: 1, suncourt: 1, throne: 1 };
 
 // k: dmg ward heal burn mark weak draw en yr might | v value | h hits | all: every target
 const CARDS = {
@@ -151,8 +153,8 @@ const FOES = { // c: whose portrait to use
 };
 // light: levels, iron: weapons, writ: first clear only
 const FIGHTS = {
-  s1: { n: 'The Root Gate', st: '1-1', d: 'Stone guardians have come to life below the Tree. Something dark is moving inside them.', bg: 'palace', f: ['hound', 'hound'], gold: 40, light: 60, iron: 1, xp: 70, writ: 3, tip: 'Tap a card to play it. The banner over each enemy shows what it will do next. Ward absorbs damage until your next turn.' },
-  s2: { n: 'The Old Chapel Road', st: '1-2', d: 'Empty armour is walking the road at night. Find out where it comes from.', bg: 'chapel', k: 1.12, f: ['hound', 'bailiff'], gold: 50, light: 80, iron: 2, xp: 90, writ: 3, tip: 'Every skill fills the blue bar. At 100%, you can call the Waypoint\'s Light.' },
+  s1: { n: 'The Root Gate', st: '1-1', d: 'Stone guardians have come to life below the Tree. Something dark is moving inside them.', bg: 'palace', f: ['hound', 'hound'], gold: 40, light: 60, iron: 1, xp: 70, writ: 3, tip: 'Each round you roll 8 dice. Your active hero spends them on an attack, a skill or a burst. Only the front enemy can be hit.' },
+  s2: { n: 'The Old Chapel Road', st: '1-2', d: 'Empty armour is walking the road at night. Find out where it comes from.', bg: 'chapel', k: 1.12, f: ['hound', 'bailiff'], gold: 50, light: 80, iron: 2, xp: 90, writ: 3, tip: 'Different elements react. Star breaks the Gloam on an enemy for 2 more damage, and Flame on Leaf makes a Blaze.' },
   s3: { n: 'The Well Beneath the Roots', st: '1-3', d: 'Someone is crying beside the well. The Gloam has been here for a long time.', bg: 'starwell', k: 1.25, f: ['mourner'], gold: 90, light: 130, iron: 3, xp: 120, writ: 4, boss: 1 },
   t1: { n: 'The Shaking Roots', st: '2-1', act: 2, d: 'The hollow guards are back, and this time they walk together. Hold the roots with Ardan.', bg: 'starwell', k: 2.15, f: ['bailiff', 'bailiff'], gold: 80, light: 130, iron: 3, xp: 120, writ: 3 },
   t2: { n: 'The Master\'s Study', st: '2-2', act: 2, d: 'The Gloam has climbed all the way to Ardan\'s desk. Why would it want an old map?', bg: 'study', k: 2.3, f: ['captain', 'hound'], gold: 95, light: 150, iron: 4, xp: 140, writ: 3 },
@@ -165,7 +167,10 @@ const FIGHTS = {
   v3: { n: 'The Quiet Field', st: '4-3', act: 4, d: 'Someone is weeping over a grave that has no name. Corin asks you to be quick, and to be gentle.', bg: 'chapel', k: 4.3, f: ['hound', 'mourner'], gold: 250, light: 340, iron: 7, xp: 270, writ: 5, boss: 1 },
   w1: { n: 'The Border Road', st: '5-1', act: 5, d: 'The road to Aurumkar crosses the old border. Something has been following the carriages at night.', bg: 'eastroad', k: 4.6, f: ['hound', 'hound', 'hound'], gold: 170, light: 260, iron: 6, xp: 230, writ: 3 },
   w2: { n: 'The Gold Dust Road', st: '5-2', act: 5, d: 'Empty armour stands across the road, as if someone told it to wait for a Keeper.', bg: 'goldgate', k: 4.8, f: ['bailiff', 'bailiff', 'hound'], gold: 190, light: 290, iron: 7, xp: 250, writ: 3 },
-  w3: { n: 'The Stables at Night', st: '5-3', act: 5, d: 'The room above the stables is empty, but something is still waiting in the dark below it.', bg: 'stables', k: 5, f: ['hound', 'mourner'], gold: 290, light: 390, iron: 8, xp: 310, writ: 5, boss: 1 }
+  w3: { n: 'The Stables at Night', st: '5-3', act: 5, d: 'The room above the stables is empty, but something is still waiting in the dark below it.', bg: 'stables', k: 5, f: ['hound', 'mourner'], gold: 290, light: 390, iron: 8, xp: 310, writ: 5, boss: 1 },
+  x1: { n: 'The Sun Court', st: '6-1', act: 6, d: 'The Gloam that rose from the floor has not all gone back into it. Something is still moving between the pillars.', bg: 'suncourt', k: 5.2, f: ['hound', 'hound', 'hound'], gold: 200, light: 310, iron: 7, xp: 260, writ: 3 },
+  x2: { n: 'The Festival Streets', st: '6-2', act: 6, d: 'The lanterns are lit again, but empty armour is walking through the crowd, and no one else can see it.', bg: 'goldgate', k: 5.4, f: ['bailiff', 'bailiff', 'hound'], gold: 220, light: 340, iron: 8, xp: 280, writ: 3 },
+  x3: { n: 'Under the Throne', st: '6-3', act: 6, d: 'Beneath the Sun Court, where the Gloam went down, someone is weeping. She has been waiting for him, and he did not come back.', bg: 'throne', k: 5.7, f: ['hound', 'mourner'], gold: 320, light: 430, iron: 9, xp: 340, writ: 5, boss: 1 }
 };
 const SEC = { key: '31', after: 3, t: 'The Glass Garden', d: 'Lioren goes alone, and tells no one. A battle without a single word.', bg: 'duel' }; // the secret battle: a film (duel.js)
 const ACTW = 12, SECRET = 10; // Faded Writs for finishing an act, and for the secret battle
@@ -175,7 +180,7 @@ const ACTS = { // need: the account level that opens an act
   3: { t: 'The Thirteen Thrones', d: 'Thirteen rulers, twelve lies, and one bell that no one touched. Lioren sets a trap, and someone walks around it.', bg: 'hall', who: ['art/god/ezren.webp', 'art/god/nadira.webp'], need: 8, after: 'Someone in the palace has read Lioren\'s list. The bell is still ringing, and three new battles are open.' },
   4: { t: 'The Lamplighter', d: 'Everyone believes that the danger is over. A woman who counts the lamps and a man who keeps the graves know better.', bg: 'archive', who: ['art/god/wren.webp', 'art/god/corin.webp'], need: 11, after: 'Wren Hollis and Corin Thale have joined the Draw, and three new battles are open.' },
   5: { t: 'The Envoy\'s Glass', d: 'Lioren sends the Fifth Keeper to the Festival of the Sun. She smiles, carries gifts, and watches the driver.', bg: 'goldgate', who: ['art/god/seravine.webp', 'art/god/wren.webp'], need: 14, after: 'Seravine and Wren are in Aurumkar, and the driver is somewhere in the festival crowd. Three new battles are open.' },
-  6: { t: '???', d: 'Coming soon.', bg: 'sylvarenne', soon: 1 }
+  6: { t: 'The Sun\'s Silence', d: 'One servant too many, and one minute when no one may move. Seravine holds up the Glass in front of twelve nations.', bg: 'suncourt', who: ['art/god/nadira.webp', 'art/god/seravine.webp'], need: 17, soon: 1, after: 'The Errant is gone again, but twelve nations saw him go, and Aurumkar stands with Lioren. Three new battles are open.' } // soon: until its pictures and voices are in
 };
 const RIFT = 20, RIFTF = [['hound', 'hound'], ['bailiff', 'hound'], ['bailiff', 'bailiff'], ['captain', 'hound'], ['mourner']];
 for (let i = 1; i <= RIFT; i++) { // the Gloam Rift: the same enemies, stronger on every floor
@@ -201,6 +206,7 @@ const DRAW = { hero: .075, first: .03, gear: .27, pity: 10, peak: 30, echo: 5 };
 
 // System mail, newest first. Give every letter its own id and never reuse one. gift is optional: gold, light, iron or writ.
 const SYSMAIL = [
+  { id: 'cards', date: '2026-12-25', title: 'Greater Heavens is now a card game', text: `Battles are now card duels. Three of your heroes stand on your side and up to three enemies on the other. Only the one at the front fights.\n\nEach round you roll 8 elemental dice. Spend them on an attack, a skill or a burst, switch heroes, or play your action cards. Different elements react: Star breaks the Gloam, and Flame on Leaf makes a Blaze.\n\nYour heroes, levels, weapons and the Draw are all unchanged. Tap How to play in any battle for the full rules.`, gift: { writ: 3 } },
   { id: 'act5', date: '2026-12-21', title: 'Act 5: The Envoy\'s Glass', text: `Act 5 is here, with full voices and three new battles. It opens when your account reaches level 14.\n\nLioren sends Seravine Aldermoor, the Fifth Keeper, to the Festival of the Sun in Aurumkar. Wren Hollis goes with her as her servant. Their task is to watch Lady Nadira's driver.`, gift: { writ: 5 } },
   { id: 'seravine', date: '2026-12-21', title: 'Seravine Aldermoor joins Lioren\'s banner', text: `Seravine Aldermoor, the Fifth Keeper of Sylvarenne, is now in Lioren's banner.\n\nWhen a 5-star character comes, it is Lioren or Seravine, half and half. You keep the one you get first: this banner will not give you the other. If you already have Lioren, your character 5-stars here stay Lioren.\n\nHeirleaf is still in the banner, and a 5-star is still certain within 40 draws.` },
   { id: 'act4', date: '2026-12-21', title: 'Act 4: The Lamplighter', text: `Act 4 is here, with full voices and three new battles. It opens when your account reaches level 11.\n\nFinish it, and two new 4-star characters join the Draw. Wren Hollis is the first Mage. She burns enemies and heals the party. Corin Thale is a Fighter who hits hard and weakens his enemies.`, gift: { writ: 5 } },

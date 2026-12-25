@@ -1,6 +1,6 @@
 // The story, act by act. Each line: speaker, text, place, what the picture does.
 // Places: chamber, world, city, study, map, heart, feast, hall, tower, lamp, gardendawn, stairs, archive, cell, eastroad, keepers, goldgate, guestroom, stables. Speakers: see NAMES (M is the memory of Ardan); '' is narration.
-const NAMES = { O: ['Orivane', 'the Creator'], A: ['Ardan Veyr', 'the First Hero'], M: ['Ardan Veyr', 'a memory'], L: ['Lioren Ashgrove', 'Ruler of Sylvarenne'], V: ['Vessa Korr', 'Ruler of Pyrrhane'], B: ['Brannoch Kell', 'Ruler of Gravenholt'], N: ['Nadira Sol', 'Ruler of Aurumkar'], E: ['Ezren Nocturne', 'Ruler of Noctharn'], W: ['Wren Hollis', 'the Lamplighter'], C: ['Corin Thale', 'the Gravekeeper'], P: ['Osric Pell', 'Scribe of Sylvarenne'], D: ['The driver', ''], S: ['Seravine Aldermoor', 'the Fifth Keeper'] };
+const NAMES = { O: ['Orivane', 'the Creator'], A: ['Ardan Veyr', 'the First Hero'], M: ['Ardan Veyr', 'a memory'], L: ['Lioren Ashgrove', 'Ruler of Sylvarenne'], V: ['Vessa Korr', 'Ruler of Pyrrhane'], B: ['Brannoch Kell', 'Ruler of Gravenholt'], N: ['Nadira Sol', 'Ruler of Aurumkar'], E: ['Ezren Nocturne', 'Ruler of Noctharn'], W: ['Wren Hollis', 'the Lamplighter'], C: ['Corin Thale', 'the Gravekeeper'], P: ['Osric Pell', 'Scribe of Sylvarenne'], D: ['The driver', ''], S: ['Seravine Aldermoor', 'the Fifth Keeper'], T: ['Tamis', 'a servant'] };
 const SCENES = {}; // one list of lines for each act
 // The recorded voices: one file for each act, and where each line starts and ends in it, in seconds. Narration has no voice.
 const VOICE = { 1: { src: 'voice/act1b.mp3', at: {2:[0.0, 9.64], 3:[9.79, 18.96], 4:[19.11, 33.75], 5:[33.9, 35.18], 6:[35.33, 47.84], 7:[47.99, 48.98], 8:[49.13, 63.21], 9:[63.36, 64.34], 10:[64.49, 79.96], 11:[80.11, 81.54], 12:[81.69, 96.62], 13:[96.77, 97.6], 14:[97.75, 113.09], 16:[113.24, 118.0], 17:[118.15, 127.97], 18:[128.12, 131.74], 19:[131.89, 144.02], 20:[144.17, 154.56], 21:[154.71, 164.87], 22:[165.02, 172.3], 23:[172.45, 176.56], 24:[176.71, 190.32], 25:[190.47, 204.14], 26:[204.29, 207.6], 27:[207.75, 213.34], 28:[213.49, 225.16], 29:[225.31, 236.83], 30:[236.98, 242.08]} },
@@ -255,4 +255,65 @@ SCENES[5] = [ // the fifth part says who is standing there: L is Lioren in his n
   ["S", "No. He left a note, so he means to stay. He will be at the festival, somewhere in the crowd, wearing someone else's face.", "stables", "", "WS"],
   ["S", "Good. A festival is full of mirrors.", "stables", "", "WS"],
   ["", "Far below, on the palace steps, a servant in Nadira's colors lights the last lamp of the night. He looks up at the window, and then he walks away.", "stables", "last", ""]
+];
+
+SCENES[6] = [ // a slideshow: the third part is the picture and its camera move (see SH in cut.js)
+  ["", "Before dawn, the festival city is quiet. Wren has not slept.", "room", "open"],
+  ["W", "Forty-one, my lady. Forty-one servants wear Lady Nadira's colors.", "wren", ""],
+  ["S", "You counted them at breakfast?", "sera", ""],
+  ["W", "I gave each of them a small gift from Sylvarenne and asked their names. It seemed polite.", "wren.2", ""],
+  ["S", "And the steward's wage book?", "sera.2", ""],
+  ["W", "Forty names. I asked to see it, so that no one would be forgotten. One man is not in the book. He says his name is Tamis.", "wren", ""],
+  ["W", "He pours wine at the festival. He bows exactly as low as he should, and not an inch more.", "room.2", ""],
+  ["S", "Then we have found him. And we still cannot arrest him.", "sera", ""],
+  ["W", "Because a man who is missing from a wage book is only a mistake in a book.", "wren.2", ""],
+  ["S", "Yes. And if we lock him in a cell, by morning the cell will hold someone else, or no one at all. The court has to see what he is.", "room.3", ""],
+  ["W", "The Glass needs him to stand still.", "wren", ""],
+  ["S", "At noon, the festival opens with the Sun's Silence. When the bell rings, no one in the Sun Court moves until the light leaves the throne. A full minute. In Aurumkar, a servant who moves during the Silence loses his place.", "sera.2", ""],
+  ["W", "Then he will stand still, because a servant would.", "wren.2", ""],
+  ["S", "And he will think he is safe. He told me that a mirror only shows what stands in front of it. He believes he never stands anywhere long enough.", "sera", ""],
+  ["W", "Do we tell Lady Nadira?", "wren", ""],
+  ["S", "Before anyone else. I will not surprise her in front of twelve nations.", "room", ""],
+  ["", "Nadira receives them alone, before the court gathers.", "study", "open"],
+  ["N", "You asked to see me without my court, Keeper. That is either very good news or very bad.", "nadira", ""],
+  ["S", "It is the truth, my lady, and you may judge it yourself. Your driver said it rained in the mountains. The road has been dry for eleven days.", "study.2", ""],
+  ["S", "He told you that his daughter was ill. He has no daughter. He came to your house four months ago, with a letter from a lord who has since died.", "vow", ""],
+  ["N", "He did not come to the stables this morning. The grooms think he ran away.", "nadira.2", ""],
+  ["W", "He did not run, my lady. This morning there is one more servant in your palace than there are names in your wage book.", "study.3", ""],
+  ["N", "You are asking me to believe that a stranger has lived in my house for four months.", "nadira", ""],
+  ["S", "I am asking you to let me look. At noon, let the servant who calls himself Tamis pour wine for Sylvarenne. The Silence will do the rest.", "vow.2", ""],
+  ["N", "And if you are wrong?", "nadira.2", ""],
+  ["S", "Then I will apologize to you and to Aurumkar, in front of the same twelve nations.", "vow", ""],
+  ["N", "Very well. No blades in the Sun Court. My guards will close the doors when the bell rings. That is all I promise.", "study.2", ""],
+  ["S", "That is all I need.", "vow.2", ""],
+  ["", "At noon, the envoys of twelve nations stand in the Sun Court. A single beam of light falls through the dome onto the empty throne.", "court", "open"],
+  ["", "A servant pours wine into Seravine's cup and steps back beside her. He holds the jug in both hands, and waits.", "wine", ""],
+  ["", "The bell rings once. No one moves.", "court.2", "bell"],
+  ["", "In the Glass on her staff, the servant's face stays a servant's face. Then it is the driver. Then Osric Pell. Then a soldier, a beggar, a priest, and faces she has never seen, faster and faster.", "faces", "faces"],
+  ["", "Under the last face there is no face at all. Only something dark, looking back at her.", "crack.2", ""],
+  ["", "The Glass cracks. In the silent hall, everyone hears it.", "crack", "crack"],
+  ["S", "Lady Nadira. The man beside me is not your servant.", "wine.2", ""],
+  ["N", "Guards. The doors.", "court.3", ""],
+  ["T", "Well seen, Keeper. I wondered why the steward sent me to you. I came anyway. I wanted to see your Glass up close.", "tamis", ""],
+  ["S", "Then you have seen it. And twelve nations have seen you.", "crack.2", ""],
+  ["T", "They have seen a servant. Ask them tomorrow what he looked like.", "tamis.2", ""],
+  ["", "The light on the throne goes out. The Gloam rises from the floor where he stands and spills across the Sun Court.", "gloam", "gloam"],
+  ["", "When the light returns, the servant is gone. On the floor where he stood lies his coat, folded.", "coat", "open"],
+  ["", "By sunset the Gloam is gone from the city, and the festival lanterns are lit again.", "gates", "open"],
+  ["N", "Twelve nations saw it. No one will say that Sylvarenne insulted Aurumkar.", "gates.2", ""],
+  ["S", "I am sorry that it was your house, my lady.", "gates.3", ""],
+  ["N", "He drove my carriage for four months. Every day he sat a few feet behind me, and I never once looked at his face.", "gates.2", ""],
+  ["W", "No one looks at a servant's face, my lady. That is why he chooses them.", "gates.3", ""],
+  ["N", "Then I will look now. Tell Lioren that Aurumkar will answer when he calls.", "gates.4", ""],
+  ["S", "I will write to him tonight.", "gates.3", ""],
+  ["W", "Can the Glass be mended?", "gates.4", ""],
+  ["S", "The Keepers will try. It held more faces today than it has in a hundred years.", "gates.2", ""],
+  ["W", "And what was under them?", "gates.3", ""],
+  ["S", "I do not know. But it was not a man.", "gates", ""],
+  ["", "Two nights later, in Sylvarenne, Lioren reads a letter by lamplight.", "lioren", "open"],
+  ["S", "He is gone again, my lord. But this time he did not choose to leave, and twelve nations watched him go.", "letter", ""],
+  ["S", "The Glass showed me every face he has worn. Under the last one, there was nothing I could name.", "lioren.2", ""],
+  ["S", "He is not a man who wears faces. He is something that wears men.", "letter.2", ""],
+  ["L", "Then we have been looking for the wrong thing.", "lioren.3", ""],
+  ["", "Lioren folds the letter. For a long time, he does not put out the lamp.", "letter.3", "last"]
 ];

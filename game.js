@@ -198,105 +198,13 @@ function value(e, h) { // numbers after weapons, rooms and might
   if (e.k === 'heal') return e.v + stat(h, 'heal'); if (e.k === 'ward') return e.v + stat(h, 'wp'); if (e.k === 'burn') return e.v + stat(h, 'burn'); return e.v;
 }
 const describe = (id, h) => CARDS[id].e.map(e => { const v = value(e, h); return ({ dmg: `${v} damage${e.a ? `, or ${v + e.a - e.v} if the enemy attacked last turn` : ''}${e.h ? ` ${e.h} times` : ''}${e.all ? ' to all' : ''}`, ward: `${v} ward`, heal: e.all ? `Heal all ${v}` : `Heal the weakest ${v}`, burn: `${v} burn${e.all ? ' to all' : ''}`, mark: `Exposed ${v}${e.all ? ' to all' : ''}`, weak: `Weaken ${v}${e.all ? ' to all' : ''}`, draw: `Draw ${v}`, en: `+${v} resolve`, yr: `Light +${v}%`, might: `+${v} might` })[e.k]; }).join('. ') + '.';
-const cardHtml = (c, i, o = {}) => { const C = CARDS[c.id]; return `<button class="card ${o.sel ? 'sel' : ''} ${o.deal ? 'deal' : ''} ${o.hot ? 'hot' : ''}" data-c="${i}" style="--c:${CHARS[c.h].col};--d:${i * 70}ms" ${o.off ? 'disabled' : ''}><div class="ar">${artCard(c.id)}</div><span class="co" title="Resolve cost">${C.c}</span><span class="fr"></span><div class="cx"><div class="cn">${C.n}</div><div class="ct">${describe(c.id, c.h)}</div><div class="cw">${esc(first(c.h))}</div></div></button>`; };
+const cardHtml = (c, i, o = {}) => { const C = CARDS[c.id]; return `<button class="card tcard ${o.sel ? 'sel' : ''} ${o.deal ? 'deal' : ''}" data-c="${i}" style="--c:${CHARS[c.h].col};--d:${i * 70}ms" ${o.off ? 'disabled' : ''}><div class="ar">${artCard(c.id)}</div><span class="co">${costHtml({ el: KIT[c.h].el, n: cost1(c.id), any: 0 })}</span><span class="fr"></span><div class="cx"><div class="cn">${C.n}</div><div class="ct">${tcgText(c.id, c.h)}</div><div class="cw">${esc(first(c.h))}</div></div></button>`; };
 const meta = f => FOES[f.id].c || f.id, foeName = f => FOES[f.id].n || CHARS[f.id].n;
-const foeHp = (f, F, T) => Math.round(FOES[f].hp * (F.k || 1) * [1, 1.35, 1.65][T.length - 1]); // enemies last longer against a larger party
-function battle(id, back, lost) {
-  const F = FIGHTS[id], T = team(id); music.battle(id); B = { id, heroes: T.map(id => ({ id })) };
-  B = { id, back, lost, bound: {}, turn: 0, en: 3, ward: 0, might: total('might'), years: Math.min(60, total('yr')), draw: shuffle(T.flatMap(h => deckOf(h).map(id => ({ id, h })))), hand: [], disc: [], sel: null, busy: 1, phase: 1, bag: { ...S.items },
-    heroes: T.map(h => ({ id: h, hp: maxHp(h), max: maxHp(h), ally: 0 })), foes: F.f.map((f, i) => ({ id: f, k: F.k || 1, hp: foeHp(f, F, T), max: foeHp(f, F, T), ward: 0, str: 0, burn: 0, mark: 0, weak: 0, at: i })) };
-  app.innerHTML = `<section class="screen">${artBg(F.bg)}<div class="bt"></div></section>`; return playerTurn();
-}
-const alive = a => a.filter(u => u.hp > 0);
-const hEl = i => app.querySelector(`[data-hero="${i}"]`), fEl = i => app.querySelector(`[data-foe="${i}"] .pic`);
-const foeMove = f => { const m = FOES[f.id].m; return m[f.at % m.length]; };
-const foeDmg = (f, m) => Math.round((m.v * (1 + (f.k - 1) * 1.05) + f.str) * (f.weak ? .7 : 1));
-function intent(f) { const m = foeMove(f), t = B.heroes[f.tgt]; const to = m.all ? 'everyone' : t ? nameOf(t.id).split(' ')[0] : ''; return `<b>${m.n}</b>${({ atk: () => `${foeDmg(f, m)}${m.h ? ` × ${m.h}` : ''} to ${esc(to)}`, drain: () => `${foeDmg(f, m)} to ${esc(to)}, heals itself`, ward: () => `Gains ${m.v} ward`, str: () => `Gains ${m.v} strength`, bind: () => `Silences ${esc(to)} for a turn`, steal: () => `Dims the Light by ${m.v}%` })[m.k]()}`; }
-function draw() {
-  const st = u => [u.ward && `Ward ${u.ward}`, u.str && `Strength ${u.str}`, u.burn && `Burn ${u.burn}`, u.mark && `Exposed ${u.mark}`, u.weak && `Weak ${u.weak}`].filter(Boolean).map(t => `<span>${t}</span>`).join('');
-  const bar = u => `<div class="bar"><i style="width:${Math.max(0, u.hp / u.max * 100)}%"></i><b>${Math.max(0, u.hp)} / ${u.max}</b></div>`;
-  const bt = $('.bt'); if (!bt) return; const sc = $('.hand')?.scrollLeft || 0, F = FIGHTS[B.id], full = B.years >= 100;
-  const html = { head: `<h3>${F.n}</h3><div class="row"><span>Turn ${B.turn}</span>${music.btn()}<button class="plain" id="how">How to play</button><button class="plain" id="quit">Menu</button></div>`,
-    heroes: B.heroes.map((h, i) => `<div class="unit hero ${h.hp > 0 ? '' : 'down'}" data-hero="${i}"><div class="pic">${artChar(h.id, FACE)}</div><div class="nm">${esc(nameOf(h.id).split(' ')[0])}${h.ally ? '<small>Ally</small>' : ''}</div>${bar(h)}</div>`).join(''),
-    foes: B.foes.map((f, i) => `<button class="unit foe ${f.hp > 0 ? '' : 'down'}" data-foe="${i}" aria-label="${foeName(f)}"><div class="intent">${f.hp > 0 ? intent(f) : ''}</div><div class="pic ${FLIP.includes(meta(f)) ? 'flip' : ''}">${artChar(meta(f))}</div><div class="nm">${foeName(f)}</div>${bar(f)}<div class="st">${st(f)}</div></button>`).join('') };
-  if (!$('.field')) bt.innerHTML = `<div class="head">${html.head}</div><div class="field"><div class="side heroes">${html.heroes}</div><div class="side foes">${html.foes}</div></div><div class="ctl"></div><div class="hand" aria-label="Your skills"></div>`;
-  else { // update in place so portraits and animations persist
-    $('.head').innerHTML = html.head; B.heroes.forEach((h, i) => { const e = hEl(i); e.classList.toggle('down', h.hp <= 0); e.classList.toggle('bound', !!B.bound[i]); $('.bar', e).outerHTML = bar(h); });
-    B.foes.forEach((f, i) => { const e = app.querySelector(`[data-foe="${i}"]`); e.classList.toggle('down', f.hp <= 0); $('.bar', e).outerHTML = bar(f); $('.st', e).innerHTML = st(f); $('.intent', e).innerHTML = f.hp > 0 ? intent(f) : ''; });
-  }
-  $('.field').classList.toggle('aim', B.sel != null);
-  $('.ctl').innerHTML = `<div class="pips" title="Resolve: what skills cost"><svg viewBox="0 0 100 100"><path d="${star(50, 50, 48)}" fill="#dcb76e"/></svg><span>${B.en} resolve</span>${B.ward ? `<span style="color:var(--sky)">${B.ward} ward</span>` : ''}${B.might ? `<span style="color:var(--gilt)">${B.might} might</span>` : ''}</div><button class="years ${full ? 'full' : ''}" id="ult" ${full && !B.busy ? '' : 'disabled'}><i style="width:${Math.min(100, B.years)}%"></i><b>${full ? 'Call the Waypoint\'s Light' : `Light ${Math.min(100, B.years)}%`}</b></button><div class="end row"><div class="pile" title="Cards left to draw" aria-label="${B.draw.length} cards left to draw"><b>${B.draw.length}</b></div><div class="items">${Object.keys(ITEMS).map(k => `<button data-item="${k}" aria-label="${ITEMS[k].n}: ${ITEMS[k].t}" title="${ITEMS[k].n}: ${ITEMS[k].t}" ${S.items[k] && !B.busy ? '' : 'disabled'}>${artIcon(k)}<b>${S.items[k]}</b></button>`).join('')}</div><button class="main" id="endt" ${B.busy ? 'disabled' : ''}>End turn</button></div>${B.turn === 1 && F.tip ? `<div class="tip" style="grid-column:1/-1">${F.tip}</div>` : ''}`;
-  const hand = $('.hand'); hand.innerHTML = B.hand.map((c, i) => cardHtml(c, i, { sel: B.sel === i, deal: !c.dealt, hot: CARDS[c.id].e.some(e => e.a) && B.foes.some(f => f.hp > 0 && f.hit), off: B.busy || CARDS[c.id].c > B.en || !able(c) })).join(''); hand.scrollLeft = sc; B.hand.forEach(c => c.dealt = 1);
-  hand.querySelectorAll('[data-c]').forEach(b => b.onclick = () => choosecard(+b.dataset.c));
-  app.querySelectorAll('[data-foe]').forEach(b => b.onclick = () => { const f = B.foes[b.dataset.foe]; if (B.sel != null && !B.busy && f.hp > 0) play(B.sel, f); });
-  app.querySelectorAll('[data-item]').forEach(b => b.onclick = () => useItem(b.dataset.item));
-  $('#endt').onclick = endTurn; $('#ult').onclick = ult; $('#quit').onclick = B.back; $('#how').onclick = () => modal(HOW);
-}
-const able = c => { const i = B.heroes.findIndex(h => h.id === c.h); return B.heroes[i].hp > 0 && !B.bound[i]; };
-const needsAim = id => CARDS[id].e.some(e => ['dmg', 'burn', 'mark', 'weak'].includes(e.k) && !e.all);
-function choosecard(i) {
-  if (B.busy) return; const c = B.hand[i], f = alive(B.foes);
-  if (needsAim(c.id) && f.length > 1) { B.sel = B.sel === i ? null : i; snd('click'); if (B.sel != null) toast('Choose an enemy'); return draw(); }
-  return play(i, f[0]);
-}
-function take(n) { while (n-- > 0 && B.hand.length < 8) { if (!B.draw.length) { B.draw = shuffle(B.disc); B.disc = []; } if (!B.draw.length) return; const c = B.draw.pop(); c.dealt = 0; B.hand.push(c); } }
-function hit(f, v) {
-  if (f.hp <= 0) return; v = Math.round(v * (f.mark ? 1.5 : 1)); const w = Math.min(f.ward, v); f.ward -= w; f.hp -= v - w; const e = fEl(B.foes.indexOf(f));
-  num(e, v - w ? String(v - w) : 'Blocked', v - w > 14 ? '#ffd98a' : '#fff'); shake(e);
-}
-const mend = (h, v) => { if (h.hp <= 0) return; h.hp = Math.min(h.max, h.hp + v); num(hEl(B.heroes.indexOf(h)), '+' + v, '#9df0bd'); };
-async function play(i, f) {
-  const c = B.hand[i], C = CARDS[c.id], me = B; B.busy = 1; B.sel = null; B.en -= C.c; B.hand.splice(i, 1); draw();
-  const src = hEl(B.heroes.findIndex(h => h.id === c.h)), off = C.e.some(e => ['dmg', 'burn', 'mark', 'weak'].includes(e.k)), all = C.e.some(e => e.all && ['dmg', 'burn', 'mark', 'weak'].includes(e.k));
-  const els = off ? (all ? alive(B.foes) : [f]).map(u => fEl(B.foes.indexOf(u))) : C.fx === 'heal' && !C.e.some(e => e.all) && C.e[0].k === 'heal' ? [hEl(B.heroes.indexOf(weakest()))] : C.fx === 'shield' || C.fx === 'heal' ? alive(B.heroes).map(h => hEl(B.heroes.indexOf(h))) : [src];
-  await fx(C.fx, els, src); if (B !== me) return;
-  for (const e of C.e) {
-    const v = value(e, c.h), T = e.all ? alive(B.foes) : [f];
-    if (e.k === 'dmg') for (let k = 0; k < (e.h || 1); k++) { T.forEach(u => hit(u, v + (e.a && u.hit ? e.a - e.v : 0))); if (e.h && k < e.h - 1) { draw(); await fx(C.fx === 'fire' ? 'steel' : C.fx, els, src); if (B !== me) return; } }
-    if (e.k === 'ward') B.ward += v; if (e.k === 'heal') (e.all ? alive(B.heroes) : [weakest()]).forEach(h => mend(h, v));
-    if (['burn', 'mark', 'weak'].includes(e.k)) T.forEach(u => u[e.k] += v);
-    if (e.k === 'draw') take(v); if (e.k === 'en') B.en += v; if (e.k === 'yr') B.years += v; if (e.k === 'might') B.might += v;
-  }
-  B.years = Math.min(100, B.years + 5); B.disc.push(c); return after();
-}
-const weakest = () => alive(B.heroes).sort((a, b) => a.hp / a.max - b.hp / b.max)[0];
-async function after() { if (!B) return; if (!alive(B.foes).length) return win(); B.busy = 0; draw(); }
-async function ult() {
-  if (B.busy || B.years < 100) return; const m = B; B.busy = 1; B.years = 0; B.sel = null; draw(); banner2('Waypoint\'s Light');
-  await fx('ult', alive(B.foes).map(f => fEl(B.foes.indexOf(f)))); if (B !== m) return; const v = 38 + B.might * 2; alive(B.foes).forEach(f => hit(f, v)); await wait(400); return after();
-}
-async function useItem(k) {
-  if (B.busy || !S.items[k]) return; const m = B; B.busy = 1; S.items[k]--; draw(); await fx(ITEMS[k].fx, k === 'phial' ? alive(B.foes).map(f => fEl(B.foes.indexOf(f))) : k === 'elixir' ? alive(B.heroes).map(h => hEl(B.heroes.indexOf(h))) : [$('.pips')], $('.items')); if (B !== m) return;
-  if (k === 'elixir') alive(B.heroes).forEach(h => mend(h, 10)); if (k === 'starwater') B.en += 2; if (k === 'phial') alive(B.foes).forEach(f => hit(f, 14)); return after();
-}
-function banner2(t) { if (!SPEED) return; const d = document.createElement('div'); d.className = 'turn t'; d.textContent = t; app.append(d); setTimeout(() => d.remove(), 1000); }
-const aimFoes = () => alive(B.foes).forEach(f => { const h = B.heroes.map((x, i) => x.hp > 0 ? (CLASS[x.id] === 'knight' ? [i, i] : [i]) : []).flat(); f.tgt = pick(h); });
-function playerTurn() { B.turn++; B.en = 3; B.ward = B.turn === 1 ? total('ward') : 0; take(5 + (B.turn === 1 ? total('first') : 0)); aimFoes(); B.busy = 0; draw(); }
-async function endTurn() {
-  if (B.busy) return; const m = B; B.busy = 1; B.sel = null; B.bound = {}; B.disc.push(...B.hand); B.hand = []; draw(); await wait(250);
-  for (const f of alive(B.foes)) {
-    const el = fEl(B.foes.indexOf(f)); f.ward = 0;
-    if (f.burn) { await fx('fire', [el], el); if (B !== m) return; f.hp -= f.burn; num(el, String(f.burn), '#ff9a4d'); f.burn = Math.max(0, f.burn - 2); draw(); if (f.hp <= 0) continue; }
-    const mv = foeMove(f); f.hit = mv.k === 'atk' || mv.k === 'drain';
-    if (mv.k === 'bind') { if (!(B.heroes[f.tgt]?.hp > 0)) f.tgt = B.heroes.indexOf(alive(B.heroes)[0]); if (alive(B.heroes).length > 1) B.bound[f.tgt] = 1; const e = hEl(f.tgt); await fx('shadow', [e], el); if (B !== m) return; num(e, B.bound[f.tgt] ? 'Silenced' : 'Resisted', '#e0c2ff'); }
-    if (mv.k === 'atk' || mv.k === 'drain') for (let k = 0; k < (mv.h || 1); k++) {
-      if (!alive(B.heroes).length) break; if (!(B.heroes[f.tgt]?.hp > 0)) f.tgt = B.heroes.indexOf(alive(B.heroes)[0]);
-      const T = mv.all ? alive(B.heroes) : [B.heroes[f.tgt]], dark = ['mourner'].includes(meta(f)); await fx(dark ? 'shadow' : 'claw', T.map(h => hEl(B.heroes.indexOf(h))), el); if (B !== m) return;
-      for (const h of T) { const v = foeDmg(f, mv), w = Math.min(B.ward, v); B.ward -= w; h.hp -= v - w; const e = hEl(B.heroes.indexOf(h)); num(e, v - w ? '-' + (v - w) : 'Blocked', v - w ? '#ff8f8f' : '#dcb76e'); shake(e); if (mv.k === 'drain' && v > w) { f.hp = Math.min(f.max, f.hp + v - w); num(el, '+' + (v - w), '#c99bff'); } }
-      draw();
-    }
-    if (mv.k === 'ward') { f.ward = mv.v; await fx('shield', [el]); } if (mv.k === 'str') { f.str += mv.v; await fx('shadow', [el]); } if (mv.k === 'steal') { const s = Math.min(B.years, mv.v); B.years -= s; await fx('clock', [el]); num(el, `Light -${s}%`, '#8fd8ee'); }
-    if (B !== m) return; f.at++; f.weak = Math.max(0, f.weak - 1); f.mark = Math.max(0, f.mark - 1); draw(); await wait(380); if (B !== m) return;
-    if (!alive(B.heroes).length) return lose();
-  }
-  if (!alive(B.foes).length) return win(); playerTurn();
-}
 function lose() {
   const { back, id } = B; S.items = B.bag; save();
   if (!SPEED) return GH.over = 'lose'; music.sting('fall', 'sorrow', 9500);
   const d = modal(`<h2>You were driven back</h2><p>You lost nothing. Raise your levels, improve your equipment or draw new characters, then try again.</p><div class="row"><button class="main" id="rt">Try again</button><button data-to="characters">Characters</button><button data-to="draw">Draw</button><button id="hs">Leave</button></div>`); $('#rt', d).onclick = () => battle(id, back); $('#hs', d).onclick = back; d.querySelectorAll('[data-to]').forEach(b => b.onclick = () => hub(b.dataset.to));
 }
-const HOW = `<h2>How to play</h2>${[['Resolve', 'You have 3 each turn. The number on a skill is its cost.'], ['Ward', 'Absorbs damage for the whole party until your next turn.'], ['Waypoint\'s Light', 'Every skill fills the blue bar by 5%. At 100%, tap it to bring the light down on every enemy.'], ['Burn', 'Damages the enemy before it acts, then fades by 2.'], ['Exposed', 'The enemy takes half again as much damage.'], ['Weak', 'The enemy deals 30% less damage.'], ['Might', 'Added to every attack for the rest of the battle.'], ['Silenced', 'That character cannot use skills this turn.']].map(h => `<p><b>${h[0]}.</b> ${h[1]}</p>`).join('')}<button class="main" data-x>Back to the battle</button>`;
 function win() {
   const id = B.id, F = FIGHTS[id], back = B.back, gain = F.rift || !S.st.includes(id), r = { gold: F.gold, light: F.light, iron: F.iron, writ: gain ? F.writ : 0 }, rate = gain ? 1 : .6; for (const k of ['gold', 'light', 'iron']) r[k] = Math.max(1, Math.round(r[k] * rate));
   for (const k in r) S[k] += r[k]; S.xp += Math.round(F.xp * rate); if (F.rift) S.rift = Math.max(S.rift, F.rift); else if (gain) S.st.push(id);
@@ -319,7 +227,7 @@ function wire(again) {
   on('data-p', b => { const h = b.dataset.p; if (!S.party.includes(h)) S.party = [...S.party, h]; else if (S.party.length > 1) S.party = S.party.filter(x => x !== h); });
 }
 
-const GH = window.GH = { over: null, get S() { return S; }, set S(v) { S = v; }, get B() { return B; }, set speed(v) { SPEED = v; }, fresh, battle, play, endTurn, ult, useItem, pull1 };
+const GH = window.GH = { over: null, get S() { return S; }, set S(v) { S = v; }, get B() { return B; }, set speed(v) { SPEED = v; }, fresh, battle, play: playCard, playCard, useSkill, switchTo, endRound, endTurn: endRound, keepDice, ult, useItem, pull1 };
 window.addEventListener('load', () => Object.entries(ART).forEach(([k, u]) => { if (CHARS[k] || /^(bg|card|item)_/.test(k)) new Image().src = u; }));
 applySet();
 const hot = window.claude?.hot; hot?.snapshot?.(() => ({ u: U.name }));

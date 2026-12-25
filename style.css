@@ -388,3 +388,34 @@ textarea{font:18px/1.5 Alegreya,Georgia,serif;color:var(--pearl);background:var(
 /* moving portraits: the video frame is a little larger than the still picture, so it sits a little higher and taller to keep the character in the same place */
 .chars>.c>canvas.port{position:absolute;left:50%;top:calc(1% - 118% * .0702);height:calc(118% * 1.1115);width:auto;aspect-ratio:2/3;transform:translateX(-50%);z-index:2;opacity:0;transition:opacity .45s ease;filter:drop-shadow(0 0 26px #ffe7a855) drop-shadow(0 0 3px #fff0c477)}.chars>.c>canvas.port.on{opacity:1}
 @media(max-width:860px){.chars>.c>canvas.port{top:calc(0% - 118% * .0702)}}
+.csx #talk.slide{cursor:default;opacity:1;color:#f7f1e3;background:linear-gradient(#0b113800,#0b1138c8 34%,#0b1138e0);border:0;box-shadow:none;min-height:120px;padding-top:34px}.csx #talk.slide #more{display:none}
+/* the card duel */
+.bt.tcgb{grid-template-rows:auto minmax(0,1fr) auto auto auto;gap:6px}
+.board{display:flex;flex-direction:column;justify-content:center;gap:2px;width:min(1100px,100%);margin:0 auto;min-height:0}
+.row3{display:flex;justify-content:center;align-items:center;gap:clamp(8px,2.4vw,26px);padding:30px 0 24px}
+.tc{position:relative;width:min(calc(15.5vh * 5 / 7),calc((100vw - 64px) / 3),150px);aspect-ratio:5/7;border-radius:10px;background:linear-gradient(#1b2560,#0d1330);border:1px solid #e9c98366;box-shadow:0 6px 18px #0008;display:flex;flex-direction:column;transition:transform .35s,filter .35s;flex:none}
+.tc .pic{flex:1;min-height:0;overflow:hidden;border-radius:9px 9px 0 0;position:relative;background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--c,#5a6bb0) 30%,#1b2560),#0d1330)}
+.tc .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 18%}.tc .pic.flip img{transform:scaleX(-1)}
+.foes .tc .pic img{object-fit:contain;object-position:50% 100%}
+.tc.on{border-color:#ffe3a3;box-shadow:0 0 0 2px #e9c983,0 0 26px #e9c98366,0 10px 26px #000a}.heroes .tc.on{transform:translateY(-12px) scale(1.07)}.foes .tc.on{transform:translateY(10px) scale(1.07)}
+.tc.down{filter:grayscale(1) brightness(.4)}
+.tc .hp{position:absolute;top:-10px;left:-10px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(#e0485a,#7a1424);color:#fff;font:700 16px/1 Alegreya,serif;border:2px solid #f3d9a0;z-index:3}
+.tc .el{position:absolute;top:-6px;right:-6px;width:20px;height:20px;transform:rotate(45deg);background:var(--c);border:2px solid #0b1138;z-index:3;box-shadow:0 0 8px var(--c)}
+.tc .en{position:absolute;right:5px;top:24px;display:grid;gap:5px;z-index:3}.tc .en i{width:9px;height:9px;transform:rotate(45deg);border:1px solid #ffe7a8;background:#0b1138cc}.tc .en i.f{background:#ffe7a8;box-shadow:0 0 6px #ffe7a8}
+.tc .nm{font-size:13px;text-align:center;padding:3px 2px;background:#0b1138;border-radius:0 0 9px 9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tc .st{position:absolute;left:-10px;right:-10px;top:100%;margin-top:3px;display:flex;flex-wrap:wrap;gap:3px;justify-content:center;font-size:11.5px;line-height:1.3;z-index:2}.tc .st span{background:#0b1138e6;border:1px solid #ffffff33;border-radius:4px;padding:0 5px}.tc .st .sh{color:#ffe3a3}.tc .st .bu{color:#ff9a4d}.tc .st .gl{color:#c99bff}
+.tc .intent{position:absolute;bottom:100%;margin-bottom:6px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#3a1230eb;border:1px solid #ff8fa8aa;border-radius:6px;padding:2px 9px;font-size:13px;z-index:4;color:#ffe9ef}
+.tc .sw{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);padding:3px 10px;font-size:13px;white-space:nowrap;z-index:4;background:#0b1138d9}
+.mid{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;font-size:13.5px;color:#cdd6f6;align-items:center;min-height:22px}.sum{background:#14205ae6;border:1px solid #e9c98366;padding:1px 8px;border-radius:5px}.acts{opacity:.8}
+.tray{display:grid;gap:8px;width:min(1100px,100%);margin:0 auto}
+.dice{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;min-height:30px}
+.die{display:inline-block;width:11px;height:11px;transform:rotate(45deg);background:var(--c);border:1px solid #0b1138;margin:0 2px;flex:none}.die.any{background:#9aa6c8}
+.die.big{width:28px;height:28px;padding:0;border-radius:5px;display:grid;place-items:center;border:2px solid #0b1138;box-shadow:0 2px 6px #0009;margin:0 3px}.die.big span{transform:rotate(-45deg);font:700 13px/1 Alegreya,serif;color:#14183a}.die.big.pick{outline:3px solid #fff;outline-offset:1px;filter:brightness(.6)}.die.big:hover{background:var(--c)}
+.rr{justify-content:center;gap:10px;align-items:center;flex-wrap:wrap}
+.skills{display:flex;gap:8px;justify-content:center;align-items:stretch;flex-wrap:wrap}
+.sk{display:grid;align-content:start;gap:2px;text-align:left;width:min(240px,26%);padding:7px 10px;font-weight:400}.sk small{color:#e9c983;font-size:12px}.sk b{font-size:15px;line-height:1.1}.sk .tx{font-size:12.5px;line-height:1.2;color:#dfe4ff}.sk.q:not(:disabled){border-color:#ffe7a8;box-shadow:0 0 14px #ffe7a855}.sk .cost{display:flex;margin:2px 0}
+.tcgb .end{display:flex;gap:8px;align-items:center}.tcgb .end .items{display:flex;gap:4px}
+.tcard .co{width:auto;height:auto;padding:4px 5px;border-radius:7px;display:flex;align-items:center;line-height:1;background:#0b1138;left:-6px;top:-6px}
+.kel{display:grid;place-items:center;font:700 18px Alegreya,serif;color:#14183a;background:var(--c)!important}.skl small{display:block;color:#e9c983;font-size:12.5px}.kfoot{margin:4px 0 0;color:#cdd6f6;font-size:14px}
+@media(max-width:860px){.row3{gap:8px;padding:26px 0 20px}.tc{width:min(calc(13.5vh * 5 / 7),calc((100vw - 52px) / 3))}.tc .nm{font-size:11.5px}.tc .st{font-size:10.5px}.tc .intent{font-size:11.5px;padding:1px 6px}.sk{width:31%;padding:6px 7px}.sk .tx{display:none}.sk b{font-size:13px}.die.big{width:24px;height:24px}.tcgb .end{width:100%;justify-content:space-between}.tc .sw{bottom:20px;font-size:11.5px;padding:2px 6px}.tcgb .skills{gap:5px}.tcgb .hand{min-height:0;padding-top:10px}.tcgb .card{width:104px;height:150px}.tcgb .card .ct{font-size:11.5px}.tcgb .card .cn{font-size:13px}}
+@media(max-width:860px){.tcgb .head h3{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.tcgb .head{gap:6px}.tcgb .head .row{font-size:12.5px;gap:6px}}
