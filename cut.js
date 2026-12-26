@@ -239,10 +239,43 @@ const CUT = (() => {
     letter: [.46, .5, 1.04, .44, .48, 1.18], 'letter.2': [.7, .45, 1.2, .78, .4, 1.36], 'letter.3': [.5, .5, 1.2, .5, .5, 1.02]
   };
   const SHOTS = ['room', 'wren', 'sera', 'study', 'nadira', 'vow', 'court', 'wine', 'faces', 'crack', 'tamis', 'gloam', 'coat', 'gates', 'lioren', 'letter'];
+
+  // Acts told as a slideshow. For an act that kept its old lines, a list gives each line its picture and camera move.
+  const SLIDE = { 6: 1, 1: ['a1_01', 'a1_02', 'a1_03', 'a1_04', 'a1_05', 'a1_04.2', 'a1_06', 'a1_04', 'a1_03.2', 'a1_04.2', 'a1_07', 'a1_04', 'a1_08', 'a1_08.2', 'a1_03', 'a1_09', 'a1_04.2', 'a1_03.2', 'a1_09.2', 'a1_03', 'a1_10', 'a1_10.2', 'a1_04', 'a1_09.3', 'a1_11', 'a1_11.2', 'a1_12', 'a1_12.2', 'a1_13', 'a1_07.2', 'a1_13.2', 'a1_14', 'a1_15'] };
+  const shotAt = n => Array.isArray(SLIDE[act]) ? SLIDE[act][n] : LINES[n][2];
+  Object.assign(SH, {
+    a1_01: [.5, .5, 1.02, .52, .42, 1.14], a1_02: [.5, .5, 1.02, .46, .55, 1.2], a1_03: [.5, .4, 1.04, .5, .32, 1.16], 'a1_03.2': [.42, .4, 1.15, .45, .3, 1.3],
+    a1_04: [.55, .4, 1.04, .56, .32, 1.16], 'a1_04.2': [.5, .35, 1.15, .56, .3, 1.3], a1_05: [.5, .45, 1.25, .5, .45, 1.02], a1_06: [.3, .4, 1.05, .7, .4, 1.2],
+    a1_07: [.5, .5, 1.02, .52, .45, 1.2], 'a1_07.2': [.52, .4, 1.5, .52, .38, 1.7], a1_08: [.6, .5, 1.05, .4, .5, 1.15], 'a1_08.2': [.3, .45, 1.4, .32, .42, 1.6],
+    a1_09: [.5, .5, 1.02, .5, .48, 1.1], 'a1_09.2': [.3, .4, 1.35, .32, .35, 1.5], 'a1_09.3': [.72, .4, 1.35, .7, .35, 1.5], a1_10: [.5, .5, 1.02, .45, .55, 1.2], 'a1_10.2': [.3, .5, 1.3, .5, .5, 1.2],
+    a1_11: [.5, .5, 1.02, .5, .45, 1.15], 'a1_11.2': [.5, .45, 1.3, .49, .42, 1.7], a1_12: [.5, .6, 1.05, .5, .35, 1.2], 'a1_12.2': [.5, .3, 1.3, .5, .4, 1.1],
+    a1_13: [.4, .5, 1.02, .5, .5, 1.12], 'a1_13.2': [.65, .5, 1.2, .6, .5, 1.35], a1_14: [.5, .5, 1.02, .6, .4, 1.15], a1_15: [.5, .5, 1.02, .48, .55, 1.3]
+  });
+  // moving light drawn over a picture, in the picture's own coordinates so it travels with the camera: [kind, x, y] in parts of the picture
+  const VFX = {
+    a1_01: [['stars'], ['glow', .55, .27, .2]], a1_02: [['stars'], ['glow', .45, .35, .25]], a1_03: [['stars']], a1_04: [['stars']], a1_05: [['rings', .5, .45], ['stars']], a1_06: [['rings', .03, .1], ['stars']],
+    a1_07: [['lamps']], a1_08: [['mist']], a1_09: [['stars']], a1_10: [['gloam']], a1_11: [['wells']], a1_12: [['glow', .5, .12, .35], ['gloam']], a1_13: [['stars'], ['glow', .72, .55, .45]], a1_14: [['sun']], a1_15: [['sun']],
+    court: [['sun']], wine: [['sun']], faces: [['glow', .45, .45, .2]], crack: [['gloam']], gloam: [['gloam']], coat: [['glow', .42, .5, .3]], gates: [['lamps']], lioren: [['flame', .1, .55]], letter: [['flame', .8, .35]], room: [['sun']], study: [['sun']]
+  };
+  const hash = n => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); };
+  function vfx(base, w, h) {
+    const list = VFX[base]; if (!list) return; c.save();
+    for (const [k, x = .5, y = .5, r = .3] of list) {
+      if (k === 'stars') { c.globalCompositeOperation = 'lighter'; for (let n = 0; n < 16; n++) { const a = Math.pow(.5 + .5 * Math.sin(T * (.6 + hash(n) * .7) + n * 2.1), 4) * .6; if (a < .03) continue; const px = hash(n + 1) * w, py = hash(n + 7) * h * .4, s = w * (.0008 + hash(n + 3) * .0008); const g = c.createRadialGradient(px, py, 0, px, py, s * 5); g.addColorStop(0, `rgba(255,248,225,${a})`); g.addColorStop(1, 'rgba(255,248,225,0)'); c.fillStyle = g; c.fillRect(px - s * 5, py - s * 5, s * 10, s * 10); } }
+      if (k === 'glow' || k === 'flame') { c.globalCompositeOperation = 'lighter'; const a = k === 'flame' ? .16 + .06 * Math.sin(T * 9) * Math.sin(T * 5.3) : .1 + .06 * Math.sin(T * 1.3), R = w * (k === 'flame' ? .2 : r); const g = c.createRadialGradient(x * w, y * h, 0, x * w, y * h, R); g.addColorStop(0, `rgba(255,214,140,${a})`); g.addColorStop(1, 'rgba(255,214,140,0)'); c.fillStyle = g; c.fillRect(x * w - R, y * h - R, R * 2, R * 2); }
+      if (k === 'rings') { c.globalCompositeOperation = 'lighter'; for (let j = 0; j < 3; j++) { const q = (T * .09 + j / 3) % 1; c.strokeStyle = `rgba(255,220,150,${.32 * (1 - q) * Math.min(1, q * 6)})`; c.lineWidth = w * .003; c.beginPath(); c.ellipse(x * w, y * h, q * w * .75, q * w * .26, 0, 0, Math.PI * 2); c.stroke(); } }
+      if (k === 'gloam') { c.globalCompositeOperation = 'source-over'; for (let j = 0; j < 6; j++) { const q = (T * .025 + j / 6) % 1, px = (hash(j + 11) + .04 * Math.sin(T * .3 + j)) * w, py = h * (1.05 - q * .7), R = w * (.12 + hash(j + 5) * .1), a = .3 * Math.sin(q * Math.PI); const g = c.createRadialGradient(px, py, 0, px, py, R); g.addColorStop(0, `rgba(36,8,58,${a})`); g.addColorStop(1, 'rgba(36,8,58,0)'); c.fillStyle = g; c.fillRect(px - R, py - R, R * 2, R * 2); } }
+      if (k === 'wells') { c.globalCompositeOperation = 'lighter'; for (let n = 0; n < 13; n++) { const px = (.12 + hash(n + 21) * .76) * w, py = (.15 + hash(n + 31) * .7) * h, a = .12 + .1 * Math.sin(T * 1.6 + n), R = w * (n ? .03 : .07); const g = c.createRadialGradient(px, py, 0, px, py, R); g.addColorStop(0, `rgba(255,222,140,${a})`); g.addColorStop(1, 'rgba(255,222,140,0)'); c.fillStyle = g; c.fillRect(px - R, py - R, R * 2, R * 2); } }
+      if (k === 'lamps') { c.globalCompositeOperation = 'lighter'; for (let n = 0; n < 7; n++) { const px = hash(n + 41) * w, py = (.15 + hash(n + 51) * .45) * h, a = .1 + .05 * Math.sin(T * (6 + n) + n) * Math.sin(T * 3.7 + n * 2), R = w * .05; const g = c.createRadialGradient(px, py, 0, px, py, R); g.addColorStop(0, `rgba(255,190,110,${a})`); g.addColorStop(1, 'rgba(255,190,110,0)'); c.fillStyle = g; c.fillRect(px - R, py - R, R * 2, R * 2); } }
+      if (k === 'sun') { c.globalCompositeOperation = 'lighter'; const q = (T * .03) % 1, bx = (q * 1.6 - .3) * w; const g = c.createLinearGradient(bx - w * .2, 0, bx + w * .2, h * .6); g.addColorStop(0, 'rgba(255,240,205,0)'); g.addColorStop(.5, 'rgba(255,240,205,.07)'); g.addColorStop(1, 'rgba(255,240,205,0)'); c.fillStyle = g; c.fillRect(0, 0, w, h); }
+      if (k === 'mist') { c.globalCompositeOperation = 'source-over'; for (let j = 0; j < 4; j++) { const px = ((T * .012 * (j % 2 ? 1 : -1) + hash(j + 61)) % 1 + 1) % 1 * w, py = h * (.6 + j * .1), R = w * .35; const g = c.createRadialGradient(px, py, 0, px, py, R); g.addColorStop(0, 'rgba(200,205,220,.1)'); g.addColorStop(1, 'rgba(200,205,220,0)'); c.fillStyle = g; c.fillRect(px - R, py - R * .4, R * 2, R * .8); } }
+    }
+    c.restore();
+  }
   function shot(p, e, a) { // one picture, cover-fitted, with the camera easing from its start to its end
-    const im = IMG['a6_' + p.split('.')[0]]; if (!im || a <= .003) return; const m = SH[p] || SH[p.split('.')[0]], q = 1 - Math.exp(-e / 9), k = q * q * (3 - 2 * q);
+    const base = p.split('.')[0], im = IMG[/^a\d_/.test(base) ? base : 'a6_' + base]; if (!im || a <= .003) return; const m = SH[p] || SH[base], q = 1 - Math.exp(-e / 9), k = q * q * (3 - 2 * q);
     const z = lerp(m[2], m[5], k), s = Math.max(W / im.width, H / im.height) * z, hw = W / 2 / s, hh = H / 2 / s, x = cl(lerp(m[0], m[3], k) * im.width, hw, im.width - hw), y = cl(lerp(m[1], m[4], k) * im.height, hh, im.height - hh), sh = Z.shake * Math.sin(T * 47) * 6;
-    c.setTransform(K, 0, 0, K, 0, 0); c.globalAlpha = a; c.translate(W / 2 + sh, H / 2); c.scale(s, s); c.translate(-x, -y); c.drawImage(im, 0, 0); c.setTransform(K, 0, 0, K, 0, 0); over();
+    c.setTransform(K, 0, 0, K, 0, 0); c.globalAlpha = a; c.translate(W / 2 + sh, H / 2); c.scale(s, s); c.translate(-x, -y); c.drawImage(im, 0, 0); vfx(base, im.width, im.height); c.setTransform(K, 0, 0, K, 0, 0); over();
   }
   function slides() {
     c.setTransform(K, 0, 0, K, 0, 0); c.fillStyle = '#05061a'; c.fillRect(0, 0, W, H);
@@ -252,6 +285,7 @@ const CUT = (() => {
     if (fx === 'last') { c.globalAlpha = ss(1.5, 7.5, fT); c.fillStyle = '#05061a'; c.fillRect(0, 0, W, H); over(); }
     shade(.28 * Z.dark, .32);
   }
+  function scene1s(f, p0) { G.dark = 0; G.shake = 0; if (f === 'tremble') { Z.shake = 1; low(); } if (f === 'birth' || f === 'arrive' || f === 'dark' && fT === 0 && i === 16) low(); if (f === 'bells' && heard()) bell(523, .08 * SET.vol / 70); music.play(p0 === 'city' ? 'dawn' : i >= 6 && i < 23 || f === 'drink' ? 'crypt' : 'theme'); }
   function scene6(s, p, f) {
     G.dark = f === 'gloam' ? 1 : 0; G.shake = 0; if (f === 'crack') { Z.shake = 1; low(); if (heard()) bell(784, .07 * SET.vol / 70); } if (f === 'bell') { rang = T; low(); if (heard()) bell(131, .16 * SET.vol / 70); } if (f === 'gloam') low();
     const b = p.split('.')[0]; music.play(['court', 'wine'].includes(b) && i < 33 ? 'court' : i >= 31 && i <= 40 ? 'crypt' : ['gates', 'lioren', 'letter'].includes(b) ? 'sorrow' : 'manor');
@@ -264,7 +298,7 @@ const CUT = (() => {
     for (const k in Z) { const sp = k === 'fly' ? .55 : act >= 3 && (Object.values(PAIR).includes(k) || k in P5) ? 2.8 : ['ardan', 'ori', 'vessa', 'lioren'].includes(k) ? .9 : k === 'mem' ? .4 : k === 'lit' ? .7 : k === 'shake' ? .8 : 2.6; Z[k] += cl(G[k] - Z[k], -sp * dt, sp * dt); }
     if (tick++ % 2 === 0) (place === 'chamber' || place === 'title') && IMG.ball && ball.turn(T * .16); // the sphere is redrawn every second frame
     const show = (p, e, a) => { c.setTransform(K, 0, 0, K, 0, 0); c.save(); c.globalAlpha = 1; PL[p](T, e); c.restore(); c.setTransform(K, 0, 0, K, 0, 0); over(); };
-    if (act === 6 && place !== 'title') slides(); else { show(was && pT < .45 ? was : place, was && pT < .45 ? wT : pT); } if (act === 6) { } else if (was && pT < 1.1) { c.globalAlpha = pT < .45 ? ss(0, .45, pT) : 1 - ss(.45, 1.1, pT); c.fillStyle = place === 'city' ? '#fff8e0' : '#070b2a'; c.fillRect(0, 0, W, H); over(); } else if (pT >= 1.1) was = null;
+    if (SLIDE[act] && place !== 'title') slides(); else { show(was && pT < .45 ? was : place, was && pT < .45 ? wT : pT); } if (SLIDE[act]) { } else if (was && pT < 1.1) { c.globalAlpha = pT < .45 ? ss(0, .45, pT) : 1 - ss(.45, 1.1, pT); c.fillStyle = place === 'city' ? '#fff8e0' : '#070b2a'; c.fillRect(0, 0, W, H); over(); } else if (pT >= 1.1) was = null;
     if (!window.STILL) requestAnimationFrame(n => frame(n, me));
   }
 
@@ -287,7 +321,7 @@ const CUT = (() => {
   /* dialogue */
   let i = -1, typed = 0, timer = 0, wait = 0, act = 1, auto = false, text = '', LINES = [], done = () => { };
   const DARK = ['rot', 'gloam', 'drink', 'dark'];
-  function scene() { const [s, , p, f = '', who] = LINES[i]; if (p !== place) { if (place === 'title' && p === 'chamber' || i === 0) place = p; else { was = place; wT = pT; place = p; pT = 0; } } if (f !== fx || !['vigil', 'gloam', 'thirteen', 'drink', 'dark', 'marks'].includes(f)) fT = 0; fx = f; if (act === 2) return scene2(s, p, f); if (act === 3) return scene3(s, p, f, who); if (act === 4) return scene4(s, p, f, who); if (act === 5) return scene5(s, p, f, who); if (act === 6) return scene6(s, p, f); G.ardan = i >= 1 ? 1 : 0; G.ori = G.fly = i >= 2 ? 1 : 0; if (s) { G.spA = s === 'A' ? 1 : 0; G.spO = s === 'O' ? 1 : 0; } else G.spO = 0, G.spA = i === 15 || i === 1 ? 1 : 0; G.dark = DARK.includes(f) ? 1 : 0; G.shake = 0; if (f === 'tremble') { Z.shake = 1; low(); } if (f === 'birth' || f === 'arrive') low(); music.play(p === 'city' ? 'dawn' : i >= 6 && i < 23 || f === 'drink' ? 'crypt' : 'theme'); }
+  function scene() { const [s, , p0, f = '', who] = LINES[i], p = shotAt(i); if (p !== place) { if (place === 'title' && p === 'chamber' || i === 0) place = p; else { was = place; wT = pT; place = p; pT = 0; } } if (f !== fx || !['vigil', 'gloam', 'thirteen', 'drink', 'dark', 'marks'].includes(f)) fT = 0; fx = f; if (act === 2) return scene2(s, p, f); if (act === 3) return scene3(s, p, f, who); if (act === 4) return scene4(s, p, f, who); if (act === 5) return scene5(s, p, f, who); if (act === 6) return scene6(s, p, f); if (SLIDE[act]) return scene1s(f, p0); G.ardan = i >= 1 ? 1 : 0; G.ori = G.fly = i >= 2 ? 1 : 0; if (s) { G.spA = s === 'A' ? 1 : 0; G.spO = s === 'O' ? 1 : 0; } else G.spO = 0, G.spA = i === 15 || i === 1 ? 1 : 0; G.dark = DARK.includes(f) ? 1 : 0; G.shake = 0; if (f === 'tremble') { Z.shake = 1; low(); } if (f === 'birth' || f === 'arrive') low(); music.play(p === 'city' ? 'dawn' : i >= 6 && i < 23 || f === 'drink' ? 'crypt' : 'theme'); }
   const PAIR = { V: 'vessa', L: 'lioren', B: 'brannoch', N: 'nadira', E: 'ezren', e: 'ezrenR', W: 'wren', C: 'corin', P: 'osric', v: 'vessaR', l: 'liorenL' }, SPK = { V: 'spV', L: 'spL', B: 'spB', N: 'spN', E: 'spE', W: 'spW', C: 'spC', P: 'spP' }; let lead4 = '';
   function scene4(s, p, f, who = '') {
     for (const k in PAIR) G[PAIR[k]] = +who.includes(k); for (const k in SPK) G[SPK[k]] = +(s === k && !!who); lead4 = PAIR[who[0]]; G.dark = f === 'dark' ? 1 : 0; G.shake = 0; G.lit = p === 'archive' && f !== 'black' ? 1 : 0; if (p === 'cell' && f === 'open' || f === 'last') low();
@@ -314,20 +348,20 @@ const CUT = (() => {
   function next() { if (i < 0) return; if (typed < text.length) return full(); i + 1 < LINES.length ? say(i + 1) : end(); }
   function end() { if (i < 0) return; clearInterval(timer); clearTimeout(wait); hush(); i = -1; run++; done(); }
   function log(on) { $('list').hidden = !on; if (on) { clearTimeout(wait); $('past').replaceChildren(...LINES.slice(0, i + 1).map(([s, x]) => { const p = document.createElement('p'); if (s) { const b = document.createElement('b'); b.textContent = NAMES[s][0]; p.append(b); } else p.style.fontStyle = 'italic'; p.append(x); return p; })); $('list').scrollTop = 1e6; $('shut').focus(); } else { $('talk').focus(); rest(); } }
-  addEventListener('keydown', e => { if (i < 0 || !root?.isConnected || act === 6) return; if (e.key === 'Escape' && !$('list').hidden) log(false); if (e.key === 'ArrowRight' && $('list').hidden) next(); });
+  addEventListener('keydown', e => { if (i < 0 || !root?.isConnected || SLIDE[act]) return; if (e.key === 'Escape' && !$('list').hidden) log(false); if (e.key === 'ArrowRight' && $('list').hidden) next(); });
   document.addEventListener('visibilitychange', () => { if (i < 0) return; document.hidden ? clearTimeout(wait) : rest(); }); // the browser pauses the sound itself
 
   const load = (n, ext = 'webp') => IMG['_' + n] ||= new Promise((ok, no) => { const im = new Image(); im.onload = () => { IMG[n] = im; ok(); }; im.onerror = () => { delete IMG['_' + n]; no(n); }; im.src = `art/god/${n}.${ext}`; });
   const globe = () => load('globe', 'jpg').then(() => { if (!IMG.ball) { ball.make(IMG.globe); IMG.ball = 1; } });
-  const names = { 1: ['chamber', 'sky', 'world', 'sylvarenne', 'ardan', 'orivane', 'halo', 'shards', 'bell0', 'bell1'], 2: ['study', 'map', 'heart', 'feast', 'ardan', 'vessa', 'lioren'], 3: ['hall', 'study', 'tower', 'bell3', 'lamp', 'vessa', 'lioren', 'brannoch', 'nadira', 'ezren'], 4: ['gardendawn', 'stairs', 'archive', 'hall', 'cell', 'eastroad', 'vessa', 'lioren', 'brannoch', 'nadira', 'ezren', 'wren', 'corin', 'osric'], 5: ['keepers', 'goldgate', 'guestroom', 'stables', 'lioren2', 'seravine', 'wren', 'nadira'], 6: SHOTS.map(n => 'a6_' + n) };
+  const names = { 1: SLIDE[1].map(n => n.split('.')[0]).filter((n, k, a) => a.indexOf(n) === k), 2: ['study', 'map', 'heart', 'feast', 'ardan', 'vessa', 'lioren'], 3: ['hall', 'study', 'tower', 'bell3', 'lamp', 'vessa', 'lioren', 'brannoch', 'nadira', 'ezren'], 4: ['gardendawn', 'stairs', 'archive', 'hall', 'cell', 'eastroad', 'vessa', 'lioren', 'brannoch', 'nadira', 'ezren', 'wren', 'corin', 'osric'], 5: ['keepers', 'goldgate', 'guestroom', 'stables', 'lioren2', 'seravine', 'wren', 'nadira'], 6: SHOTS.map(n => 'a6_' + n) };
   const all = (no, step) => { let got = 0; const L = [...names[no].map(n => load(n)), ...(no === 1 ? [globe()] : [])]; return Promise.all(L.map(p => p.then(() => step?.(++got / L.length)))).then(() => { for (const n of ['ardan', 'orivane', 'vessa', 'lioren', 'brannoch', 'nadira', 'ezren', 'wren', 'corin', 'osric', 'lioren2', 'seravine']) if (IMG[n]) IMG[n + 'D'] ||= tiny(IMG[n].width, IMG[n].height, (x, e) => { x.drawImage(IMG[n], 0, 0); x.globalCompositeOperation = 'source-atop'; x.fillStyle = 'rgba(14,16,62,.5)'; x.fillRect(0, 0, e.width, e.height); }); }); };
   function mount(el, p) { root = el; cv = document.createElement('canvas'); cv.className = 'scene'; cv.setAttribute('aria-hidden', 'true'); c = cv.getContext('2d'); size(); place = p; was = null; pT = 0; fx = ''; for (const k in Z) Z[k] = 0; Object.assign(G, Z); last = performance.now(); return ++run; }
   return {
     title(el) { const me = mount(el, 'title'); Promise.all([load('chamber'), globe()]).then(() => { if (me !== run || !el.isConnected) return; el.querySelector('.bg').after(cv); frame(performance.now(), me); all(1).catch(() => { }); }).catch(() => { }); },
     play(no, cb) {
       app.innerHTML = `<section class="screen csx"><p id="ld" role="status">Loading the scene</p><div id="bar" hidden><button id="log">Log</button><button id="auto" aria-pressed="true">Auto</button><button id="skip">Skip</button>${music.btn()}</div><button id="talk" hidden><span class="cwho" id="who"></span><span id="line" aria-live="polite"></span><i id="more"></i></button><div id="list" role="dialog" aria-label="Dialogue so far" hidden><button id="shut">Close</button><div id="past"></div></div></section>`;
-      act = no; LINES = SCENES[no]; done = cb; const V = VOICE[no]; tape = null; at = V?.at; auto = true; const me = mount(app.firstElementChild, no === 1 ? 'title' : LINES[0][2]);
-      const show6 = no === 6; if (show6) { $('log').remove(); $('auto').remove(); $('skip').remove(); $('talk').disabled = true; $('talk').classList.add('slide'); } else { $('talk').onclick = next; cv.onclick = next; $('skip').onclick = end; } if (!show6) $('log').onclick = () => log(true); $('shut').onclick = () => log(false);
+      act = no; LINES = SCENES[no]; done = cb; const V = VOICE[no]; tape = null; at = V?.at; auto = true; const me = mount(app.firstElementChild, Array.isArray(SLIDE[no]) ? SLIDE[no][0] : no === 1 ? 'title' : LINES[0][2]);
+      const show6 = !!SLIDE[no]; if (show6) { $('log').remove(); $('auto').remove(); $('skip').remove(); $('talk').disabled = true; $('talk').classList.add('slide'); } else { $('talk').onclick = next; cv.onclick = next; $('skip').onclick = end; } if (!show6) $('log').onclick = () => log(true); $('shut').onclick = () => log(false);
       if (!show6) $('auto').onclick = () => { auto = !auto; $('auto').setAttribute('aria-pressed', auto); rest(); };
       const sound = V ? Promise.race([loadVoice(V), new Promise(r => setTimeout(r, 15000, null))]).then(b => { tape = b; }) : 0;
       all(no, k => { if (me === run && $('ld')) $('ld').textContent = `Loading the scene ${Math.round(k * 100)}%`; }).then(() => { if (me === run && $('ld') && V) $('ld').textContent = 'Loading the voices'; return sound; }).then(() => { if (me !== run || !root.isConnected) return; $('ld').remove(); root.prepend(cv); $('talk').hidden = $('bar').hidden = false; ring2(me); frame(performance.now(), me); say(0); $('talk').focus({ preventScroll: true }); }, () => { if (me !== run) return; $('ld').innerHTML = 'A picture did not load. Check your connection. <button id="rl">Try again</button> <button id="lv">Main menu</button>'; $('rl').onclick = () => this.play(no, cb); $('lv').onclick = home; });
