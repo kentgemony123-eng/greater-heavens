@@ -161,9 +161,11 @@ const quad = a => `<div class="quad">${a.map(([i, v, t]) => `<div>${gi(i)}<b>${v
 const big = t => { const s = String(t); return `<h2 class="big-name" style="--n:${Math.max(6, s.length)}">${esc(s)}</h2>`; };
 const ff = id => `<div class="ff" data-c="${id}">${artChar(id)}</div>`;
 const PAGEBG = { home: 'sylvarenne', story: 'chamber', battle: 'palace', draw: 'chamber', profile: 'palace', characters: 'starwell', inventory: 'chapel', shop: 'palace', mail: 'sky', friends: 'sky', settings: 'sky' };
+const FREE_WRITS = ['236169846']; // accounts with unlimited Faded Writs
+const topUp = () => { if (S && U?.id && FREE_WRITS.includes(String(U.id))) S.writ = Math.max(S.writ || 0, 9999); };
 function hub(page) {
   if (page !== 'characters') armory = 0;
-  music.play(['characters', 'inventory', 'shop'].includes(page) ? 'manor' : page === 'battle' ? 'road' : 'theme'); B = null; S = heir(); if (!S) { S = P.save = fresh(''); persist(); } const s = S, h = s.party[0];
+  music.play(['characters', 'inventory', 'shop'].includes(page) ? 'manor' : page === 'battle' ? 'road' : 'theme'); B = null; S = heir(); if (!S) { S = P.save = fresh(''); persist(); } topUp(); const s = S, h = s.party[0];
   const V = {
     home: () => `${homeBan(s)}<div class="start"><h1><img src="${ART.ui_logo}" alt="Greater Heavens"><i class="shine" style="--l:url('${new URL(ART.ui_logo, document.baseURI)}')"></i></h1><h2>Act ${s ? actNow(s) : 1}: ${ACTS[s ? actNow(s) : 1].t}</h2><p>${goalOf(s)}</p>${s ? accBar(s) : ''}${homeGrid(s)}</div>`,
     story: () => storyPage(s), battle: () => battlePage(s), draw: () => drawPage(s), characters: buildTab, inventory: bagTab,

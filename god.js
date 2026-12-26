@@ -114,7 +114,7 @@ function reveal(sc, o, i, n) { // one result, Genshin style: a burst of its colo
   });
 }
 async function draws(n, ban) {
-  if (S.writ < n) return; S.writ -= n; const out = Array.from({ length: n }, () => (ban ? pullB : pull1)(S)).sort((a, b) => (b.k === 'char') - (a.k === 'char') || b.star - a.star), top = Math.max(...out.map(o => o.star)); save(); cloud(1);
+  topUp(); if (S.writ < n) return; S.writ -= n; const out = Array.from({ length: n }, () => (ban ? pullB : pull1)(S)).sort((a, b) => (b.k === 'char') - (a.k === 'char') || b.star - a.star), top = Math.max(...out.map(o => o.star)); save(); cloud(1);
   const col = RCOL[top], sc = document.createElement('div'); sc.className = 'pull'; sc.innerHTML = `${artBg('sky')}<button class="plain" id="psk">Skip</button>`; app.append(sc); let skip = 0;
   $('#psk', sc).onclick = () => { skip = 1; sc._next?.(); show(); };
   const show = () => { if (!sc.isConnected || sc.dataset.on) return; sc.dataset.on = 1; sc.querySelectorAll('.wr').forEach(e => e.remove());
