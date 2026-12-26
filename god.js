@@ -100,6 +100,8 @@ function odds(w) {
 }
 const RCOL = { 5: '#ffcf6a', 4: '#b98cff', 3: '#7fc4ff', 2: '#9fb8e8' };
 const wishArt = o => o.k === 'char' ? artChar(o.id) : artIcon(o.id);
+const WPATH = 'M0 36C0 24 8 20 15 18C26 15 36 12 42 5Q46 1 50 1Q54 1 58 5C64 12 74 15 85 18C92 20 100 24 100 36L100 294C100 306 92 310 85 312C74 315 64 318 58 325Q54 329 50 329Q46 329 42 325C36 318 26 315 15 312C8 310 0 306 0 294Z';
+const wcard = (o, i) => { const el = wishEl(o); return `<div class="wc s${o.star} ${o.k}" style="--i:${i};--c:${RCOL[o.star]}" title="${esc(o.n)}: ${esc(o.t)}" aria-label="${o.star} stars, ${esc(o.n)}, ${esc(o.t)}"><div class="wcg"><div class="wcm"><div class="wcp"></div><span class="wtop">✦<b>✦</b>✦</span><div class="wca ${o.k === 'char' && FLIP.includes(o.id) && o.id !== 'ardan' ? 'flip' : ''}">${wishArt(o)}</div><span class="wemb">${el ? gly(el) : '✧'}</span><span class="wst">${'★'.repeat(o.star)}</span></div><svg class="wcb" viewBox="0 0 100 330" preserveAspectRatio="none" aria-hidden="true"><path d="${WPATH}"/><path class="in" d="${WPATH}" transform="translate(5 9) scale(.9 .945)"/></svg></div>${o.new ? '<span class="wnew">New</span>' : ''}${o.star >= 4 ? '<i class="wsp"></i><i class="wsp b"></i>' : ''}</div>`; };
 const wishEl = o => o.k === 'char' && KIT[o.id] ? KIT[o.id].el : null;
 function reveal(sc, o, i, n) { // one result, Genshin style: a burst of its colour, the art slides in, the stars land one by one
   return new Promise(ok => {
@@ -118,7 +120,7 @@ async function draws(n, ban) {
   const col = RCOL[top], sc = document.createElement('div'); sc.className = 'pull'; sc.innerHTML = `${artBg('sky')}<button class="plain" id="psk">Skip</button>`; app.append(sc); let skip = 0;
   $('#psk', sc).onclick = () => { skip = 1; sc._next?.(); show(); };
   const show = () => { if (!sc.isConnected || sc.dataset.on) return; sc.dataset.on = 1; sc.querySelectorAll('.wr').forEach(e => e.remove());
-    sc.innerHTML = `${artBg('sky')}<div class="wsum n${n}">${out.map((o, i) => `<div class="wc s${o.star} ${o.k}" style="--i:${i};--c:${RCOL[o.star]}"><div class="wca ${o.k === 'char' && FLIP.includes(o.id) && o.id !== 'ardan' ? 'flip' : ''}">${wishArt(o)}</div>${wishEl(o) ? `<span class="wel">${gly(wishEl(o))}</span>` : ''}${o.new ? '<span class="wnew">New</span>' : ''}<div class="wcn"><span class="wst">${'★'.repeat(o.star)}</span><b>${esc(o.n)}</b><small>${esc(o.t)}</small></div></div>`).join('')}</div><div class="row"><button class="main" id="pok">Continue</button>${S.writ >= n ? `<button id="pag">Draw ${n} again</button>` : ''}</div>`;
+    sc.innerHTML = `${artBg('sky')}<div class="wdim"></div><div class="wsum n${n}">${out.map((o, i) => wcard(o, i)).join('')}</div><div class="row"><button class="main" id="pok">Continue</button>${S.writ >= n ? `<button id="pag">Draw ${n} again</button>` : ''}</div>`;
     snd(top >= 4 ? 'ult' : 'heal'); $('#pok', sc).onclick = () => hub('draw'); if ($('#pag', sc)) $('#pag', sc).onclick = () => { sc.remove(); draws(n, ban); }; $('#pok', sc).focus({ preventScroll: true }); };
   if (calm) return show(); snd('stars'); const X = innerWidth, Y = innerHeight;
   // the meteors: one in the colour of the best result, and for ten draws a few smaller ones beside it
