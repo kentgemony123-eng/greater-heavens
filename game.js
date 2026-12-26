@@ -162,6 +162,7 @@ const big = t => { const s = String(t); return `<h2 class="big-name" style="--n:
 const ff = id => `<div class="ff" data-c="${id}">${artChar(id)}</div>`;
 const PAGEBG = { home: 'sylvarenne', story: 'chamber', battle: 'palace', draw: 'chamber', profile: 'palace', characters: 'starwell', inventory: 'chapel', shop: 'palace', mail: 'sky', friends: 'sky', settings: 'sky' };
 function hub(page) {
+  if (page !== 'characters') armory = 0;
   music.play(['characters', 'inventory', 'shop'].includes(page) ? 'manor' : page === 'battle' ? 'road' : 'theme'); B = null; S = heir(); if (!S) { S = P.save = fresh(''); persist(); } const s = S, h = s.party[0];
   const V = {
     home: () => `${homeBan(s)}<div class="start"><h1><img src="${ART.ui_logo}" alt="Greater Heavens"><i class="shine" style="--l:url('${new URL(ART.ui_logo, document.baseURI)}')"></i></h1><h2>Act ${s ? actNow(s) : 1}: ${ACTS[s ? actNow(s) : 1].t}</h2><p>${goalOf(s)}</p>${s ? accBar(s) : ''}${homeGrid(s)}</div>`,
@@ -219,7 +220,7 @@ function win() {
 function wire(again) {
   const on = (s, f) => app.querySelectorAll(`[${s}]`).forEach(b => b.onclick = () => { const k = () => [...app.querySelectorAll('[data-keep]')], y = k().map(e => e.scrollTop); f(b); save(); again(); k().forEach((e, i) => e.scrollTop = y[i] || 0); });
   on('data-see', b => { seen = b.dataset.see; snd('click'); });
-  on('data-who', b => { picked = b.dataset.who; }); on('data-lv', b => { const h = b.dataset.lv; S.light -= levelCost(level(h)); S.lv[h] = level(h) + 1; snd('heal'); toast(TAL.includes(S.lv[h]) ? `Level ${S.lv[h]}. A talent is ready to choose` : `${first(h)} is now level ${S.lv[h]}`); });
+  on('data-who', b => { picked = b.dataset.who; }); on('data-card', b => { picked = b.dataset.card; armory = 1; slot5 = 'weapon'; snd('click'); }); on('data-grid', () => { armory = 0; snd('click'); }); on('data-lv', b => { const h = b.dataset.lv; S.light -= levelCost(level(h)); S.lv[h] = level(h) + 1; snd('heal'); toast(TAL.includes(S.lv[h]) ? `Level ${S.lv[h]}. A talent is ready to choose` : `${first(h)} is now level ${S.lv[h]}`); });
   on('data-tal', b => { const h = owned(picked) ? picked : S.party[0]; (S.tal[h] ||= {})[b.dataset.tal] = +b.dataset.j; snd('shield'); }); on('data-forge', b => { const w = b.dataset.forge, c = forgeCost(S.wlv[w] || 0); S.gold -= c.gold; S.iron -= c.iron; S.wlv[w] = (S.wlv[w] || 0) + 1; snd('steel'); toast(`${EQ[w].n} +${S.wlv[w]}`); });
   on('data-buy', b => { const k = b.dataset.buy; S.gold -= EQ[k].g; find(k); const t = slotOf(k), h = S.own.find(r => canUse(k, r) && (t === 'weapon' ? !S.equip[r] : !S.worn[r]?.[t])); if (h) wear(k, h); snd('steel'); toast(h ? `${EQ[k].n} bought. ${first(h)} ${t === 'weapon' ? 'is using' : 'is wearing'} it` : `${EQ[k].n} bought. Equip it on the Characters page`); });
   on('data-eq', b => { wear(b.dataset.eq, b.dataset.h); snd('steel'); }); on('data-off5', b => { S.worn[b.dataset.off5][slot5] = null; }); on('data-slot5', b => { slot5 = b.dataset.slot5; snd('click'); }); on('data-it', b => { S.gold -= ITEMS[b.dataset.it].g; S.items[b.dataset.it]++; });

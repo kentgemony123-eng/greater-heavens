@@ -79,14 +79,22 @@ const wText = (x, l = S.wlv[x] || 0) => Object.keys(EQ[x].s).map(k => STATN[k](g
 const grows = x => Object.keys(EQ[x].s).some(k => grown(x, k, 5) > grown(x, k, 0));
 const kindOf = x => GEAR[x] ? `${WEAR[GEAR[x].t]}, for any class` : `${CLASSES[WEAPONS[x].c].n} weapon`;
 const forgeBtn = x => { const l = S.wlv[x] || 0, c = forgeCost(l); return !grows(x) ? '' : l < 5 ? `<button data-forge="${x}" ${S.gold >= c.gold && S.iron >= c.iron ? '' : 'disabled'}>Strengthen<small>${c.gold} Gilt Crowns, ${c.iron} Star Iron</small></button>` : '<b>Fully strengthened</b>'; };
-let picked = null, slot5 = 'weapon', seen = null; // who and what the pages are showing
+let picked = null, slot5 = 'weapon', seen = null, armory = 0; // who and what the pages are showing
 const badge = h => { const c = CLASSES[CLASS[h]]; return `<span class="cls">${gi(c.i)}${c.n}</span>`; };
+const RTIER = { 3: 'Bronze', 4: 'Violet', 5: 'Gold' };
+function rosterTab() {
+  const list = [...S.own].sort((a, b) => (CHARS[b].star || 3) - (CHARS[a].star || 3) || level(b) - level(a));
+  const card = r => { const C = CHARS[r], t = C.star || 3, el = KIT[r]?.el; return `<button class="rc t${t}" data-card="${r}" aria-label="${esc(C.n)}, ${t} star, level ${level(r)}"><span class="rcf"><span class="rca">${artChar(r)}</span><span class="rcs"></span>${el ? `<span class="rce">${gly(el)}</span>` : ''}${S.party.includes(r) ? '<span class="rcp">In party</span>' : ''}<span class="rcn"><span class="rst">${'★'.repeat(t)}</span><b>${esc(first(r))}</b><small>Level ${level(r)} · ${esc(C.role)}</small></span></span></button>`; };
+  const tiers = [5, 4, 3].map(t => [t, list.filter(r => (CHARS[r].star || 3) === t)]).filter(x => x[1].length);
+  return `<div class="roster"><div class="rhead"><h2 class="lh2">Your characters</h2>${purse()}</div>${tiers.map(([t, l]) => `<section class="rtier"><h3 class="t${t}"><span>${'★'.repeat(t)}</span> ${RTIER[t]} tier <small>${l.length}</small></h3><div class="rgrid">${l.map(card).join('')}</div></section>`).join('')}<p class="dim rnote">Tap a character to open their armory.</p></div>`;
+}
 function buildTab() {
+  if (!armory) return rosterTab();
   const h = S.own.includes(picked) ? picked : S.party[0], l = level(h), cap = CAP[S.act], cost = levelCost(l), inP = S.party.includes(h), K = kit(h), C = CLASSES[CLASS[h]], cur = K[slot5], e = S.echo[h] || 0;
   const who = r => `<button data-who="${r}" aria-pressed="${r === h}">${dia(artChar(r, FACE))}<span><b>${esc(first(r))}</b>Level ${level(r)}${S.party.includes(r) ? '<br>In party' : ''}</span></button>`;
   const name = e => `${EQ[e[0]].n}${e[1] ? ` +${e[1]}` : ''}`, row = (x, btn, lv) => `<div class="wp"><span class="slot">${artIcon(x)}</span><div><b>${EQ[x].n}${lv ?? S.wlv[x] ? ` +${lv ?? S.wlv[x]}` : ''}</b><p class="dim">${wText(x, lv)}</p></div>${btn}</div>`;
   const others = (slot5 === 'weapon' ? S.weapons.filter(x => canUse(x, h)) : S.gear.filter(x => GEAR[x].t === slot5)).filter(x => x !== cur?.[0]);
-  return `<div class="tri chars"><div class="l" data-keep><p class="lh">Your characters</p>${S.own.map(who).join('')}</div>
+  return `<div class="tri chars"><div class="l" data-keep><button class="rback" data-grid="1">‹ All characters</button><p class="lh">Your characters</p>${S.own.map(who).join('')}</div>
 <div class="c">${RING()}${ANIM[h] && SPEED ? `<canvas class="port" width="666" height="1000" data-anim="${ANIM[h]}" role="img" aria-label="${esc(CHARS[h].n)}"></canvas>` : artChar(h)}<div class="plate">${big(first(h))}<p class="goldt">${CHARS[h].star ? `<span class="stars">${'★'.repeat(CHARS[h].star)}</span> ` : ''}${CHARS[h].role}</p></div></div>
 <div class="r" data-keep>${purse()}<div class="lvl"><div><b class="lv">Level ${l}</b><span class="dim">Highest for now: ${cap}</span></div>${l < cap ? `<button class="main" data-lv="${h}" ${S.light >= cost ? '' : 'disabled'}>Level up<small>${cost} Hourlight</small></button>` : '<span class="goldt">Raise your account level to go higher</span>'}</div>
 <p class="clsl">${badge(h)} ${C.t}</p>${CHARS[h].star ? `<p class="note">${CHARS[h].bio} <b>Echo ${e} of ${DRAW.echo}</b>${e ? `: +${e} damage, +${e * 4} health` : ': draw this character again to make them stronger'}.</p>` : ''}
