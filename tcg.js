@@ -83,7 +83,7 @@ function unitHtml(u, i, foe) {
   const on = foe ? i === B.fa : i === B.act, m = foe && u.hp > 0 && on ? foeMove(u) : null, el = !foe && KIT[u.id].el;
   const st = [u.sh && `<b class="s sh" title="Shield">${u.sh}</b>`, u.str && `<b class="s str" title="Strength">+${u.str}</b>`, u.burn && `<b class="s bu" title="Burning">${u.burn}</b>`, u.mark && '<b class="s mk" title="Exposed: takes +1 from the next hit">!</b>', u.weak && '<b class="s wk" title="Weak: deals 1 less on its next hit">−1</b>', u.hush && '<b class="s hu" title="Hushed: cannot use skills this round">×</b>'].filter(Boolean).join('');
   return `<div class="tc ${foe ? 'tcf' : 'tch'} ${on ? 'on' : ''} ${u.hp > 0 ? '' : 'down'}" data-${foe ? 'foe' : 'hero'}="${i}" style="--ec:${el ? ELS[el][1] : '#b48cff'}">
-    ${m ? `<div class="intent" title="What it will do next">${foeDmg(u, m) ? `<b>${foeDmg(u, m)}${m.h ? `×${m.h}` : ''}</b>` : ''}${m.n}${m.all ? ', all' : ''}</div>` : ''}
+    ${m ? `<div class="intent" title="What it will do next"><small>Next</small>${foeDmg(u, m) ? `<b>${foeDmg(u, m)}${m.h ? `×${m.h}` : ''}</b>` : ''}${m.n}${m.all ? ' (all)' : ''}</div>` : ''}
     <div class="aura">${foe && u.gloam ? '<i class="gl" title="Gloam: the first Star hit this round breaks it"></i>' : ''}${u.aura ? gly(u.aura, 'au') : ''}</div>
     <div class="frame"><div class="pic ${foe && FLIP.includes(meta(u)) ? 'flip' : ''}">${foe ? artChar(meta(u)) : artChar(u.id, FACE)}</div><div class="nm">${esc(foe ? foeName(u) : first(u.id))}</div></div>
     <div class="hp"><span>${Math.max(0, u.hp)}</span></div>${foe ? '' : `<div class="elb">${gly(el)}</div><div class="en">${Array.from({ length: KIT[u.id].en }, (_, k) => `<i class="${k < u.e ? 'f' : ''}"></i>`).join('')}</div>`}
@@ -93,14 +93,14 @@ const SKI = { a: '<path d="M4 20L16 8l2-5 3 3-5 2L4 20z"/><path d="M5 13l6 6" st
 function draw() {
   const bt = $('.bt'); if (!bt || !B) return; const F = FIGHTS[B.id], h = front(), sc = $('.hand')?.scrollLeft || 0, rolling = B.phase === 'roll', K = KIT[h.id];
   const summons = [B.lamp && `<div class="sum" title="Lamp: 1 Flame damage at the end of each round">${gly('flame')}<b>${B.lamp}</b></div>`, B.seed && `<div class="sum" title="Seed: heals your front hero 1 at the end of each round">${gly('leaf')}<b>${B.seed}</b></div>`, B.might && `<div class="sum" title="Might: +1 damage on the next attack">${gly('star')}<b>+1</b></div>`].filter(Boolean).join('');
-  bt.innerHTML = `<div class="head"><h3>${F.n}</h3><div class="row">${music.btn()}<button class="plain" id="how">How to play</button><button class="plain" id="quit">Menu</button></div></div>
+  bt.innerHTML = `<div class="head"><h3>${F.n}</h3><div class="row">${music.btn()}<button class="plain" id="guide">Guide</button><button class="plain" id="how">Rules</button><button class="plain" id="quit">Menu</button></div></div>
   <div class="mat"><div class="side l"><div class="medal"><small>Round</small><b>${B.turn}</b></div><button class="endr" id="endt" ${B.busy || rolling ? 'disabled' : ''} title="End the round. The enemy then uses its remaining moves.">End round</button><div class="foem" title="Enemy moves left this round"><b>${B.acts}</b><small>enemy moves</small></div><div class="pile" title="Cards left to draw"><b>${B.draw.length}</b></div></div>
-    <div class="field"><div class="row3 foes">${B.foes.map((f, i) => unitHtml(f, i, 1)).join('')}</div><div class="line"><span>${summons}</span></div><div class="row3 heroes">${B.heroes.map((u, i) => unitHtml(u, i, 0)).join('')}</div></div>
+    <div class="field"><div class="row3 foes">${B.foes.map((f, i) => unitHtml(f, i, 1)).join('')}</div><div class="line"><span>${summons}<em class="say">${rolling ? '' : B.busy ? 'The enemy is acting…' : B.dice.length ? `Your move: ${B.dice.length} dice left` : 'Out of dice: press End round'}</em></span></div><div class="row3 heroes">${B.heroes.map((u, i) => unitHtml(u, i, 0)).join('')}</div></div>
     <div class="side r"><div class="dcol" aria-label="Your dice">${B.dice.map(f => `<i class="dd" style="--c:${ELS[f][1]}">${gly(f)}</i>`).join('')}</div><b class="dn">${B.dice.length}</b></div></div>
   <div class="dock"><div class="hand" aria-label="Your cards">${B.hand.map((c, i) => tcard(c, i, B.hand.length)).join('')}</div>
     <div class="items">${Object.keys(ITEMS).map(k => `<button data-item="${k}" title="${ITEMS[k].n}: ${itemText[k]}" aria-label="${ITEMS[k].n}: ${itemText[k]}" ${S.items[k] && !B.busy && !rolling ? '' : 'disabled'}>${artIcon(k)}<b>${S.items[k]}</b></button>`).join('')}</div>
-    <div class="skills">${['a', 's', 'q'].map(k => { const s = K[k], c = COST[k](h.id), ok = !rolling && !B.busy && h.hp > 0 && canPay(c) && !(k !== 'a' && h.hush) && (k !== 'q' || h.e >= K.en); return `<div class="skw"><button class="sk ${k} ${k === 'q' && h.e >= K.en ? 'full' : ''}" data-sk="${k}" ${ok ? '' : 'disabled'} style="--ec:${ELS[K.el][1]}" aria-label="${s.n}: ${skillText(h.id, k)}"><svg viewBox="0 0 24 24" fill="currentColor">${SKI[k]}</svg>${k === 'q' ? `<i class="ring" style="--p:${h.e / K.en}"></i>` : ''}</button>${costHtml(c)}<div class="tip2"><b>${s.n}</b><small>${({ a: 'Attack', s: 'Elemental skill', q: `Burst, ${K.en} energy` })[k]}</small>${skillText(h.id, k)}</div></div>`; }).join('')}</div></div>
-  ${B.turn === 1 && F.tip && !rolling ? `<div class="tip">${F.tip}</div>` : ''}
+    <div class="skills">${['a', 's', 'q'].map(k => { const s = K[k], c = COST[k](h.id), ok = !rolling && !B.busy && h.hp > 0 && canPay(c) && !(k !== 'a' && h.hush) && (k !== 'q' || h.e >= K.en); return `<div class="skw"><button class="sk ${k} ${k === 'q' && h.e >= K.en ? 'full' : ''}" data-sk="${k}" ${ok ? '' : 'disabled'} style="--ec:${ELS[K.el][1]}" aria-label="${s.n}: ${skillText(h.id, k)}"><svg viewBox="0 0 24 24" fill="currentColor">${SKI[k]}</svg>${k === 'q' ? `<i class="ring" style="--p:${h.e / K.en}"></i>` : ''}</button><span class="skn">${({ a: 'Attack', s: 'Skill', q: 'Burst' })[k]}</span>${costHtml(c)}<div class="tip2"><b>${s.n}</b><small>${({ a: 'Attack', s: 'Elemental skill', q: `Burst, ${K.en} energy` })[k]}</small>${skillText(h.id, k)}</div></div>`; }).join('')}</div></div>
+
   ${rolling ? `<div class="rollp ${B.rolled ? '' : 'in'}"><h4>Round ${B.turn}</h4><p>Tap the dice you want to roll again. You can do this once.</p><div class="rdice">${B.dice.map((f, i) => `<button class="rd ${B.keep.includes(i) ? 'pick' : ''}" data-die="${i}" style="--c:${ELS[f][1]}" aria-label="${ELS[f][0]} die">${gly(f)}</button>`).join('')}</div><div class="row"><button id="rer" ${B.keep.length ? '' : 'disabled'}>Roll ${B.keep.length || ''} again</button><button class="main" id="keep">Keep these</button></div></div>` : ''}`;
   const hand = $('.hand'); hand.scrollLeft = sc; B.hand.forEach(c => c.dealt = 1); B.rolled = rolling;
   hand.querySelectorAll('[data-c]').forEach(b => b.onclick = () => playCard(+b.dataset.c));
@@ -109,7 +109,7 @@ function draw() {
   bt.querySelectorAll('[data-item]').forEach(b => b.onclick = () => useItem(b.dataset.item));
   bt.querySelectorAll('[data-die]').forEach(b => b.onclick = () => { if (B.phase !== 'roll') return; const i = +b.dataset.die; B.keep = B.keep.includes(i) ? B.keep.filter(x => x !== i) : [...B.keep, i]; snd('click'); draw(); });
   $('#rer') && ($('#rer').onclick = () => reroll()); $('#keep') && ($('#keep').onclick = () => keepDice());
-  $('#endt').onclick = endRound; $('#quit').onclick = B.back; $('#how').onclick = () => modal(HOW);
+  $('#endt').onclick = endRound; $('#quit').onclick = B.back; $('#how').onclick = () => modal(HOW); $('#guide').onclick = () => guide(0);
 }
 const itemText = { elixir: 'Heal every hero 2.', starwater: 'Gain 2 Omni dice.', phial: '1 Flame damage to every enemy.' };
 function tcard(c, i, n) {
@@ -219,7 +219,30 @@ function round() {
   if (!SPEED) { B.phase = 'act'; return; } draw();
 }
 function reroll() { if (B.phase !== 'roll') return; B.keep.forEach(i => B.dice[i] = pick(DFACE)); snd('click'); keepDice(); }
-function keepDice() { if (B.phase !== 'roll') return; B.keep = []; B.phase = 'act'; B.dice.sort((a, b) => DFACE.indexOf(a) - DFACE.indexOf(b)); draw(); }
+function keepDice() { if (B.phase !== 'roll') return; B.keep = []; B.phase = 'act'; B.dice.sort((a, b) => DFACE.indexOf(a) - DFACE.indexOf(b)); draw(); guideFirst(); }
 function sortDice() { B.dice.sort((a, b) => DFACE.indexOf(a) - DFACE.indexOf(b)); }
 
 const HOW = `<h2>How to play</h2>${[['Your heroes', 'Only the hero at the front fights. Switching to another hero costs 1 die and uses your action.'], ['Dice', 'You roll 8 dice each round and may roll some of them again once. An attack costs 1 die of the hero\'s element and 2 of any kind. A skill costs 3 of the hero\'s element. Omni dice count as any element.'], ['Burst', 'Attacks and skills give energy. When the energy is full, the burst costs 3 dice and is the hero\'s strongest move.'], ['Taking turns', 'After each attack, skill or switch, the enemy at the front acts once. Cards and items are quick and do not give the enemy a turn. When you end the round, the enemy uses the actions it has left.'], ['Reactions', 'A new element on an enemy that already carries a different one reacts. Flame and Leaf: Blaze, +2 and burning. Flame and Star: Radiance, +2. Leaf and Star: Bloom, +1 and a healing Seed. Stone with anything: Crystal, +1 and a shield.'], ['The Gloam', 'Every enemy carries the Gloam at the start of each round. The first Star hit breaks it for +2 damage and removes its shield.'], ['End of the round', 'Lamps and burning deal their damage, Seeds heal, and you draw 2 cards.']].map(h => `<p><b>${h[0]}.</b> ${h[1]}</p>`).join('')}<button class="main" data-x>Back to the battle</button>`;
+
+/* a step-by-step guide over the board, shown the first time a player fights, and again from the Guide button */
+const GUIDE = [
+  ['.foes', 'The enemies', 'Bring every enemy to 0 to win. The number on the red drop is its health.'],
+  ['.tcf.on .intent', 'What the enemy will do', 'The enemy at the front shows its next move and how much damage it will deal.'],
+  ['.heroes', 'Your team', 'Only the hero standing forward, with the glow, can act. Tap Switch on another hero to bring them forward. That costs 1 die.'],
+  ['.side.r', 'Your dice', 'You get 8 dice every round, and every action costs dice. A die\'s colour is its element. White Omni dice count as any colour.'],
+  ['.skills', 'Your moves', 'Attack: 1 die of your hero\'s colour and 2 of any kind. Skill: 3 of your hero\'s colour, and it hits harder. Burst: the strongest move, ready when the gold diamonds on your hero\'s card are full.'],
+  ['.tcgb .hand', 'Your cards', 'Tap a card to play it. Cards cost dice too, but the enemy does not get a turn after a card.'],
+  ['.endr', 'Taking turns', 'After each attack, skill or switch, the enemy at the front acts once. When your dice run out, press End round. The enemy finishes its moves, and you roll 8 new dice.'],
+  [null, 'One more thing', 'Elements combine. Star breaks the purple Gloam on an enemy for 2 extra damage, and Flame on Leaf makes a Blaze. Now try an Attack!']
+];
+function guide(n) {
+  $('#tut')?.remove(); if (n >= GUIDE.length || !B) { try { localStorage.gh_tut = 1; } catch { } return; }
+  const [sel, t, d] = GUIDE[n], el = sel && $(sel), r = el?.getBoundingClientRect(), g = document.createElement('div'); g.id = 'tut';
+  const box = `<div class="tbox"><small>${n + 1} of ${GUIDE.length}</small><b>${t}</b><p>${d}</p><div class="row"><button class="plain" data-sk2>Skip</button><button class="main" data-nx>${n === GUIDE.length - 1 ? 'Start' : 'Next'}</button></div></div>`;
+  g.innerHTML = (r ? `<div class="hole" style="left:${r.left - 8}px;top:${r.top - 8}px;width:${r.width + 16}px;height:${r.height + 16}px"></div>` : '<div class="dim"></div>') + box; document.body.append(g);
+  const b = g.querySelector('.tbox'), bw = Math.min(340, innerWidth - 24), bh = b.offsetHeight;
+  let x = r ? r.left + r.width / 2 - bw / 2 : innerWidth / 2 - bw / 2, y = r ? (r.bottom + 16 + bh < innerHeight ? r.bottom + 16 : r.top - 16 - bh) : innerHeight / 2 - bh / 2;
+  b.style.cssText = `width:${bw}px;left:${Math.max(12, Math.min(innerWidth - bw - 12, x))}px;top:${Math.max(12, y)}px`;
+  g.querySelector('[data-nx]').onclick = () => guide(n + 1); g.querySelector('[data-sk2]').onclick = () => guide(GUIDE.length); g.querySelector('[data-nx]').focus();
+}
+function guideFirst() { let seen = 0; try { seen = +localStorage.gh_tut; } catch { } if (!seen && SPEED && B?.turn === 1) setTimeout(() => B && B.phase === 'act' && guide(0), 450); }
