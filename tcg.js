@@ -99,7 +99,7 @@ function draw() {
     <div class="side r"><div class="dcol" aria-label="Your dice">${B.dice.map(f => `<i class="dd" style="--c:${ELS[f][1]}">${gly(f)}</i>`).join('')}</div><b class="dn">${B.dice.length}</b></div></div>
   <div class="dock"><div class="hand" aria-label="Your cards">${B.hand.map((c, i) => tcard(c, i, B.hand.length)).join('')}</div>
     <div class="items">${Object.keys(ITEMS).map(k => `<button data-item="${k}" title="${ITEMS[k].n}: ${itemText[k]}" aria-label="${ITEMS[k].n}: ${itemText[k]}" ${S.items[k] && !B.busy && !rolling ? '' : 'disabled'}>${artIcon(k)}<b>${S.items[k]}</b></button>`).join('')}</div>
-    <div class="skills">${['a', 's', 'q'].map(k => { const s = K[k], c = COST[k](h.id), ok = !rolling && !B.busy && h.hp > 0 && canPay(c) && !(k !== 'a' && h.hush) && (k !== 'q' || h.e >= K.en); return `<div class="skw"><button class="sk ${k} ${k === 'q' && h.e >= K.en ? 'full' : ''}" data-sk="${k}" ${ok ? '' : 'disabled'} style="--ec:${ELS[K.el][1]}" aria-label="${s.n}: ${skillText(h.id, k)}"><svg viewBox="0 0 24 24" fill="currentColor">${SKI[k]}</svg>${k === 'q' ? `<i class="ring" style="--p:${h.e / K.en}"></i>` : ''}</button><span class="skn">${({ a: 'Attack', s: 'Skill', q: 'Burst' })[k]}</span>${costHtml(c)}<div class="tip2"><b>${s.n}</b><small>${({ a: 'Attack', s: 'Elemental skill', q: `Burst, ${K.en} energy` })[k]}</small>${skillText(h.id, k)}</div></div>`; }).join('')}</div></div>
+    <div class="skills">${['a', 's', 'q'].map(k => { const s = K[k], c = COST[k](h.id), ok = !rolling && !B.busy && h.hp > 0 && canPay(c) && !(k !== 'a' && h.hush) && (k !== 'q' || h.e >= K.en); return `<div class="skw"><button class="sk ${k} ${k === 'q' && h.e >= K.en ? 'full' : ''}" data-sk="${k}" ${ok ? '' : 'disabled'} style="--ec:${ELS[K.el][1]}" aria-label="${s.n}: ${skillText(h.id, k)}"><img class="ski" src="art/sk/${h.id}_${k}.webp" alt="" draggable="false">${k === 'q' ? `<i class="ring" style="--p:${h.e / K.en}"></i>` : ''}</button><span class="skn">${({ a: 'Attack', s: 'Skill', q: 'Burst' })[k]}</span>${costHtml(c)}<div class="tip2"><b>${s.n}</b><small>${({ a: 'Attack', s: 'Elemental skill', q: `Burst, ${K.en} energy` })[k]}</small>${skillText(h.id, k)}</div></div>`; }).join('')}</div></div>
 
   ${rolling ? `<div class="rollp ${B.rolled ? '' : 'in'}"><h4>Round ${B.turn}</h4><p>Tap the dice you want to roll again. You can do this once.</p><div class="rdice">${B.dice.map((f, i) => `<button class="rd ${B.keep.includes(i) ? 'pick' : ''}" data-die="${i}" style="--c:${ELS[f][1]}" aria-label="${ELS[f][0]} die">${gly(f)}</button>`).join('')}</div><div class="row"><button id="rer" ${B.keep.length ? '' : 'disabled'}>Roll ${B.keep.length || ''} again</button><button class="main" id="keep">Keep these</button></div></div>` : ''}`;
   const hand = $('.hand'); hand.scrollLeft = sc; B.hand.forEach(c => c.dealt = 1); B.rolled = rolling;
@@ -123,14 +123,17 @@ function layer() { let L = $('#vfx'); if (!L) { L = document.createElement('div'
 function spot(el, cls, col, ms = 700) { const r = rect(el); if (!r) return; const d = document.createElement('div'); d.className = 'vx ' + cls; d.style.cssText = `left:${r.left + r.width / 2}px;top:${r.top + r.height / 2}px;--c:${col};--w:${r.width}px`; layer().append(d); setTimeout(() => d.remove(), ms); }
 function pop(el, t, col, big) { if (!SPEED || !el) return; const r = rect(el), d = document.createElement('div'); d.className = 'vn' + (big ? ' big' : ''); d.textContent = t; d.style.cssText = `left:${r.left + r.width / 2}px;top:${r.top + r.height * .35}px;--c:${col}`; layer().append(d); setTimeout(() => d.remove(), 1300); }
 function lunge(src, tgt, up) { if (!src || !tgt || !SPEED || calm) return; const a = rect(src), b = rect(tgt), dx = (b.left - a.left) * .28, dy = (b.top - a.top) * .28; src.closest('.tc')?.animate([{ transform: 'translate(0,0)' }, { transform: `translate(${dx}px,${dy}px) scale(1.06)`, offset: .45 }, { transform: 'translate(0,0)' }], { duration: 420, easing: 'cubic-bezier(.3,.7,.3,1)' }); }
-async function tfx(kind, tg, src, col = '#ffe7a8') {
+function hitImg(el, e, big) { const r = rect(el); if (!r) return; const d = document.createElement('div'); d.className = 'vx himg' + (big ? ' big' : ''); d.style.cssText = `left:${r.left + r.width / 2}px;top:${r.top + r.height / 2}px;--w:${r.width}px;--r:${Math.round(Math.random() * 70 - 35)}deg;background-image:url(art/fx/hit_${e}.webp)`; layer().append(d); setTimeout(() => d.remove(), 700); }
+function shards(el, col, n = 9) { const r = rect(el); if (!r) return; for (let i = 0; i < n; i++) { const d = document.createElement('i'), a = Math.random() * 6.28, v = r.width * (.5 + Math.random() * .6); d.className = 'vx shd'; d.style.cssText = `left:${r.left + r.width / 2}px;top:${r.top + r.height / 2}px;--c:${col};--x:${Math.cos(a) * v}px;--y:${Math.sin(a) * v}px;--s:${3 + Math.random() * 5}px`; layer().append(d); setTimeout(() => d.remove(), 650); } }
+function jolt(n = 1) { if (calm) return; const b = $('.tcgb'); b?.animate([{ transform: 'none' }, { transform: `translate(${6 * n}px,${-3 * n}px)` }, { transform: `translate(${-5 * n}px,${3 * n}px)` }, { transform: `translate(${3 * n}px,${2 * n}px)` }, { transform: 'none' }], { duration: 260 + 80 * n }); }
+async function tfx(kind, tg, src, col = '#ffe7a8', e = 'star', big = 0) {
   if (!SPEED) return; const cards = tg.filter(Boolean);
-  if (kind === 'hit') { if (src && cards[0]) lunge(src, cards[0]); await wait(190); cards.forEach(e => { spot(e, 'ring', col); spot(e, 'slash', col, 500); e.closest('.tc')?.classList.add('flash'); }); snd('steel'); await wait(260); }
-  else if (kind === 'shield') { cards.forEach(e => spot(e, 'shield', '#ffe3a3', 900)); snd('shield'); await wait(420); }
-  else if (kind === 'heal') { cards.forEach(e => spot(e, 'heal', '#9df0bd', 900)); snd('heal'); await wait(420); }
-  else if (kind === 'dark') { cards.forEach(e => spot(e, 'ring', '#b48cff')); await wait(380); }
+  if (kind === 'hit') { if (src && cards[0]) lunge(src, cards[0]); await wait(190); cards.forEach(x => { hitImg(x, e, big); spot(x, 'ring', col); shards(x, col, big ? 14 : 8); x.closest('.tc')?.classList.add('flash'); }); jolt(big ? 2 : 1); snd('steel'); await wait(big ? 360 : 280); }
+  else if (kind === 'shield') { cards.forEach(x => { spot(x, 'shield', '#ffe3a3', 900); shards(x, '#ffe3a3', 6); }); snd('shield'); await wait(420); }
+  else if (kind === 'heal') { cards.forEach(x => { spot(x, 'heal', '#9df0bd', 900); shards(x, '#9df0bd', 6); }); snd('heal'); await wait(420); }
+  else if (kind === 'dark') { cards.forEach(x => { spot(x, 'ring', '#b48cff'); shards(x, '#b48cff', 6); }); await wait(380); }
 }
-async function cutin(h, name) { if (!SPEED) return; const d = document.createElement('div'); d.className = 'cutin'; d.style.setProperty('--c', ELS[KIT[h].el][1]); d.innerHTML = `<div class="band"></div><div class="who">${artChar(h)}</div><div class="nmq"><small>${esc(CHARS[h].n)}</small><b>${name}</b></div>`; layer().append(d); snd('ult'); await wait(1150); d.classList.add('out'); setTimeout(() => d.remove(), 400); await wait(200); }
+async function cutin(h, name) { if (!SPEED) return; const e = KIT[h].el, d = document.createElement('div'); d.className = 'cutin'; d.style.setProperty('--c', ELS[e][1]); d.innerHTML = `<div class="bg" style="background-image:url(art/fx/bg_${e}.webp)"></div><div class="speed"></div><div class="bar t"></div><div class="bar b"></div><div class="who">${artChar(h)}</div><div class="nmq"><img class="med" src="art/sk/${h}_q.webp" alt=""><small>${esc(CHARS[h].n)} · Burst</small><b>${esc(name)}</b><i class="ul"></i></div><div class="wf"></div>`; layer().append(d); snd('ult'); await wait(1500); d.classList.add('out'); setTimeout(() => d.remove(), 450); await wait(250); }
 
 /* damage and reactions */
 function hitFoe(f, d, el, from) {
@@ -154,8 +157,8 @@ async function useSkill(k) {
   if (k !== 'a' && h.hush) return; if (k === 'q' && h.e < KIT[h.id].en) return; if (!spend(COST[k](h.id))) return;
   B.busy = 1; if (k === 'q') { h.e = 0; draw(); await cutin(h.id, s.n); if (B !== me) return; } else h.e = Math.min(KIT[h.id].en, h.e + 1); draw();
   const T = s.all ? alive(B.foes) : [foeFront()], el = s.el ? KIT[h.id].el : null, bonus = lvDmg(h.id) + (B.might ? 1 : 0); B.might = 0;
-  const ec = ELS[el || 'star'][1]; if (s.d) await tfx('hit', T.map(f => fEl(B.foes.indexOf(f))), hEl(B.act), el ? ec : '#f4efe0'); else await tfx('heal', alive(B.heroes).map(x => hEl(B.heroes.indexOf(x)))); if (B !== me) return;
-  for (let n = 0; n < (s.h || 1); n++) { for (const f of T) if (s.d) hitFoe(f, s.d + (n === 0 ? bonus : 0) + (s.ans && f.hit ? 1 + (stat(h.id, 'ans') ? 1 : 0) : 0), el, h); if (s.h && n < s.h - 1) { draw(); await tfx('hit', T.map(f => fEl(B.foes.indexOf(f))), hEl(B.act), ec); if (B !== me) return; } }
+  const ec = ELS[el || 'star'][1]; if (s.d) await tfx('hit', T.map(f => fEl(B.foes.indexOf(f))), hEl(B.act), el ? ec : '#f4efe0', KIT[h.id].el, k !== 'a'); else await tfx('heal', alive(B.heroes).map(x => hEl(B.heroes.indexOf(x)))); if (B !== me) return;
+  for (let n = 0; n < (s.h || 1); n++) { for (const f of T) if (s.d) hitFoe(f, s.d + (n === 0 ? bonus : 0) + (s.ans && f.hit ? 1 + (stat(h.id, 'ans') ? 1 : 0) : 0), el, h); if (s.h && n < s.h - 1) { draw(); await tfx('hit', T.map(f => fEl(B.foes.indexOf(f))), hEl(B.act), ec, KIT[h.id].el, 1); if (B !== me) return; } }
   if (s.pierce) B.foes.forEach((f, i) => { if (i !== B.fa && f.hp > 0) { f.hp -= 1; pop(fEl(i), '-1', '#fff'); } });
   if (s.mark) T.forEach(f => f.mark = 1); if (s.strip) T.forEach(f => f.sh = 0);
   if (s.sh) { tfx('shield', [hEl(B.act)]); } if (s.sh) h.sh = Math.min(4, h.sh + s.sh + Math.floor(stat(h.id, 'wp') / 6)); if (s.heal) alive(B.heroes).forEach(x => mend(x, s.heal + (stat(h.id, 'heal') >= 3 ? 1 : 0))); if (s.self) mend(h, s.self); if (s.lamp) B.lamp = Math.max(B.lamp, s.lamp + (stat(h.id, 'burn') ? 1 : 0));
@@ -165,7 +168,7 @@ async function playCard(i) {
   const c = B.hand[i], me = B, o = tcgOf(c.id), h = B.heroes.find(x => x.id === c.h); if (B.busy || B.phase !== 'act' || !(h?.hp > 0)) return;
   if (!spend({ el: KIT[c.h].el, n: cost1(c.id), any: 0 })) return; B.busy = 1; B.hand.splice(i, 1); draw();
   const T = o.all ? alive(B.foes) : [foeFront()], fxk = CARDS[c.id].fx;
-  await tfx(o.d ? 'hit' : o.sh ? 'shield' : o.heal ? 'heal' : o.burn || o.mark || o.weak ? 'dark' : 'shield', o.d || o.burn || o.mark || o.weak ? T.map(f => fEl(B.foes.indexOf(f))) : [hEl(B.act)], o.d ? hEl(B.heroes.indexOf(h)) : null, ELS[KIT[c.h].el][1]); if (B !== me) return;
+  await tfx(o.d ? 'hit' : o.sh ? 'shield' : o.heal ? 'heal' : o.burn || o.mark || o.weak ? 'dark' : 'shield', o.d || o.burn || o.mark || o.weak ? T.map(f => fEl(B.foes.indexOf(f))) : [hEl(B.act)], o.d ? hEl(B.heroes.indexOf(h)) : null, ELS[KIT[c.h].el][1], KIT[c.h].el); if (B !== me) return;
   for (let n = 0; n < (o.h || 1); n++) for (const f of T) if (o.d) hitFoe(f, o.d + (o.ans && f.hit ? 1 : 0), KIT[c.h].el, h);
   if (o.burn) T.forEach(f => { f.burn = Math.max(f.burn, o.burn); f.br = 2; }); if (o.mark) T.forEach(f => f.mark = 1); if (o.weak) T.forEach(f => f.weak = 1);
   if (o.sh) front().sh = Math.min(4, front().sh + o.sh); if (o.heal) (o.hall ? alive(B.heroes) : [front()]).forEach(x => mend(x, o.heal));
@@ -174,7 +177,7 @@ async function playCard(i) {
 }
 async function switchTo(i) { if (B.busy || B.phase !== 'act' || i === B.act || !(B.heroes[i].hp > 0) || !spend({ el: 'omni', n: 0, any: 1 })) return; B.act = i; snd('click'); B.busy = 1; draw(); await wait(200); return combat(); }
 async function useItem(k) {
-  if (B.busy || B.phase !== 'act' || !S.items[k]) return; const m = B; B.busy = 1; S.items[k]--; draw(); await tfx(k === 'phial' ? 'hit' : k === 'elixir' ? 'heal' : 'shield', k === 'phial' ? alive(B.foes).map(f => fEl(B.foes.indexOf(f))) : alive(B.heroes).map(h => hEl(B.heroes.indexOf(h))), null, '#ff9a4d'); if (B !== m) return;
+  if (B.busy || B.phase !== 'act' || !S.items[k]) return; const m = B; B.busy = 1; S.items[k]--; draw(); await tfx(k === 'phial' ? 'hit' : k === 'elixir' ? 'heal' : 'shield', k === 'phial' ? alive(B.foes).map(f => fEl(B.foes.indexOf(f))) : alive(B.heroes).map(h => hEl(B.heroes.indexOf(h))), null, '#ff9a4d', 'flame'); if (B !== m) return;
   if (k === 'elixir') alive(B.heroes).forEach(h => mend(h, 2)); if (k === 'starwater') B.dice.push('omni', 'omni'); if (k === 'phial') alive(B.foes).forEach(f => hitFoe(f, 1, 'flame')); return afterFast();
 }
 const ult = () => { }; // the old Waypoint's Light is not part of the card game
@@ -194,7 +197,7 @@ async function combat() { // a combat action: the enemy answers with one action 
 async function foeAct() {
   const m = B, f = foeFront(); if (!f || f.hp <= 0) return; const mv = foeMove(f); B.acts--; draw(); const el = fEl(B.fa); el?.closest('.tc')?.classList.add('acting'); await wait(380); if (B !== m) return 'gone';
   const T = mv.all ? alive(B.heroes) : [front()], dmg = foeDmg(f, mv); f.hit = dmg > 0 ? 1 : 0;
-  if (dmg) for (let k = 0; k < (mv.h || 1); k++) { await tfx('hit', T.map(h => hEl(B.heroes.indexOf(h))), el, '#b48cff'); if (B !== m) return 'gone'; T.forEach(h => hitHero(h, dmg)); if (mv.d) f.weak = 0; draw(); }
+  if (dmg) for (let k = 0; k < (mv.h || 1); k++) { await tfx('hit', T.map(h => hEl(B.heroes.indexOf(h))), el, '#c77dff', 'foe', mv.all || dmg >= 3); if (B !== m) return 'gone'; T.forEach(h => hitHero(h, dmg)); if (mv.d) f.weak = 0; draw(); }
   if (mv.sh) { f.sh = Math.min(4, f.sh + mv.sh); await tfx('shield', [el]); } if (mv.shAll) { alive(B.foes).forEach(x => x.sh = Math.min(4, x.sh + mv.shAll)); await tfx('shield', alive(B.foes).map(x => fEl(B.foes.indexOf(x)))); }
   if (mv.str) { f.str += mv.str; await tfx('dark', [el]); pop(el, 'Strength +1', '#d9b8ff'); } if (mv.en) front().e = Math.max(0, front().e - mv.en); if (mv.heal) { f.hp = Math.min(f.max, f.hp + mv.heal); pop(el, '+' + mv.heal, '#d9b8ff'); }
   if (mv.hush && alive(B.heroes).length) { front().hush = 1; await tfx('dark', [hEl(B.act)]); pop(hEl(B.act), 'Hushed', '#d9b8ff'); }
@@ -207,7 +210,7 @@ async function endRound() {
 }
 async function endPhase() {
   const m = B;
-  if (B.lamp && foeFront()?.hp > 0) { await tfx('hit', [fEl(B.fa)], null, '#ff9a4d'); if (B !== m) return; hitFoe(foeFront(), 1, 'flame'); B.lamp--; }
+  if (B.lamp && foeFront()?.hp > 0) { await tfx('hit', [fEl(B.fa)], null, '#ff9a4d', 'flame'); if (B !== m) return; hitFoe(foeFront(), 1, 'flame'); B.lamp--; }
   for (const f of alive(B.foes)) if (f.burn && f.br > 0) { f.hp -= f.burn; pop(fEl(B.foes.indexOf(f)), '-' + f.burn, '#ff9a4d'); if (--f.br <= 0) f.burn = 0; }
   if (B.seed && front().hp > 0) { mend(front(), 1); B.seed--; }
   fallen(); if (!alive(B.foes).length) return win(); draw(); await wait(300); if (B !== m) return;
