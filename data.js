@@ -175,7 +175,9 @@ const FIGHTS = {
 const SEC = { key: '31', after: 3, t: 'The Glass Garden', d: 'Lioren goes alone, and tells no one. A battle without a single word.', bg: 'duel' }; // the secret battle: a film (duel.js)
 const ACTW = 12, SECRET = 10; // Faded Writs for finishing an act, and for the secret battle
 const ACTS = { // need: the account level that opens an act
-  1: { t: 'The Creator and the First Hero', d: 'Ardan Veyr has died after a thousand years. The Creator tells him what has been hiding in his world.', bg: 'chamber', who: ['art/god/orivane.webp', 'art/god/ardan.webp'], flip: 1, need: 1, after: 'The Ancient Tree has given you her memory of Ardan Veyr. He will fight for you.' },
+  1: { t: 'The Creator and the First Hero', d: 'Ardan Veyr has died after a thousand years. The Creator tells him what has been hiding in his world.', bg: 'chamber', who: ['art/god/orivane.webp', 'art/god/ardan.webp'], flip: 1, need: 1, after: 'The Ancient Tree has given you her memory of Ardan Veyr. He will fight for you.' }
+};
+const ACTS_LATER = { // acts 2 to 6, taken out of the game for now; move them back into ACTS to bring them back
   2: { t: 'The Memory of the Tree', d: 'A letter with one sentence, and a map with three hundred years of stains. Lioren sees what his teacher could not.', bg: 'study', who: ['art/god/vessa.webp', 'art/god/lioren.webp'], need: 5, after: 'Lioren has gone back to the feast to watch his guests. The roots are still shaking, and three new battles are open.' },
   3: { t: 'The Thirteen Thrones', d: 'Thirteen rulers, twelve lies, and one bell that no one touched. Lioren sets a trap, and someone walks around it.', bg: 'hall', who: ['art/god/ezren.webp', 'art/god/nadira.webp'], need: 8, after: 'Someone in the palace has read Lioren\'s list. The bell is still ringing, and three new battles are open.' },
   4: { t: 'The Lamplighter', d: 'Everyone believes that the danger is over. A woman who counts the lamps and a man who keeps the graves know better.', bg: 'archive', who: ['art/god/wren.webp', 'art/god/corin.webp'], need: 11, after: 'Wren Hollis and Corin Thale have joined the Draw, and three new battles are open.' },
