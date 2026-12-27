@@ -100,19 +100,22 @@ function odds(w) {
   const p = v => `${+(v * 100).toFixed(1)}%`, names = pool4(S).map(first).join(', '); modal(`<h2>Chances</h2><p><b>Ardan Veyr, 5 stars:</b> ${p(DRAW.first)} for each draw, and certain by draw ${DRAW.peak}. Every account already has him, so drawing him gives an Echo, which makes him stronger, up to ${DRAW.echo} times. After that you get 15 Star Iron.</p>${names ? `<p><b>${names}, 4 stars:</b> ${p(HERO)} for each draw, shared equally. If ${DRAW.pity - 1} draws in a row give no character, the next one does.</p>` : ''}<p><b>Weapons and equipment:</b> ${p(DRAW.gear)}. Pieces you already own become 60 Gilt Crowns.</p><p><b>Items and materials:</b> ${p(1 - DRAW.first - HERO - DRAW.gear)}.</p><p>Faded Writs are earned in the game. Nothing here costs real money.</p><button class="main" data-x>Close</button>`);
 }
 const WISH = {}; let wishReady = null; // the painted draw effects, loaded when the Draw page opens
-const loadWish = () => wishReady ||= Promise.race([wait(6000), Promise.all(['sky', 'card', 'bg3', 'bg4', 'bg5', 'glow4', 'glow5', ...[3, 4, 5].flatMap(k => ['comet' + k, 'bloom' + k])].map(k => { const im = WISH[k] = new Image(); im.src = `art/wish/${k}.webp`; return im.decode().catch(() => { }); }))]);
+const loadWish = () => { if (wishReady) return wishReady; const get = k => { const im = WISH[k] = new Image(); im.src = `art/wish/${k}.webp`; return im.decode().catch(() => { }); }; const first3 = Promise.all(['sky', 'comet5', 'bloom5'].map(get)); first3.then(() => ['bg5', 'bg4', 'bg3', 'glow5', 'glow4', 'card'].forEach(get)); return wishReady = first3; };
+const WART = {}; const wishPic = o => { const k = o.k + o.id; if (!WART[k]) { const h = document.createElement('div'); h.innerHTML = wishArt(o); const u = $('img', h)?.getAttribute('src'), im = WART[k] = new Image(); if (u) im.src = u; im.ready = u ? im.decode().catch(() => { }) : Promise.resolve(); } return WART[k]; };
 const RCOL = { 5: '#ffcf6a', 4: '#b98cff', 3: '#7fc4ff', 2: '#9fb8e8' };
 const wishArt = o => o.k === 'char' ? artChar(o.id) : artIcon(o.id);
 const WPATH = 'M0 36C0 24 8 20 15 18C26 15 36 12 42 5Q46 1 50 1Q54 1 58 5C64 12 74 15 85 18C92 20 100 24 100 36L100 294C100 306 92 310 85 312C74 315 64 318 58 325Q54 329 50 329Q46 329 42 325C36 318 26 315 15 312C8 310 0 306 0 294Z';
-const wcard = (o, i) => { const el = wishEl(o); return `<div class="wc s${o.star} ${o.k}" style="--i:${i};--c:${RCOL[o.star]}" title="${esc(o.n)}: ${esc(o.t)}" aria-label="${o.star} stars, ${esc(o.n)}, ${esc(o.t)}">${o.star >= 4 ? `<img class="wglow" src="art/wish/glow${o.star}.webp" alt="">` : ''}<div class="wcg"><div class="wcm"><div class="wcp"></div><span class="wtop">✦<b>✦</b>✦</span><div class="wca ${o.k === 'char' && FLIP.includes(o.id) && o.id !== 'ardan' ? 'flip' : ''}">${wishArt(o)}</div><span class="wemb">${el ? gly(el) : '✧'}</span><span class="wst">${'★'.repeat(o.star)}</span></div><svg class="wcb" viewBox="0 0 100 330" preserveAspectRatio="none" aria-hidden="true"><path d="${WPATH}"/><path class="in" d="${WPATH}" transform="translate(5 9) scale(.9 .945)"/></svg></div>${o.new ? '<span class="wnew">New</span>' : ''}</div>`; };
+const wcard = (o, i) => { const el = wishEl(o); return `<div class="wc s${o.star} ${o.k}" style="--i:${i};--c:${RCOL[o.star]}" title="${esc(o.n)}: ${esc(o.t)}" aria-label="${o.star} stars, ${esc(o.n)}, ${esc(o.t)}">${o.star >= 4 ? `<canvas class="wglow" data-g="${o.star}" aria-hidden="true"></canvas>` : ''}<div class="wcg"><div class="wcm"><div class="wcp"></div><span class="wtop">✦<b>✦</b>✦</span><div class="wca ${o.k === 'char' && FLIP.includes(o.id) && o.id !== 'ardan' ? 'flip' : ''}">${wishArt(o)}</div><span class="wemb">${el ? gly(el) : '✧'}</span><span class="wst">${'★'.repeat(o.star)}</span></div><svg class="wcb" viewBox="0 0 100 330" preserveAspectRatio="none" aria-hidden="true"><path d="${WPATH}"/><path class="in" d="${WPATH}" transform="translate(5 9) scale(.9 .945)"/></svg></div>${o.new ? '<span class="wnew">New</span>' : ''}</div>`; };
 const wishEl = o => o.k === 'char' && KIT[o.id] ? KIT[o.id].el : null;
-function reveal(sc, o, i, n) { // one result, Genshin style: a burst of its colour, the art slides in, the stars land one by one
+async function reveal(sc, o, i, n, live) { // one result: a shape of light that fills with colour, then the name and the stars
+  const pic = wishPic(o); await Promise.race([Promise.all([pic.ready, WISH['bg' + Math.max(3, o.star)]?.decode?.().catch(() => { })]), wait(4000)]); if (sc.dataset.on || !sc.isConnected) return;
   return new Promise(ok => {
-    const el = wishEl(o), d = document.createElement('div'); d.className = `wr s${o.star} ${o.k}`; d.style.setProperty('--c', RCOL[o.star]); d.style.setProperty('--e', el ? ELS[el][1] : RCOL[o.star]);
-    d.innerHTML = `<div class="wbg" style="background-image:url(art/wish/bg${Math.max(3, o.star)}.webp)"></div><div class="wart">${wishArt(o)}</div><div class="wtx">${el ? `<span class="wel">${gly(el)}</span>` : ''}<div><b>${esc(o.n)}</b><span class="wst">${Array.from({ length: o.star }, (_, k) => `<i style="--d:${.55 + k * .14}s">★</i>`).join('')}</span><small>${esc(o.t)}</small></div></div>${o.new ? '<span class="wnew">New</span>' : ''}<span class="wcnt">${i + 1} / ${n}</span><p class="wtap">Tap to continue</p>`;
-    sc.append(d); snd(o.star >= 5 ? 'ult' : o.star === 4 ? 'pillar' : 'heal'); for (let k = 0; k < o.star; k++) setTimeout(() => d.isConnected && snd('click'), 550 + k * 140);
-    let can = 0; setTimeout(() => can = 1, o.star >= 4 ? 900 : 350);
-    const next = () => { if (!can) return; d.removeEventListener('click', next); document.removeEventListener('keydown', key); d.classList.add('out'); setTimeout(() => { d.remove(); ok(); }, 220); };
+    const el = wishEl(o), d = document.createElement('div'), big = o.star >= 4; d.className = `wr s${o.star} ${o.k}`; d.style.setProperty('--c', RCOL[o.star]); d.style.setProperty('--e', el ? ELS[el][1] : RCOL[o.star]);
+    if (live) live = WGL.show(o, pic, RCOL[Math.max(3, o.star)], el ? ELS[el][1] : RCOL[o.star]); if (live) d.classList.add('live');
+    d.innerHTML = `${live ? '' : `<div class="wbg" style="background-image:url(art/wish/bg${Math.max(3, o.star)}.webp)"></div><div class="wart">${wishArt(o)}</div>`}<div class="wtx">${el ? `<span class="wel">${gly(el)}</span>` : ''}<div><b>${esc(o.n)}</b><span class="wst">${Array.from({ length: o.star }, (_, k) => `<i style="--d:${1.15 + k * .14}s">★</i>`).join('')}</span><small>${esc(o.t)}</small></div></div>${o.new ? '<span class="wnew">New</span>' : ''}<span class="wcnt">${i + 1} / ${n}</span><p class="wtap">Tap to continue</p>`;
+    sc.append(d); snd(o.star >= 5 ? 'ult' : big ? 'pillar' : 'heal'); for (let k = 0; k < o.star; k++) setTimeout(() => d.isConnected && snd('click'), 1150 + k * 140);
+    let can = 0; setTimeout(() => can = 1, big ? 1300 : 700);
+    const next = () => { if (!can) return; d.removeEventListener('click', next); document.removeEventListener('keydown', key); d.classList.add('out'); setTimeout(() => { d.remove(); ok(); }, 140); };
     const key = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); next(); } };
     d.addEventListener('click', next); document.addEventListener('keydown', key); sc._next = () => { can = 1; next(); };
   });
@@ -123,26 +126,15 @@ async function draws(n, ban) {
   $('#psk', sc).onclick = () => { skip = 1; sc._next?.(); show(); };
   const show = () => { if (!sc.isConnected || sc.dataset.on) return; sc.dataset.on = 1; Q = []; PT = []; sc.querySelectorAll('.wr').forEach(e => e.remove());
     sc.innerHTML = `<div class="wsky"></div><div class="wdim"></div><div class="wsum n${n}">${out.map((o, i) => wcard(o, i)).join('')}</div><div class="row"><button class="main" id="pok">Continue</button>${S.writ >= n ? `<button id="pag">Draw ${n} again</button>` : ''}</div>`;
-    snd(top >= 4 ? 'ult' : 'heal'); $('#pok', sc).onclick = () => hub('draw'); if ($('#pag', sc)) $('#pag', sc).onclick = () => { sc.remove(); draws(n, ban); }; $('#pok', sc).focus({ preventScroll: true }); };
-  if (calm) return show(); snd('stars'); const X = innerWidth, Y = innerHeight;
-  // painted comets: the big one has the colour of the best result, the small ones have the colours of other results in this draw
-  await wishReady; if (skip || !sc.isConnected) return; sc.classList.add('fly');
-  const tone = o => Math.max(3, o.star), rest = out.slice(1).sort(() => Math.random() - .5);
-  const EX = .5, EY = .6, DUR = top >= 5 ? 2.5 : 2.1, fleet = [[0, .98, -.2, .1, .3, .4], [.22, 1.12, .04, .36, .56, .3], [.42, .8, -.2, -.04, .16, .34], [.65, 1.14, -.12, .3, .36, .26]].slice(0, rest.length).map(([o, sx, sy, ex, ey, s], i) => ({ im: WISH['comet' + tone(rest[i])], o, sx, sy, ex, ey, s, side: 1 }));
-  const main = { im: WISH['comet' + tone({ star: top })], o: .25, sx: 1.1, sy: -.14, ex: EX, ey: EY, s: 1 };
-  let landed, bloomed; const down = new Promise(r => landed = r), open1 = new Promise(r => bloomed = r); // wait for the picture itself, so a slow phone never cuts it short
-  shape(DUR, (T, g) => { if (T > .975) landed(); for (const m of [...fleet, main]) {
-    const t = (T * DUR - m.o) / (m.side ? 1.35 : DUR - m.o); if (t <= 0 || t >= 1) continue; g.save();
-    const e = m.side ? t : t ** 1.7, x = X * (m.sx + (m.ex - m.sx) * e), y = Y * (m.sy + (m.ey - m.sy) * e), w = Math.max(X, Y * .9) * m.s * (m.side ? .8 : .5 + .75 * e), k = w / 1330;
-    g.globalAlpha = m.side ? Math.min(1, t * 5, (1 - t) * 2.5) * .85 : Math.min(1, t * 6); g.translate(x, y); g.rotate(Math.atan2((m.ey - m.sy) * Y, (m.ex - m.sx) * X) + Math.PI); g.scale(k, k * (m.side ? 1 : 1 + .35 * e)); g.drawImage(m.im, -150, -230); g.restore(); } }); go();
-  await Promise.race([down, wait(9000)]); if (skip || !sc.isConnected) return; snd('pillar');
-  // the landing: the painted flower of light opens where the comet falls, and its light fills the screen
-  const cx1 = X * EX, cy1 = Y * EY, bl = WISH['bloom' + tone({ star: top })], D = Math.min(X, Y), R = Math.hypot(X, Y);
-  shape(1.25, (t, g) => { if (t > .9) bloomed(); if (t > .4 && !sc.querySelector('.wflash')) sc.insertAdjacentHTML('beforeend', '<div class="wflash"></div>'); const e = 1 - (1 - t) ** 2.4, d = D * (.1 + 1.75 * e), gl = g.createRadialGradient(cx1, cy1, 0, cx1, cy1, R * (.06 + .5 * e)); g.globalCompositeOperation = 'source-over'; g.globalAlpha = Math.min(1, t * 6) * .75; gl.addColorStop(0, '#fffaf0'); gl.addColorStop(.3, col + '99'); gl.addColorStop(1, col + '00'); g.fillStyle = gl; g.fillRect(0, 0, X, Y);
-    g.translate(cx1, cy1); g.rotate(-.7 + .9 * e); g.globalAlpha = Math.min(1, t * 7); g.drawImage(bl, -d / 2, -d / 2, d, d); });
-  go(); await Promise.race([open1, wait(5000)]); await wait(160);
-  setTimeout(() => sc.querySelector('.wflash')?.remove(), 300);
-  for (let i = 0; i < out.length; i++) { if (skip || !sc.isConnected) return; await reveal(sc, out[i], i, n); }
+    if (SET.fx) { WGL.idle(sc); burn(sc); } snd(top >= 4 ? 'ult' : 'heal'); $('#pok', sc).onclick = () => hub('draw'); if ($('#pag', sc)) $('#pag', sc).onclick = () => { sc.remove(); draws(n, ban); }; $('#pok', sc).focus({ preventScroll: true }); };
+  if (!SET.fx) return show(); // only the game's own Motion setting turns this off, and Skip is always there
+  out.forEach((o, i) => i < 4 ? wishPic(o) : setTimeout(() => wishPic(o), 1500)); await Promise.race([loadWish(), wait(2500)]); if (skip || !sc.isConnected) return;
+  const live = WGL.open(sc), gone = () => skip || !sc.isConnected, tone = o => RCOL[Math.max(3, o.star)];
+  if (live) {
+    WGL.fly(tone({ star: top }), out.slice(1).sort(() => Math.random() - .5).map(tone)); snd('stars');
+    await wait(WGL.I * 1000); if (gone()) return; snd(top >= 4 ? 'ult' : 'heal'); await wait((WGL.M - WGL.I) * 1000); if (gone()) return; snd('pillar'); await wait((WGL.END - WGL.M) * 1000);
+  } else { snd('stars'); await wait(900); }
+  for (let i = 0; i < out.length; i++) { if (gone()) return; await reveal(sc, out[i], i, n, live); }
   show();
 }
 

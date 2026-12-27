@@ -8,7 +8,7 @@ const wait = ms => new Promise(r => SPEED ? setTimeout(r, ms * SPEED) : r());
 const still = matchMedia('(prefers-reduced-motion:reduce)').matches; let calm = still;
 const KEY = 'greater-heavens-2', FIRST = 'ardan'; // the hero every account starts with
 const SET = { voice: 100, vol: 70, speed: 2, fx: 1, music: 60, mon: 1 }; try { const o = JSON.parse(localStorage.getItem('greater-heavens-settings')); for (const k in SET) if (Number.isFinite(o?.[k])) SET[k] = o[k]; } catch { }
-const applySet = () => { calm = still || !SET.fx; document.documentElement.classList.toggle('still', calm); }, keepSet = () => { applySet(); try { localStorage.setItem('greater-heavens-settings', JSON.stringify(SET)); } catch { } };
+const applySet = () => { calm = still || !SET.fx; document.documentElement.classList.toggle('still', calm); document.documentElement.classList.toggle('nofx', !SET.fx); }, keepSet = () => { applySet(); try { localStorage.setItem('greater-heavens-settings', JSON.stringify(SET)); } catch { } };
 let S = null, B = null, muted = false, P = { v: 4, save: null, user: null }, dirty = 0, lastCloud = 0;
 
 const fresh = name => ({ v: 4, sv: 4, name, named: 0, act: 1, gold: 0, light: 0, iron: 0, writ: 0, pity: 0, peak: 0, bp: 0, be: 0, aw: 0, echo: {}, cs: [], st: [], rift: 0, party: [FIRST], own: [FIRST], lv: {}, tal: {}, wlv: {}, items: { elixir: 1, starwater: 0, phial: 1 }, weapons: ['rust'], equip: { [FIRST]: 'rust' }, learned: {}, gear: [], worn: {}, at: 0, got: [], xp: 0, al: 1 });
