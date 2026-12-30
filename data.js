@@ -1,22 +1,22 @@
 // GREATER HEAVENS, the story book: characters, keepsakes, acts and the draw. The lines of each act are in script.js.
-const ART = { ui_logo: 'art/logo.webp', ui_crest: 'art/crest.webp', writ: 'art/item/writ_faded.webp', bg_chamber: 'art/god/chamber.webp', bg_book: 'art/god/keepers.webp' };
+const ART = { ui_logo: 'art/logo.webp', ui_crest: 'art/crest.webp', writ: 'art/item/writ_faded.webp', bg_chamber: 'art/god/p1_01.webp', bg_book: 'art/god/keepers.webp' };
 for (const k of ['ardan', 'vessa', 'lioren', 'wren', 'seravine', 'corin']) ART[k] = `art/god/${k}.webp`;
 const FLIP = ['ardan']; // painted facing right, so mirrored in the draw
 const ANIM = { lioren: 'art/anim/lioren.mp4', seravine: 'art/anim/seravine.mp4' }; // moving portraits: the top half of each video is the picture, the bottom half is its mask
 
 const CHARS = { // star: how rare the character is. mark: the sign on their card. story: their pages in the book
-  ardan: { n: 'Ardan Veyr', role: 'Memory of the First Hero', star: 5, mark: 'star', from: 'normal', land: 'Sylvarenne', bio: 'The first hero of Aurevia is gone, but Ysmera remembers him. This is the memory she kept, with his sword in its hand.', story: [
-    'Ysmera, the Ancient Tree, raised him before the nations had names. She taught him the only two things she knew: how to stand still, and how to keep what is worth keeping.',
-    'He lived for almost a thousand years. In the last three hundred of them he asked one question about the Gloam, and he asked it of everyone he met. He was never ashamed that he had no answer. He was only sorry to leave the work to someone younger.',
-    'What walks under the Tree now is not Ardan. It is the way he held a sword, the way he listened, and the long silence he left before he spoke. Ysmera remembered those things best.'] },
+  ardan: { n: 'Ardan Veyr', role: 'Emperor of Valtheris', star: 5, mark: 'star', from: 'normal', land: 'Valtheris', bio: 'He rules the Empire of Valtheris, and he reads every petition himself.', story: [
+    'When the rest of the palace is asleep, one lamp is still burning. Ardan reads every petition himself, down to the last line, because he knows what his seal can do to a family.',
+    'He is calm, and he does not like to be told what to fear. He will hear a warning out to the end. Then he will thank you, and say that the matter is his.',
+    'The Empress is his wife, and he is the Emperor. He always believed that he could be both men in the same room. Now there is a petition on his desk, and only one of them can hold the seal.'] },
   lioren: { n: 'Lioren Ashgrove', role: 'Ruler of Sylvarenne', star: 5, mark: 'leaf', from: 'banner', land: 'Sylvarenne', bio: 'Ardan\'s last student, and the newest of the thirteen rulers.', story: [
     'Ardan had many students. Lioren was the last, and the only one who asked for the same lesson twice.',
     'He learned to wait before he strikes, and he has carried that into everything else. He reads a letter to the end before he answers it. He lets a room finish speaking. People who mistake this for doubt do not make the mistake again.',
     'He became the ruler of Sylvarenne in the same week that he buried his teacher. The crown is light. It is the quiet beside him that he has not grown used to.'] },
-  seravine: { n: 'Seravine Aldermoor', role: 'The Fifth Keeper of Sylvarenne', star: 5, mark: 'star', from: 'banner', land: 'Sylvarenne', bio: 'The fifth of the thirteen Keepers. She carries the Glass that Remembers.', story: [
-    'Thirteen Keepers guard Sylvarenne, and each has a mandate of their own. The others keep the roots, the rivers and the gates. Seravine keeps faces.',
-    'The Glass that Remembers shows the past of whatever stands before it. A stone shows its mountain. A child shows her mother. She has looked into it since she was a girl, and it has made her gentle, because she knows how much people carry when they say that they are well.',
-    'She speaks softly and breaks a great many cups. It is hard to lie to her, and most people find, after a while, that they would rather not.'] },
+  seravine: { n: 'Seravine Lorante', role: 'Lady of House Lorante', star: 5, mark: 'star', from: 'banner', land: 'Valtheris', bio: 'She leads the house that guards the throne of Valtheris.', story: [
+    'House Lorante has one duty above all others. If the Emperor can no longer rule, it must secure the throne, and keep it safe from every hand that means it harm.',
+    'Seravine speaks softly. She asks how you have been, and she waits for the true answer. Then she tells you the one thing that no one else in the palace would say aloud.',
+    'People wonder whom she serves. She serves the throne. On most days that is the same as serving the man who sits on it, and she prays that it will stay that way.'] },
   vessa: { n: 'Vessa Korr', role: 'Ruler of Pyrrhane', star: 4, mark: 'flame', from: 'normal', land: 'Pyrrhane', bio: 'She rules the land of the burning mountain, and she carries a piece of it as a sword.', story: [
     'In Pyrrhane, the ground is warm in winter, and no one builds a house that they could not bear to lose. Its people say what they mean, because the mountain may not give them a second evening to say it.',
     'Their ruler is the same. Vessa Korr says what she thinks, and she is usually right, which her friends forgive her for.',
@@ -32,7 +32,7 @@ const CHARS = { // star: how rare the character is. mark: the sign on their card
 };
 const LINES = { // voice lines on a character's page. at: where each line sits in the recording
   lioren: { src: 'voice/char_lioren.mp3', l: [['Hello', 'You came. Good. Sylvarenne is quieter when there are more of us awake.'], ['About Lioren', 'Ardan taught me to wait before I strike. Most days, I still think he was right.'], ['About Ysmera', 'Ysmera has kept this nation for a thousand years. I only have to keep it for one lifetime. That should be easier.'], ['About Ardan', 'I visit his memory under the Tree. He never tells me what to do. He only asks me what I think.'], ['About Seravine', 'Seravine sees what the rest of us walk past. I am glad she is on our side.']], at: [[0.00, 5.14], [5.61, 11.29], [11.61, 19.52], [19.91, 26.33], [26.73, 31.79]] },
-  seravine: { src: 'voice/char_seravine.mp3', l: [['Hello', 'Good morning. Please, sit. You look like someone who has been counting the lamps.'], ['About Seravine', 'I am the fifth of the thirteen Keepers. The others guard roots and rivers. I guard faces.'], ['About the Glass', 'The Glass remembers everyone who stands in front of it. That is why I never ask people to smile.'], ['About Lioren', 'Lioren trusts slowly, and then completely. It is a rare way to be a king.'], ['About Wren', 'Wren counts everything. I have stopped asking her how many cups I have broken.']], at: [[0.00, 5.67], [5.99, 13.79], [14.17, 20.92], [21.36, 27.69], [28.08, 33.33]] } };
+  seravine: { src: 'voice/char_seravine.mp3', l: [['Hello', 'Good morning. Please, sit. You look like someone who has been counting the lamps.'], ['About Wren', 'Wren counts everything. I have stopped asking her how many cups I have broken.']], at: [[0.00, 5.67], [28.08, 33.33]] } };
 
 const KEEP = { // keepsakes: things found in the draw, each with a few lines. Pictures are in art/item
   heirleaf: ['Heirleaf', 'Ardan had it made for a student he had not met yet. It waited forty years on a wall before Lioren was tall enough to lift it.', 5],
@@ -67,8 +67,9 @@ const KEEP = { // keepsakes: things found in the draw, each with a few lines. Pi
   phial: ['Ember Phial', 'A flame that someone carried home from Pyrrhane, to prove that they had been there.']
 };
 
+const CHAPTER = 'The Throne of Valtheris';
 const ACTS = { // an act opens when the one before it has been seen
-  1: { t: 'The Creator and the First Hero', d: 'Ardan Veyr has died after a thousand years. Beyond the last of the stars, the Creator is waiting to tell him what has been hiding in his world.', pic: 'a1_02', x: 36 }
+  1: { t: 'The Petition', d: 'The Empress has asked her husband to destroy a noble house. It is past midnight, and Lady Seravine of House Lorante has come to tell the Emperor what may follow if he agrees.', pic: 'p1_12', x: 52 }
 };
 
 // The draw, paid with Faded Writs. Nothing costs real money

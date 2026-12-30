@@ -11,16 +11,17 @@ let S = null, muted = false, P = { v: 4, save: null, user: null }, dirty = 0, la
 
 /* saves. A save from the card game keeps its characters, Writs and finds, and the whole of it is kept in `old` */
 const WHO = Object.keys(CHARS), KEEPS = Object.keys(KEEP);
-const fresh = name => ({ v: 4, sv: 5, name, named: 0, writ: 0, pity: 0, peak: 0, bp: 0, own: [], echo: {}, keep: [], cs: [], day: '', at: 0, old: null });
+const fresh = name => ({ v: 4, sv: 6, name, named: 0, writ: 0, pity: 0, peak: 0, bp: 0, own: [], echo: {}, keep: [], cs: [], ban: 0, day: '', at: 0, old: null });
 const cleanName = n => String(n ?? '').normalize('NFC').replace(/[^\p{L}\p{N} _.'-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 16).trim();
 function tidy(o) { // saves come from storage, so check every field before use
   if (!o || typeof o !== 'object' || Array.isArray(o)) return null;
   const f = fresh(cleanName(o.name)), int = (x, m) => Number.isFinite(x) ? Math.max(0, Math.min(m, Math.floor(x))) : 0, arr = x => Array.isArray(x) ? x : [], list = (a, ok) => [...new Set(arr(a).filter(x => typeof x === 'string' && ok(x)))], who = h => WHO.includes(h), obj = x => x && typeof x === 'object' && !Array.isArray(x) ? x : null;
   f.named = o.named && f.name ? 1 : 0; f.at = int(o.at, 9e15); f.writ = int(o.writ, 99999); f.pity = int(o.pity, DRAW.pity); f.peak = int(o.peak, DRAW.peak); f.bp = int(o.bp, BAN.hard - 1); f.own = list(o.own, who); f.cs = list(o.cs, k => /^\d{1,2}$/.test(k)); f.day = /^\d{4}-\d\d-\d\d$/.test(o.day) ? o.day : '';
   f.echo = Object.fromEntries(Object.entries(obj(o.echo) || {}).filter(([h]) => who(h)).map(([h, x]) => [h, int(x, 999)]));
+  if (!(o.sv >= 6)) { f.ban = o.sv >= 3 && f.cs.includes('1') ? 1 : 0; f.cs = []; } else f.ban = o.ban ? 1 : 0; // the story was rewritten: every act is new again, and an open banner stays open
   if (o.sv >= 5) { f.keep = list(o.keep, k => KEEPS.includes(k)); f.old = obj(o.old); return f; }
   const { old, ...was } = o, gone = ['caelum', 'sera', 'rowan', 'lyra']; f.old = was; // the card game
-  if (!(o.sv >= 4)) { for (const h of new Set(arr(o.own))) if (gone.includes(h) && h !== o.hero) f.writ += 10 * (1 + int(o.echo?.[h], 5)); f.own = f.own.filter(h => h !== 'wren'); f.pity = f.peak = f.bp = 0; if (!(o.sv >= 3)) { f.cs = []; f.echo = {}; } }
+  if (!(o.sv >= 4)) { for (const h of new Set(arr(o.own))) if (gone.includes(h) && h !== o.hero) f.writ += 10 * (1 + int(o.echo?.[h], 5)); f.own = f.own.filter(h => h !== 'wren'); f.pity = f.peak = f.bp = 0; if (!(o.sv >= 3)) f.echo = {}; }
   if (!f.own.includes('ardan')) f.own.unshift('ardan'); // everyone had him
   f.keep = list([...arr(o.weapons), ...arr(o.gear), ...Object.keys(obj(o.items) || {}).filter(k => o.items[k] > 0)], k => KEEPS.includes(k)); return f;
 }
@@ -64,7 +65,7 @@ const heir = () => P.save, home = () => { if (S) persist(); U.name ? hub('home')
 const sumUp = s => { const n = s.own.length, a = s.cs.filter(k => ACTS[k]).length; return `${n} ${n === 1 ? 'character' : 'characters'}, ${a ? `Act ${a} finished` : 'story not started'}`; };
 function title(busy) {
   S = null; music.play('theme');
-  app.innerHTML = `<section class="screen">${artBg('chamber')}<div class="home"><h1><img src="${ART.ui_logo}" alt="Greater Heavens"></h1><p class="sub t">Chapter I: The Errant Among Us</p><p class="sub">A story book. Read the acts, and draw the people who live in them.</p><div class="row">${busy ? '<button class="main" disabled>Opening your book</button>' : API ? '<button class="main" id="in">Sign in to read</button><button id="up">Create an account</button>' : '<button class="main" id="pv">Open the book</button>'}</div>${API ? '' : '<p class="dim">Sign-in is on the live site. This copy keeps your book in this browser.</p>'}</div>${music.btn()}</section>`;
+  app.innerHTML = `<section class="screen">${artBg('chamber')}<div class="home"><h1><img src="${ART.ui_logo}" alt="Greater Heavens"></h1><p class="sub t">Chapter I: ${CHAPTER}</p><p class="sub">A story book. Read the acts, and draw the people who live in them.</p><div class="row">${busy ? '<button class="main" disabled>Opening your book</button>' : API ? '<button class="main" id="in">Sign in to read</button><button id="up">Create an account</button>' : '<button class="main" id="pv">Open the book</button>'}</div>${API ? '' : '<p class="dim">Sign-in is on the live site. This copy keeps your book in this browser.</p>'}</div>${music.btn()}</section>`;
   CUT.title($('.screen'));
   if ($('#in')) { $('#in').onclick = () => signin('signin'); $('#up').onclick = () => signin('signup'); } if ($('#pv')) $('#pv').onclick = () => { U.name = 'Preview'; hub('home'); };
 }
@@ -78,20 +79,20 @@ function nameIt(again) { // every account has a name that its reader chooses
 const LIVE = Object.keys(ACTS).map(Number), seen = n => S.cs.includes(String(n)), actOpen = n => LIVE.includes(n) && (n === 1 || seen(n - 1));
 const TABS = [['home', 'Contents'], ['stories', 'Stories'], ['people', 'Characters'], ['keep', 'Keepsakes'], ['draw', 'Draw'], ['settings', 'Settings']], ORDER = ['home', 'stories', 'read', 'people', 'person', 'keep', 'draw', 'settings'];
 let at = { p: 'home', i: 0 }, tab2 = 'ban', kept = null;
-const banOpen = () => seen(BAN.act);
+const banOpen = () => !!S.ban || seen(BAN.act);
 const foot = (a, mid, b) => !a && !b && !mid ? '' : `<div class="foot">${a ? `<button class="turn" data-go="${a[0]}" data-i="${a[1]}">${svg(ICON.prev)}<span>${a[2]}</span></button>` : '<i></i>'}<span class="mid">${mid || ''}</span>${b ? `<button class="turn" data-go="${b[0]}" data-i="${b[1]}"><span>${b[2]}</span>${svg(ICON.next)}</button>` : '<i></i>'}</div>`;
 const plate = (src, alt = '', cls = '', x = 50) => `<figure class="plate ${cls}"><img src="${src}" alt="${esc(alt)}" style="object-position:${x}% 50%"></figure>`; // x: which part shows on a tall page
 const PAGE = {
   home() {
     const n = LIVE.find(k => !seen(k)), row = (go, t, d, x = '') => `<li><button ${go} class="${x}"><b>${t}</b><i></i><span>${d}</span></button></li>`, gift = S.day !== today();
-    return [`<div class="cover"><img class="logo" src="${ART.ui_logo}" alt="Greater Heavens">${plate('art/god/sylvarenne_full.webp', 'The city of Sylvarenne under the Ancient Tree', 'slow')}<p class="chap">Chapter I</p><h2>The Errant Among Us</h2>${orn}<p class="mine">This book belongs to <b>${esc(S.name || 'a new reader')}</b></p></div>`,
+    return [`<div class="cover"><img class="logo" src="${ART.ui_logo}" alt="Greater Heavens">${plate('art/god/p1_01.webp', 'The palace of Valtheris at night, with one window lit', 'slow', 52)}<p class="chap">Chapter I</p><h2>${CHAPTER}</h2>${orn}<p class="mine">This book belongs to <b>${esc(S.name || 'a new reader')}</b></p></div>`,
       `<h2 class="ttl">Contents</h2>${orn}<h3 class="sec">The story</h3><ol class="toc">${LIVE.map(k => row(`data-go="stories" data-i="${LIVE.indexOf(k)}"`, `<small>Act ${k}</small>${ACTS[k].t}`, seen(k) ? 'Read' : actOpen(k) ? 'Begin' : `After Act ${k - 1}`, k === n ? 'lead' : '')).join('')}<li class="soon"><b><small>Act ${LIVE.length + 1}</small>The next pages are still blank</b></li></ol>
 <h3 class="sec">The collection</h3><ol class="toc">${row('data-go="people"', 'Characters', `${S.own.length} of ${WHO.length}`)}${row('data-go="keep"', 'Keepsakes', `${S.keep.length} of ${KEEPS.length}`)}${row('data-go="draw"', 'Draw', writ(S.writ), !n && S.writ >= 10 ? 'lead' : '')}</ol>
 <div class="gift ${gift ? '' : 'got'}"><img src="${ART.writ}" alt=""><p>${gift ? `<b>A gift for opening the book today</b><br>${GIFT} Faded Writs for the Draw.` : '<b>Today\'s gift is yours.</b><br>There is a new one every day.'}</p>${gift ? '<button class="main" data-gift>Take it</button>' : ''}</div>`];
   },
   stories(i) {
     const n = LIVE[i] ?? LIVE[0], A = ACTS[n], c = seen(n), o = actOpen(n), p = i > 0 ? ['stories', i - 1, `Act ${LIVE[i - 1]}`] : null, q = i + 1 < LIVE.length ? ['stories', i + 1, `Act ${LIVE[i + 1]}`] : null;
-    return [`${plate(`art/god/${A.pic}.webp`, '', 'full slow', A.x)}`, `<p class="kick">Act ${n}${c ? ', finished' : ''}</p><h2 class="ttl big">${A.t}</h2>${orn}<p class="body drop">${A.d}</p>${o ? `<div class="row acts"><button class="main" data-cut="${n}">${c ? 'Watch it again' : `Begin Act ${n}`}</button>${c ? `<button data-go="read" data-i="0" data-n="${n}">Read the pages</button>` : ''}</div>${c ? '' : `<p class="note">The story plays by itself, with voices, for about five minutes. When it ends you receive ${writ(ACTW)} Faded Writs for the Draw, and its pages stay in your book to read.</p>`}` : `<p class="note">Finish Act ${n - 1} first.</p>`}${q ? '' : `<p class="note">Act ${n + 1} is coming next.</p>`}${foot(p, '', q)}`];
+    return [`${plate(`art/god/${A.pic}.webp`, '', 'full slow', A.x)}`, `<p class="kick">Act ${n}${c ? ', finished' : ''}</p><h2 class="ttl big">${A.t}</h2>${orn}<p class="body drop">${A.d}</p>${o ? `<div class="row acts"><button class="main" data-cut="${n}">${c ? 'Watch it again' : `Begin Act ${n}`}</button>${c ? `<button data-go="read" data-i="0" data-n="${n}">Read the pages</button>` : ''}</div>${c ? '' : `<p class="note">The story plays by itself, for about two minutes. When it ends you receive ${writ(ACTW)} Faded Writs for the Draw, and its pages stay in your book to read.</p>`}` : `<p class="note">Finish Act ${n - 1} first.</p>`}${q ? '' : `<p class="note">Act ${n + 1} is coming next.</p>`}${foot(p, '', q)}`];
   },
   read(i) {
     const n = at.n || 1, L = PAGES[n]; i = Math.max(0, Math.min(L.length - 1, i)); const [pic, a, b, x] = L[i];
@@ -117,7 +118,7 @@ const PAGE = {
     const pity = (n, of, t) => `<div class="pity"><p>${t}</p><div class="track" role="img" aria-label="${n} of ${of} draws made"><u style="width:${n / of * 100}%"></u></div></div>`, dr = n => `${n} ${n === 1 ? 'draw' : 'draws'}`;
     if (b) {
       const has = banHero(), miss = banMiss();
-      return [`<div class="banr"><img class="bb" src="art/god/banner_bg.webp" alt=""><img class="b2" src="${ART.seravine}" alt="Seravine Aldermoor"><img class="b1" src="art/god/banner_lioren.webp" alt="Lioren Ashgrove"><div class="bn">${[...BAN.heroes].reverse().map(h => `<span>${stars(5)}<b>${CHARS[h].n}</b></span>`).join('')}</div></div>`,
+      return [`<div class="banr"><img class="bb" src="art/god/banner_bg.webp" alt=""><img class="b2" src="${ART.seravine}" alt="${CHARS.seravine.n}"><img class="b1" src="art/god/banner_lioren.webp" alt="Lioren Ashgrove"><div class="bn">${[...BAN.heroes].reverse().map(h => `<span>${stars(5)}<b>${CHARS[h].n}</b></span>`).join('')}</div></div>`,
         `${tabs}<p class="kick">Character event</p><h2 class="ttl big">The Student's Answer</h2>${orn}<p class="body">Meet <b>${has ? first(has) : BAN.heroes.map(first).join('</b> or <b>')}</b>, and find <b>${KEEP[BAN.gun][0]}</b>, the sword that Ardan left for his last student.${has ? '' : ' Only one of the two will ever come from this banner.'}</p>${miss.length === 1 ? `<p class="note">Your next 5-star is certain to be ${miss[0] === 'hero' ? (has ? first(has) : BAN.heroes.map(first).join(' or ')) : KEEP[BAN.gun][0]}.</p>` : ''}${pity(S.bp, BAN.hard, `A 5-star is certain within <b>${dr(BAN.hard - S.bp)}</b>`)}${buy}`];
     }
     return [`<div class="banr std"><img class="bb" src="art/god/palace.webp" alt=""><img class="s2" src="${ART.vessa}" alt="Vessa Korr"><img class="s3" src="${ART.corin}" alt="Corin Thale"><img class="s4" src="${ART.wren}" alt="Wren Hollis"><img class="s1" src="${ART.ardan}" alt="Ardan Veyr"><div class="bn"><span>${stars(5)}<b>Ardan Veyr</b></span><span>${stars(4)}<b>Vessa, Wren, Corin</b></span></div></div>`,
@@ -189,7 +190,7 @@ function playCut(n) {
   if (!actOpen(n)) return; const new1 = !seen(n); snd('click'); hushLine();
   CUT.play(n, () => {
     if (new1) { S.cs.push(String(n)); S.writ += ACTW; save(); cloud(1); } at = { p: 'stories', i: LIVE.indexOf(n), n }; if (new1 && n === BAN.act) tab2 = 'ban'; hub('stories', LIVE.indexOf(n), { n }); snd('heal');
-    modal(`<p class="kick">Act ${n}</p><h2>${ACTS[n].t}</h2>${orn}${new1 ? `<p>The act is finished, and its pages are now in your book. You received ${writ(ACTW)} Faded Writs.${n === BAN.act ? ` ${first(BAN.heroes[0])}'s banner is open in the Draw.` : ''}</p>` : '<p>What would you like to do next?</p>'}<div class="row"><button class="main" data-go="draw">Draw characters</button><button data-go="read" data-i="0" data-n="${n}">Read the pages</button><button data-x>Close</button></div>`);
+    modal(`<p class="kick">Act ${n}</p><h2>${ACTS[n].t}</h2>${orn}${new1 ? `<p>The act is finished, and its pages are now in your book. You received ${writ(ACTW)} Faded Writs.${n === BAN.act && !S.ban ? ` ${first(BAN.heroes[0])}'s banner is open in the Draw.` : ''}</p>` : '<p>What would you like to do next?</p>'}<div class="row"><button class="main" data-go="draw">Draw characters</button><button data-go="read" data-i="0" data-n="${n}">Read the pages</button><button data-x>Close</button></div>`);
   });
 }
 
