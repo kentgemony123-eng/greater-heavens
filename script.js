@@ -2,7 +2,7 @@
 const NAMES = { A: ['Ardan Veyr', 'Emperor of Valtheris'], S: ['Seravine Lorante', 'Lady of House Lorante'] };
 const SCENES = {}; // one list of lines for each act
 // The recorded voices: one file for each act, and where each line starts and ends in it, in seconds. Narration has no voice.
-const VOICE = {};
+const VOICE = { 1: { src: 'voice/act1p.mp3', at: {2: [0, 2.35], 3: [2.6, 8.83], 4: [9.08, 18.22], 5: [18.47, 22.48], 6: [22.73, 37.18], 7: [37.43, 40.22], 8: [40.47, 53.27], 10: [53.52, 58.43], 11: [58.68, 70.11], 12: [70.36, 75.47], 13: [75.72, 89.02], 14: [89.27, 91.47], 15: [91.72, 97.52]} } };
 SCENES[1] = [
   ['', 'Night in the Empire of Valtheris. The palace is asleep, except for one lamp in the Emperor\'s room.', 'manor', 'open'],
   ['', 'On his desk lies a petition from the Empress. It needs only his seal.', 'manor'],
