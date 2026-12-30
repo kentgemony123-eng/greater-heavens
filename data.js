@@ -6,9 +6,9 @@ const ANIM = { lioren: 'art/anim/lioren.mp4', seravine: 'art/anim/seravine.mp4' 
 
 const CHARS = { // star: how rare the character is. mark: the sign on their card. story: their pages in the book
   ardan: { n: 'Ardan Veyr', role: 'Emperor of Valtheris', star: 5, mark: 'star', from: 'normal', land: 'Valtheris', bio: 'He rules the Empire of Valtheris, and he reads every petition himself.', story: [
-    'When the rest of the palace is asleep, one lamp is still burning. Ardan reads every petition himself, down to the last line, because he knows what his seal can do to a family.',
-    'He is calm, and he does not like to be told what to fear. He will hear a warning out to the end. Then he will thank you, and say that the matter is his.',
-    'The Empress is his wife, and he is the Emperor. He always believed that he could be both men in the same room. Now there is a petition on his desk, and only one of them can hold the seal.'] },
+    'When the rest of the palace is asleep, one lamp is still burning. Ardan reads every petition himself, down to the last line, because every petition is worth something to someone.',
+    'He is courteous, and he is never in a hurry. He will hear a warning out to the end. Then he will thank you, and say that the matter is his. Few people notice how much he learned while they were speaking.',
+    'He keeps two books of accounts. The first is for the treasury. The second is for people, and no one has ever seen him close it.'] },
   lioren: { n: 'Lioren Ashgrove', role: 'Ruler of Sylvarenne', star: 5, mark: 'leaf', from: 'banner', land: 'Sylvarenne', bio: 'Ardan\'s last student, and the newest of the thirteen rulers.', story: [
     'Ardan had many students. Lioren was the last, and the only one who asked for the same lesson twice.',
     'He learned to wait before he strikes, and he has carried that into everything else. He reads a letter to the end before he answers it. He lets a room finish speaking. People who mistake this for doubt do not make the mistake again.',
@@ -69,7 +69,8 @@ const KEEP = { // keepsakes: things found in the draw, each with a few lines. Pi
 
 const CHAPTER = 'The Throne of Valtheris';
 const ACTS = { // an act opens when the one before it has been seen
-  1: { t: 'The Petition', d: 'The Empress has asked her husband to destroy a noble house. It is past midnight, and Lady Seravine of House Lorante has come to tell the Emperor what may follow if he agrees.', pic: 'p1_12', x: 52 }
+  1: { t: 'The Petition', d: 'The Empress has asked her husband to destroy a noble house. It is past midnight, and Lady Seravine of House Lorante has come to tell the Emperor what may follow if he agrees.', pic: 'p1_12', x: 52, len: 'two minutes' },
+  2: { t: 'The House That Gives It Back', d: 'Two families founded the Empire. One took the crown. The other was given the right to hold the throne, and every Emperor since then has wished that it were smaller.', pic: 'p2_04', x: 56, len: 'two and a half minutes' }
 };
 
 // The draw, paid with Faded Writs. Nothing costs real money

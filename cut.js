@@ -10,17 +10,22 @@ const CUT = (() => {
   const shade = (a, edge = 0, px = .5) => { c.setTransform(K, 0, 0, K, 0, 0); if (a > .01) { c.fillStyle = `rgba(8,6,30,${a})`; c.fillRect(0, 0, W, H); } if (edge > .01) { const g = c.createRadialGradient(W * px, H * .45, H * .14, W * px, H * .45, Math.max(W, H) * .68); g.addColorStop(0, 'rgba(8,4,28,0)'); g.addColorStop(1, `rgba(8,4,28,${edge * .92})`); c.fillStyle = g; c.fillRect(0, 0, W, H); } };
 
   // each line has a picture and a camera move, written picture.variant
-  const SLIDE = { 1: ['p1_01', 'p1_02', 'p1_03', 'p1_04', 'p1_05', 'p1_06', 'p1_07', 'p1_08', 'p1_09', 'p1_04.2', 'p1_10', 'p1_11', 'p1_12', 'p1_13', 'p1_14', 'p1_15', 'p1_16'] };
+  const SLIDE = { 1: ['p1_01', 'p1_02', 'p1_03', 'p1_04', 'p1_05', 'p1_06', 'p1_07', 'p1_08', 'p1_09', 'p1_04.2', 'p1_10', 'p1_11', 'p1_12', 'p1_13', 'p1_14', 'p1_15', 'p1_16'],
+    2: ['p2_01', 'p2_02', 'p2_03', 'p2_04', 'p2_05', 'p2_06', 'p2_07', 'p2_08', 'p2_09', 'p2_10', 'p2_11', 'p1_06.2', 'p2_12', 'p1_16.2', 'p2_13', 'p2_14'] };
   const SH = { // [x, y, zoom] at the start and at the end of the move, in parts of the picture. Then, if needed: how quick the move is (9 is slow), and where to look on a tall screen
     p1_01: [.5, .55, 1.02, .52, .28, 1.4], p1_02: [.26, .7, 1.7, .8, .4, 1.06, 3.6], p1_03: [.56, .42, 1.03, .56, .34, 1.16], p1_04: [.4, .5, 1.02, .34, .34, 1.22], 'p1_04.2': [.1, .5, 1.5, .3, .3, 1.18, 4],
     p1_05: [.5, .5, 1.03, .54, .32, 1.2], p1_06: [.46, .45, 1.08, .74, .5, 1.42, 3], p1_07: [.3, .42, 1.22, .5, .55, 1.32], p1_08: [.42, .5, 1.03, .48, .4, 1.18], p1_09: [.48, .5, 1.03, .47, .3, 1.32],
     p1_10: [.5, .45, 1.03, .5, .35, 1.2, 9, .37], p1_11: [.5, .25, 1.55, .5, .5, 1.04], p1_12: [.52, .5, 1.03, .52, .3, 1.2], p1_13: [.48, .48, 1.03, .5, .34, 1.18], p1_14: [.56, .5, 1.03, .58, .32, 1.18],
-    p1_15: [.32, .5, 1.03, .3, .32, 1.16], p1_16: [.4, .56, 1.5, .44, .5, 1.03]
+    p1_15: [.32, .5, 1.03, .3, .32, 1.16], p1_16: [.4, .56, 1.5, .44, .5, 1.03],
+    p2_01: [.34, .35, 1.35, .5, .5, 1.03, 5], p2_02: [.36, .75, 1.55, .8, .4, 1.05, 6], p2_03: [.5, .45, 1.45, .56, .5, 1.04, 6, .6], p2_04: [.56, .55, 1.04, .58, .34, 1.4], p2_05: [.48, .5, 1.03, .37, .28, 1.45, 7, .36],
+    p2_06: [.48, .75, 1.5, .57, .35, 1.12, 7], p2_07: [.38, .45, 1.03, .7, .36, 1.14, 5], p2_08: [.47, .28, 1.4, .48, .5, 1.03, 6], p2_09: [.3, .45, 1.03, .8, .36, 1.14, 1.8], p2_10: [.83, .4, 1.3, .52, .34, 1.05, 3], p2_11: [.53, .75, 1.5, .52, .32, 1.15, 6],
+    'p1_06.2': [.74, .5, 1.55, .48, .45, 1.08, 6], p2_12: [.5, .7, 1.35, .51, .4, 1.05, 7], 'p1_16.2': [.36, .42, 1.95, .4, .56, 1.5, 7], p2_13: [.54, .5, 1.05, .55, .3, 1.45, 4], p2_14: [.26, .4, 1.3, .77, .42, 1.03, 3.5]
   };
   // moving light drawn over a picture, in the picture's own coordinates so it travels with the camera: [kind, x, y, size] in parts of the picture
   const VFX = {
     p1_01: [['glow', .524, .21, .05], ['glow', .809, .107, .14]], p1_02: [['flame', .53, .6, .2]], p1_03: [['flame', .737, .07, .07]], p1_04: [['flame', .044, .53, .2]], p1_05: [['flame', .026, .72, .18]], p1_06: [['flame', .945, .06, .3]],
-    p1_07: [['sun']], p1_09: [['flame', .035, .3, .22]], p1_12: [['flame', .912, .68, .18]], p1_15: [['flame', .01, .44, .16]], p1_16: [['flame', .67, .63, .2]]
+    p1_07: [['sun']], p1_09: [['flame', .035, .3, .22]], p1_12: [['flame', .912, .68, .18]], p1_15: [['flame', .01, .44, .16]], p1_16: [['flame', .67, .63, .2]],
+    p2_01: [['glow', .155, .12, .18]], p2_02: [['flame', .04, .42, .16], ['flame', .97, .13, .08]], p2_03: [['sun']], p2_04: [['sun']], p2_05: [['flame', .04, .24, .12]], p2_07: [['sun']], p2_08: [['flame', .76, .14, .16], ['flame', .17, .3, .14]], p2_09: [['glow', .53, .4, .1]], p2_06: [['flame', .928, .63, .2]]
   };
   const dip = () => fx === 'flick' && fT > 1.3 ? Math.max(0, Math.sin((fT - 1.3) * 5.2)) * Math.exp(-(fT - 1.3) * .6) : 0; // the lamp sinks twice and steadies
   function vfx(base, w, h) {
@@ -69,7 +74,7 @@ const CUT = (() => {
   let i = -1, typed = 0, timer = 0, wait = 0, act = 1, text = '', LINES = [], done = () => { };
   function scene() { const [, , p0, f = ''] = LINES[i], p = SLIDE[act][i]; if (p !== place) { if (i === 0) place = p; else { was = place; wT = pT; place = p; pT = 0; } } fT = 0; fx = f; light(f, p0); }
   function full() { clearInterval(timer); typed = text.length; $('line').textContent = text; $('talk').classList.add('done'); rest(); }
-  function rest() { clearTimeout(wait); if (i < 0 || now || typed < text.length) return; const spoken = span(i); wait = setTimeout(next, spoken ? 700 : i === LINES.length - 1 ? 6900 : (LINES[i][0] ? 1300 : 2300) + text.length * 38); } // waits for the voice to finish
+  function rest() { clearTimeout(wait); if (i < 0 || now || typed < text.length) return; const spoken = span(i); wait = setTimeout(next, spoken ? i === LINES.length - 1 ? 3500 : !LINES[i][0] && text.length < 40 ? 1600 : 700 : i === LINES.length - 1 ? 6900 : (LINES[i][0] ? 1300 : 2300) + text.length * 38); } // waits for the voice to finish
   function say(n) { i = n; const [s, x] = LINES[n]; text = x; typed = 0; clearInterval(timer); clearTimeout(wait); $('talk').classList.remove('done'); $('talk').classList.toggle('tell', !s); $('who').hidden = !s; $('who').replaceChildren(); if (s) { const m = document.createElement('small'); m.textContent = NAMES[s][1]; $('who').append(NAMES[s][0], ...(NAMES[s][1] ? [m] : [])); } scene(); const len = speak(n); if (calm || SET.speed > 99) return full(); const pace = len ? Math.min(SET.speed, text.length / (len * .93) * .024) : SET.speed; const t0 = performance.now(); $('line').textContent = ''; timer = setInterval(() => { typed = Math.min(text.length, Math.floor((performance.now() - t0) / 24 * pace)); $('line').textContent = text.slice(0, typed); if (typed >= text.length) full(); }, 24); }
   function next() { if (i < 0) return; if (typed < text.length) return full(); i + 1 < LINES.length ? say(i + 1) : end(); }
   function end() { if (i < 0) return; clearInterval(timer); clearTimeout(wait); hush(); i = -1; run++; done(); }
